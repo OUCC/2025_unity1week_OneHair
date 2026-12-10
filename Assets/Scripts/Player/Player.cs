@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+
 public class Player : MonoBehaviour
 {
 	[Header("Hair Specs")]
@@ -10,9 +11,7 @@ public class Player : MonoBehaviour
 	public float rootOffset = 0.5f;
 
 	[Header("Kick")]
-
 	public KickTrigger kickTrigger;
-
 	public float kickRange = 1.2f;
 	public int segmentCount = 5;
 	public float segmentWaviness = 0.3f;
@@ -29,13 +28,14 @@ public class Player : MonoBehaviour
 	[Header("Grapple")]
 	public float swingForce = 20f;
 
-
 	[Header("Hair Color")]
 	[SerializeField] private Color currentHairColor = Color.black;
 
 	[Header("References")]
 	public LineRenderer hairRenderer;
 	public Animator faceAnimator;
+	[Tooltip("キャラクター本体のSpriteRenderer（未設定時は自動取得）")]
+	public SpriteRenderer characterSprite;
 
 	[Header("Face Settings (Random Range)")]
 	public int strainFaceMin = 1;
@@ -51,7 +51,6 @@ public class Player : MonoBehaviour
 	// =====================
 	// 内部
 	// =====================
-
 	private Rigidbody2D rb;
 	private Camera mainCam;
 	private Vector2 mousePos;
@@ -94,7 +93,6 @@ public class Player : MonoBehaviour
 	public AudioClip kickClip;
 	public AudioClip grappleLoopClip;
 
-
 	[Header("Damage Settings")]
 	[SerializeField] private float GrappleDamageAmount = 1.0f;
 	[SerializeField] private float GrappleDamageInterval = 0.5f;
@@ -130,6 +128,20 @@ public class Player : MonoBehaviour
 
 		hairRenderer.positionCount = 2;
 		hairRenderer.useWorldSpace = true;
+
+		// キャラクターのスプライトと髪の毛の描画順を合わせる
+		if (characterSprite == null)
+		{
+			characterSprite = GetComponent<SpriteRenderer>();
+			if (characterSprite == null)
+				characterSprite = GetComponentInChildren<SpriteRenderer>();
+		}
+
+		if (characterSprite != null && hairRenderer != null)
+		{
+			hairRenderer.sortingLayerID = characterSprite.sortingLayerID;
+			hairRenderer.sortingOrder = characterSprite.sortingOrder;
+		}
 
 		currentLength = minLength;
 		UpdateHP();
@@ -216,12 +228,8 @@ public class Player : MonoBehaviour
 	// =====================
 	void TryKick()
 	{
-		//if (kickCooldownTimer > 0) return;
-
-
 		Vector2 root = GetRootPos();
 		Vector2 dir = transform.up;
-
 
 		if (!kickTrigger.HasTarget)
 			return;
@@ -240,7 +248,6 @@ public class Player : MonoBehaviour
 			sfxSource.PlayOneShot(kickClip);
 		}
 
-
 		SpawnJumpEffect(root, -dir);
 
 		currentKickFaceIndex = Random.Range(kickFaceMin, kickFaceMax + 1);
@@ -253,7 +260,6 @@ public class Player : MonoBehaviour
 	{
 		if (jumpEffectPrefab == null) return;
 		float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-		// zに-90度足すことで、エフェクトが進行方向を向くようにする
 		angle -= 90f;
 		Instantiate(jumpEffectPrefab, position, Quaternion.Euler(0, 0, angle));
 	}
@@ -292,13 +298,49 @@ public class Player : MonoBehaviour
 		Vector2 root = GetRootPos();
 		Vector2 dir = transform.up;
 
-		RaycastHit2D hit = Physics2D.Raycast(root, dir, currentLength);
+		// 重なったコライダー（通常地形＋被せた不可地形）をすべて取得して判定
+		RaycastHit2D[] hits = Physics2D.RaycastAll(root, dir, currentLength);
+		if (hits.Length == 0)
+			return;
 
-		if (hit.collider == null || hit.collider.gameObject == gameObject || hit.collider.isTrigger || hit.collider.gameObject.tag == "UnGrappleable")
+		// RaycastAllの結果を距離順にソート
+		System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+
+		RaycastHit2D? validHit = null;
+		float firstHitDistance = -1f;
+
+		foreach (var h in hits)
+		{
+			if (h.collider == null || h.collider.gameObject == gameObject || h.collider.isTrigger)
+				continue;
+
+			// 最初に接触した地形の距離を記録（重なっているコライダー群の判定用）
+			if (firstHitDistance < 0f)
+			{
+				firstHitDistance = h.distance;
+			}
+
+			// 最初の地形より明らかに奥にあるコライダーは判定しない
+			if (h.distance > firstHitDistance + 0.05f)
+				break;
+
+			// 同じ位置に被さっているコライダーの中にUnGrappleableがあればグラップル不可
+			if (h.collider.CompareTag("UnGrappleable"))
+			{
+				return;
+			}
+
+			if (!validHit.HasValue)
+			{
+				validHit = h;
+			}
+		}
+
+		if (!validHit.HasValue)
 			return;
 
 		if (isMaxExtended && !isGrappling)
-			StartGrapple(hit.point, hit.collider.gameObject);
+			StartGrapple(validHit.Value.point, validHit.Value.collider.gameObject);
 	}
 
 	void StartGrapple(Vector2 point, GameObject hitObject)
@@ -343,12 +385,8 @@ public class Player : MonoBehaviour
 		Instantiate(grappleHitEffectPrefab, position, Quaternion.identity);
 	}
 
-
-
 	void HandleSwing()
 	{
-		//だんだんjoint.distanceを伸ばすmaxLengthまで
-
 		if (joint.distance < maxLength)
 		{
 			joint.distance = Mathf.Min(joint.distance + (maxLength - joint.distance) * 5f * Time.deltaTime, maxLength);
@@ -359,7 +397,6 @@ public class Player : MonoBehaviour
 			Damage(GrappleDamageAmount);
 		}
 		GrappleDamageCount += Time.deltaTime;
-
 		GrappleDamageCount += Time.deltaTime;
 
 		Vector2 dir = (mousePos - (Vector2)transform.position).normalized;
@@ -468,11 +505,9 @@ public class Player : MonoBehaviour
 
 	void DrawWavyHair(Vector2 root, Vector2 direction, float length)
 	{
-		// セグメント数に応じて節のある髪の毛を描画
 		int positionCount = segmentCount * 2 + 1;
 		hairRenderer.positionCount = positionCount;
 
-		//directionから右90度のベクトル
 		Vector2 secondaryAngle = new Vector2(-direction.y, direction.x);
 		Vector2 currentPos = root + secondaryAngle * -0.2f;
 		float segmentLength = length * 2 / segmentCount;
@@ -481,7 +516,6 @@ public class Player : MonoBehaviour
 
 		for (int i = 0; i < segmentCount; i++)
 		{
-			// ギザギザ効果のため、左右に振動させる
 			float waveOffset = i % 2 == 0 ? segmentWaviness : -segmentWaviness;
 			Vector2 perpendicular = new Vector2(-direction.y, direction.x);
 			Vector2 wavePos = currentPos + direction * segmentLength + perpendicular * waveOffset;
@@ -489,7 +523,6 @@ public class Player : MonoBehaviour
 			hairRenderer.SetPosition(i * 2 + 1, wavePos);
 			currentPos = wavePos;
 
-			// 次のセグメントの開始点
 			Vector2 nextPos = currentPos + direction * segmentLength * 0.1f;
 			hairRenderer.SetPosition(i * 2 + 2, nextPos);
 			currentPos = nextPos;
@@ -498,7 +531,6 @@ public class Player : MonoBehaviour
 
 	void UpdateHairFall()
 	{
-		// 髪の毛を下に落としていく（根本と先端の両方）
 		hairFallRoot.y -= hairFallSpeed * Time.deltaTime;
 		hairFallTip.y -= hairFallSpeed * Time.deltaTime;
 	}
@@ -560,20 +592,19 @@ public class Player : MonoBehaviour
 		currentHP = Mathf.Min(maxHP, currentHP + amount);
 		UpdateHP();
 	}
+
 	public void Respawn()
 	{
-		// チェックポイント座標（未設定なら今の位置のままでもOKだが、ここでは保険で現在地）
 		Vector3 pos = transform.position;
 
 		if (GameManager.Instance != null)
 		{
-			pos = GameManager.Instance.CheckPointPos; // GameManager側にある前提
+			pos = GameManager.Instance.CheckPointPos;
 		}
 
-		// 物理を使ってるなら rb.position 推奨（瞬間移動でも挙動が安定）
 		if (rb != null)
 		{
-			rb.linearVelocity = Vector2.zero; // 速度も止めたいなら（不要なら消してOK）
+			rb.linearVelocity = Vector2.zero;
 			rb.angularVelocity = 0f;
 			rb.position = pos;
 		}

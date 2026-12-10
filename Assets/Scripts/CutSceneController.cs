@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Events;
 using UnityEngine.InputSystem;
+using NUnit.Framework;
 
 public class CutSceneController : MonoBehaviour
 {
@@ -9,7 +10,7 @@ public class CutSceneController : MonoBehaviour
 	[Tooltip("満タンになるまでの長押し時間（秒）")]
 	[SerializeField] private float holdDuration = 2.0f;
 
-	[Tooltip("キーを離した時にゲージを減らす速度（1秒あたりの減少量割合）")]
+	[Tooltip("キーを離した時にゲージを減らす割合")]
 	[SerializeField] private float decaySpeed = 2.0f;
 
 	[Header("UI参照")]
@@ -20,6 +21,12 @@ public class CutSceneController : MonoBehaviour
 	[Tooltip("ゲージが満タンになった時に実行する処理")]
 	public UnityEvent onHoldCompleted;
 
+	[Header("スキップ可能か")]
+	private bool isSkipable = false;
+
+	[SerializeField]
+	private GameObject SkipUI;
+
 	private float currentHoldTime = 0f;
 	private bool isCompleted = false;
 
@@ -29,12 +36,15 @@ public class CutSceneController : MonoBehaviour
 		{
 			gaugeImage.fillAmount = 0f;
 		}
+		isSkipable = PlayerPrefs.GetInt("Skipable", 0) == 1;
+		if (!isSkipable) SkipUI.SetActive(false);
+		PlayerPrefs.SetInt("Skipable", 1);
 	}
 
 	private void Update()
 	{
 		// キーボードが接続されていない場合は処理しない
-		if (Keyboard.current == null) return;
+		if (Keyboard.current == null && !isSkipable) return;
 
 		// Sキーが押されている間
 		if (Keyboard.current.sKey.isPressed)
