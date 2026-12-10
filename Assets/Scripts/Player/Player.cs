@@ -298,7 +298,7 @@ public class Player : MonoBehaviour
 		Vector2 root = GetRootPos();
 		Vector2 dir = transform.up;
 
-		// 重なったコライダー（通常地形＋被せた不可地形）をすべて取得して判定
+		// 重なったコライダー（通常地形＋被せた不可地形Trigger）をすべて取得して判定
 		RaycastHit2D[] hits = Physics2D.RaycastAll(root, dir, currentLength);
 		if (hits.Length == 0)
 			return;
@@ -311,10 +311,16 @@ public class Player : MonoBehaviour
 
 		foreach (var h in hits)
 		{
-			if (h.collider == null || h.collider.gameObject == gameObject || h.collider.isTrigger)
+			if (h.collider == null || h.collider.gameObject == gameObject)
 				continue;
 
-			// 最初に接触した地形の距離を記録（重なっているコライダー群の判定用）
+			bool isUnGrappleable = h.collider.CompareTag("UnGrappleable");
+
+			// UnGrappleable 以外の通常のTrigger（アイテムやカメラエリア等）は完全に無視する
+			if (h.collider.isTrigger && !isUnGrappleable)
+				continue;
+
+			// 最初に接触した有効なコライダー（地形 or UnGrappleable）の距離を記録
 			if (firstHitDistance < 0f)
 			{
 				firstHitDistance = h.distance;
@@ -325,7 +331,7 @@ public class Player : MonoBehaviour
 				break;
 
 			// 同じ位置に被さっているコライダーの中にUnGrappleableがあればグラップル不可
-			if (h.collider.CompareTag("UnGrappleable"))
+			if (isUnGrappleable)
 			{
 				return;
 			}
