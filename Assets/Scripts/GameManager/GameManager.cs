@@ -132,6 +132,7 @@ public class GameManager : MonoBehaviour
 	public void GameOver()
 	{
 		if (currentState != GameState.Playing) return;
+		player.Die();
 		currentState = GameState.GameOver;
 		if (FinUI != null) FinUI.SetActive(true);
 		if (gameOverUI != null) gameOverUI.SetActive(true);

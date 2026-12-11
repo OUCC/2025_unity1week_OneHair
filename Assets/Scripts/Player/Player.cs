@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -92,6 +93,7 @@ public class Player : MonoBehaviour
 	public AudioSource grappleLoopSource;      // 掴んでる間ループ
 	public AudioClip kickClip;
 	public AudioClip grappleLoopClip;
+	public AudioClip hairPopClip;              // 髪が「スポッ」と抜ける音
 
 	[Header("Damage Settings")]
 	[SerializeField] private float GrappleDamageAmount = 1.0f;
@@ -100,18 +102,44 @@ public class Player : MonoBehaviour
 
 	private float GrappleDamageCount = 0f;
 
-	[Header("Hair Fall Settings")]
-	[SerializeField] private float hairFallSpeed = 0.5f;
-	private bool isDead = false;
+	[Header("Hair Fall & Death Animation Settings")]
+	[SerializeField] private float hairFallSpeed = 1.5f;
+	[SerializeField] private float faceAnimSlowMultiplier = 2.25f; // Faceアニメーションの長さを2.25倍にする
+	[SerializeField] private float deathShakeIntensity = 0.12f;
+	[SerializeField] private int deathSpinCount = 1;                 // スピン回数（1回で0°に合わせる）
+	[SerializeField] private float deathCameraZoomRatio = 0.5f;    // カメラを近づける倍率（小さいほど寄る）
+
+	private bool _isDead = false;
+	public bool isDead
+	{
+		get => _isDead;
+		set
+		{
+			if (value && !_isDead)
+			{
+				Die();
+			}
+			else if (!value)
+			{
+				_isDead = false;
+			}
+		}
+	}
+
+	private bool isDeathAnimating = false;
+	private bool hasHairPopped = false;
 	private Vector2 hairFallRoot;
 	private Vector2 hairFallTip;
+	private Vector2 hairPopVelocity;
+	private Vector3 initialSpawnPos;
+	private Coroutine deathCoroutine;
 
 	[Header("Physics Limits")]
 	[SerializeField] private float maxLinearSpeed = 15f;
 
 	void Start()
 	{
-		switch (PlayerPrefs.GetInt("Difficulty", 1))
+		switch (PlayerPrefs.GetInt("Difficulty"))
 		{
 			case 1:
 				currentDifficulty = DifficultyLevel.Easy;
@@ -123,13 +151,14 @@ public class Player : MonoBehaviour
 				currentDifficulty = DifficultyLevel.Hard;
 				break;
 		}
+
 		rb = GetComponent<Rigidbody2D>();
 		mainCam = Camera.main;
+		initialSpawnPos = transform.position;
 
 		hairRenderer.positionCount = 2;
 		hairRenderer.useWorldSpace = true;
 
-		// キャラクターのスプライトと髪の毛の描画順を合わせる
 		if (characterSprite == null)
 		{
 			characterSprite = GetComponent<SpriteRenderer>();
@@ -162,12 +191,18 @@ public class Player : MonoBehaviour
 			HandleRotation();
 			HandleInput();
 		}
-		else if (!isPlaying)
+		else if (!isPlaying && !isDead)
 		{
 			ForceStop();
 		}
 
-		if (isDead)
+		// リスポーン入力は死亡中でも受け付ける
+		if (isDead && Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
+		{
+			Respawn();
+		}
+
+		if (isDead && hasHairPopped)
 		{
 			UpdateHairFall();
 		}
@@ -177,6 +212,7 @@ public class Player : MonoBehaviour
 
 	void FixedUpdate()
 	{
+		if (isDead) return;
 		if (GameManager.Instance != null && !GameManager.Instance.IsPlaying()) return;
 		if (isGrappling)
 			HandleSwing();
@@ -186,6 +222,7 @@ public class Player : MonoBehaviour
 
 	void OnTriggerEnter2D(Collider2D collision)
 	{
+		if (isDead) return;
 		IItem item = collision.GetComponent<IItem>();
 		if (item != null)
 		{
@@ -298,12 +335,10 @@ public class Player : MonoBehaviour
 		Vector2 root = GetRootPos();
 		Vector2 dir = transform.up;
 
-		// 重なったコライダー（通常地形＋被せた不可地形Trigger）をすべて取得して判定
 		RaycastHit2D[] hits = Physics2D.RaycastAll(root, dir, currentLength);
 		if (hits.Length == 0)
 			return;
 
-		// RaycastAllの結果を距離順にソート
 		System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
 
 		RaycastHit2D? validHit = null;
@@ -316,21 +351,17 @@ public class Player : MonoBehaviour
 
 			bool isUnGrappleable = h.collider.CompareTag("UnGrappleable");
 
-			// UnGrappleable 以外の通常のTrigger（アイテムやカメラエリア等）は完全に無視する
 			if (h.collider.isTrigger && !isUnGrappleable)
 				continue;
 
-			// 最初に接触した有効なコライダー（地形 or UnGrappleable）の距離を記録
 			if (firstHitDistance < 0f)
 			{
 				firstHitDistance = h.distance;
 			}
 
-			// 最初の地形より明らかに奥にあるコライダーは判定しない
 			if (h.distance > firstHitDistance + 0.05f)
 				break;
 
-			// 同じ位置に被さっているコライダーの中にUnGrappleableがあればグラップル不可
 			if (isUnGrappleable)
 			{
 				return;
@@ -435,7 +466,8 @@ public class Player : MonoBehaviour
 		isKickFlashing = false;
 		currentStrainFaceIndex = -1;
 		currentKickFaceIndex = -1;
-		rb.linearVelocity = Vector2.zero;
+		if (rb != null)
+			rb.linearVelocity = Vector2.zero;
 	}
 
 	// =====================
@@ -475,10 +507,15 @@ public class Player : MonoBehaviour
 				isKickFlashing = false;
 		}
 
+		// 死亡アニメーション中の描画はコルーチン側で制御する
+		if (isDead && isDeathAnimating)
+		{
+			return;
+		}
+
 		Vector2 root = isDead ? hairFallRoot : GetRootPos();
 		Vector2 defaultTip = root + (Vector2)transform.up * currentLength;
 
-		// グラップル時は最優先で2点描画（他状態より優先）
 		if (isGrappling && !isDead)
 		{
 			hairRenderer.positionCount = 2;
@@ -487,8 +524,8 @@ public class Player : MonoBehaviour
 			return;
 		}
 
-		// 死亡時は落下中の根本/先端をそのまま描画
-		if (isDead)
+		// 死亡後に髪が抜けた後は落下中の根本/先端をそのまま描画
+		if (isDead && hasHairPopped)
 		{
 			hairRenderer.positionCount = 2;
 			hairRenderer.SetPosition(0, hairFallRoot);
@@ -537,8 +574,15 @@ public class Player : MonoBehaviour
 
 	void UpdateHairFall()
 	{
-		hairFallRoot.y -= hairFallSpeed * Time.deltaTime;
-		hairFallTip.y -= hairFallSpeed * Time.deltaTime;
+		float dt = Time.deltaTime;
+
+		// 抜けた直後の上向き初速を減衰させつつ重力落下へ移行
+		hairPopVelocity.y -= 9.8f * dt;
+		hairFallRoot += hairPopVelocity * dt;
+		hairFallTip += hairPopVelocity * dt;
+
+		hairFallRoot.y -= hairFallSpeed * dt;
+		hairFallTip.y -= hairFallSpeed * dt;
 	}
 
 	void ClampLinearSpeed()
@@ -563,45 +607,190 @@ public class Player : MonoBehaviour
 		hpSlider.maxValue = maxHP;
 		hpSlider.value = currentHP;
 
-		if (currentHP <= 0)
+		if (currentHP <= 0 && !isDead)
 		{
-			GameManager.Instance.GameOver();
+			Die();
 		}
 	}
 
 	public void Damage(float amount)
 	{
-		if (amount <= 0) return;
+		if (amount <= 0 || isDead) return;
 		amount *= DamageMultiplier();
 		currentHP = Mathf.Max(0, currentHP - amount);
 		UpdateHP();
-
-		if (currentHP <= 0 && !isDead)
-		{
-			OnPlayerDeath();
-		}
 	}
 
-	void OnPlayerDeath()
+	public void Die()
 	{
-		isDead = true;
-		currentLength = 1f;
-		Vector2 root = GetRootPos();
-		hairFallRoot = root;
-		hairFallTip = root + (Vector2)transform.up * currentLength;
+		if (_isDead) return;
+		_isDead = true;
+
+		currentHP = 0f;
+		if (hpSlider != null)
+		{
+			hpSlider.value = 0f;
+		}
+
 		ForceStop();
+
+		if (deathCoroutine != null)
+			StopCoroutine(deathCoroutine);
+
+		deathCoroutine = StartCoroutine(DeathAnimationRoutine());
+	}
+
+	IEnumerator DeathAnimationRoutine()
+	{
+		isDeathAnimating = true;
+		hasHairPopped = false;
+
+		if (rb != null)
+		{
+			rb.linearVelocity = Vector2.zero;
+			rb.angularVelocity = 0f;
+			rb.simulated = false;
+		}
+
+		// Faceアニメーション：2.25倍の長さ（速度を 1 / 2.25）にし、ランダムな髪伸ばしアニメーションを流す
+		if (faceAnimator != null)
+		{
+			faceAnimator.speed = 1f / Mathf.Max(faceAnimSlowMultiplier, 0.01f);
+			int randomExtendFace = Random.Range(strainFaceMin, strainFaceMax + 1);
+			faceAnimator.SetInteger("Face", randomExtendFace);
+		}
+
+		// カメラズーム開始（死亡アニメーションと同じ 1.0s で接近）
+		CameraFollow camFollow = mainCam != null ? mainCam.GetComponent<CameraFollow>() : null;
+		if (camFollow != null)
+		{
+			camFollow.StartDeathZoom(1.0f, deathCameraZoomRatio);
+		}
+
+		// 髪の長さは通常の髪伸ばしと同じ（minLength -> maxLength）
+		float startLength = minLength;
+		float targetLength = maxLength;
+		float spinDir = Random.value > 0.5f ? 1f : -1f;
+
+		Vector3 basePos = transform.position;
+
+		// 現在の回転角（0〜360）から、1スピン（deathSpinCount回）して最終的に 0°(360°の倍数) になる目標角度を計算
+		float startRotZ = Mathf.Repeat(transform.eulerAngles.z, 360f);
+		int spins = Mathf.Max(1, deathSpinCount);
+		float targetRotZ = (spinDir > 0f)
+			? 360f * spins
+			: -360f * (spins - 1);
+
+		// フェーズ1: 死亡アニメーション 1.0s（倍にしない）
+		// 震えながら通常の髪の長さまで伸ばしきり、1回転して角度を0(360の倍数)に合わせる
+		float animTimer = 0f;
+		while (animTimer < 1.0f)
+		{
+			animTimer += Time.deltaTime;
+			float t = Mathf.Clamp01(animTimer / 1.0f);
+			float easeOut = 1f - Mathf.Pow(1f - t, 3f);
+
+			// 震え（Z座標はbasePos.zのまま維持）
+			float shakePower = deathShakeIntensity * (0.3f + 0.7f * t);
+			Vector2 shakeOffset = Random.insideUnitCircle * shakePower;
+			transform.position = new Vector3(basePos.x + shakeOffset.x, basePos.y + shakeOffset.y, basePos.z);
+
+			// 1スピンして 0°（360の倍数）に合わせる
+			float currentRotZ = Mathf.Lerp(startRotZ, targetRotZ, easeOut);
+			transform.rotation = Quaternion.Euler(0f, 0f, currentRotZ);
+
+			// 通常の髪の長さまで真っ直ぐ伸ばす
+			currentLength = Mathf.Lerp(startLength, targetLength, easeOut);
+			Vector2 root = GetRootPos();
+
+			hairRenderer.positionCount = 2;
+			hairRenderer.SetPosition(0, root);
+			hairRenderer.SetPosition(1, root + (Vector2)transform.up * currentLength);
+
+			yield return null;
+		}
+
+		// 震えと回転角を 0° に確定
+		transform.position = basePos;
+		transform.rotation = Quaternion.identity;
+
+		// フェーズ2: 1.0s後の待機
+		float waitTimer = 0f;
+		while (waitTimer < 1.0f)
+		{
+			waitTimer += Time.deltaTime;
+
+			Vector2 microShake = Random.insideUnitCircle * (deathShakeIntensity * 0.25f);
+			transform.position = new Vector3(basePos.x + microShake.x, basePos.y + microShake.y, basePos.z);
+
+			Vector2 root = GetRootPos();
+			hairRenderer.positionCount = 2;
+			hairRenderer.SetPosition(0, root);
+			hairRenderer.SetPosition(1, root + (Vector2)transform.up * currentLength);
+
+			yield return null;
+		}
+
+		transform.position = basePos;
+
+		// 「スポッ」という音と共に髪の毛が抜ける
+		if (sfxSource != null && hairPopClip != null)
+		{
+			sfxSource.PlayOneShot(hairPopClip);
+		}
+
+		Vector2 finalHairDir = transform.up; // 回転角0°なので真上 (0, 1)
+		Vector2 popRoot = GetRootPos();
+		hairFallRoot = popRoot;
+		hairFallTip = popRoot + finalHairDir * currentLength;
+
+		// 抜けた瞬間に真上方向へスポッと飛び出す初速を与える
+		hairPopVelocity = finalHairDir.normalized * 4.5f + Vector2.up * 2.0f;
+
+		hasHairPopped = true;
+		isDeathAnimating = false;
+
+		if (GameManager.Instance != null)
+		{
+			GameManager.Instance.GameOver();
+		}
 	}
 
 	public void Heal(float amount)
 	{
-		if (amount <= 0) return;
+		if (amount <= 0 || isDead) return;
 		currentHP = Mathf.Min(maxHP, currentHP + amount);
 		UpdateHP();
 	}
 
 	public void Respawn()
 	{
-		Vector3 pos = transform.position;
+		if (deathCoroutine != null)
+		{
+			StopCoroutine(deathCoroutine);
+			deathCoroutine = null;
+		}
+
+		_isDead = false;
+		isDeathAnimating = false;
+		hasHairPopped = false;
+		currentHP = maxHP;
+		currentLength = minLength;
+		UpdateHP();
+
+		if (faceAnimator != null)
+		{
+			faceAnimator.speed = 1f;
+			faceAnimator.SetInteger("Face", -1);
+		}
+
+		CameraFollow camFollow = mainCam != null ? mainCam.GetComponent<CameraFollow>() : null;
+		if (camFollow != null)
+		{
+			camFollow.ResetZoom();
+		}
+
+		Vector3 pos = initialSpawnPos;
 
 		if (GameManager.Instance != null)
 		{
@@ -610,9 +799,11 @@ public class Player : MonoBehaviour
 
 		if (rb != null)
 		{
+			rb.simulated = true;
 			rb.linearVelocity = Vector2.zero;
 			rb.angularVelocity = 0f;
 			rb.position = pos;
+			transform.position = pos;
 		}
 		else
 		{

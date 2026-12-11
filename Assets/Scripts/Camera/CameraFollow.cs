@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public class CameraFollow : MonoBehaviour
@@ -10,41 +11,115 @@ public class CameraFollow : MonoBehaviour
 	public float smoothTime = 0.3f; // 追う速さのなめらかさ（小さいほど速く追う）
 	public float maxSpeed = 10.0f;  // 追う速度の限界値
 
-	private bool isFirstFrame = true; // 最初のフレームかどうかのフラグ
-	private Vector3 currentVelocity; // SmoothDamp計算用の変数（いじらなくてOK）
+	private bool isFirstFrame = true;
+	private Vector3 currentVelocity;
 
+	private Camera cam;
+	private float defaultOrthoSize;
+	private float defaultOffsetZ;
+	private bool isDeathZooming = false;
+	private Coroutine zoomCoroutine;
+
+	void Awake()
+	{
+		cam = GetComponent<Camera>();
+		if (cam != null && cam.orthographic)
+		{
+			defaultOrthoSize = cam.orthographicSize;
+		}
+		defaultOffsetZ = offset.z;
+	}
 
 	void Update()
 	{
-		//updateの1フレーム目のみPlayerの位置にカメラを瞬間移動させる（ティアリング対策）
 		if (target != null && currentVelocity == Vector3.zero && isFirstFrame)
 		{
 			Vector3 targetPosition = target.position + offset;
-			targetPosition.z = -10f;
+			targetPosition.z = offset.z;
 			transform.position = targetPosition;
 			isFirstFrame = false;
 		}
 	}
-	// カメラの移動は LateUpdate に書くのが鉄則（プレイヤーが動いた後に移動するため）
+
 	void LateUpdate()
 	{
 		if (target == null) return;
 
-		// 1. 目標地点を決める
 		Vector3 targetPosition = target.position + offset;
 
-		// 2. 2DゲームなのでZ軸（奥行き）は固定する（カメラが埋まらないように）
-		// もしoffsetのZを使いたくない場合は、transform.position.z を代入すれば今の位置を維持する
-		targetPosition.z = -10f;
+		// 死亡ズーム中は動的に近づけたZ値を使用し、通常時は-10fを維持
+		targetPosition.z = isDeathZooming ? offset.z : -10f;
 
-		// 3. ぬるりと移動させる（SmoothDamp）
-		// 第4引数が「遅延時間」、第5引数が「最大速度」
 		transform.position = Vector3.SmoothDamp(
 			transform.position,
 			targetPosition,
 			ref currentVelocity,
-			smoothTime,
+			isDeathZooming ? 0.08f : smoothTime,
 			maxSpeed
 		);
+	}
+
+	/// <summary>
+	/// 死亡時にカメラをプレイヤーへ近づける
+	/// </summary>
+	public void StartDeathZoom(float duration, float zoomRatio)
+	{
+		if (zoomCoroutine != null)
+			StopCoroutine(zoomCoroutine);
+
+		zoomCoroutine = StartCoroutine(DeathZoomRoutine(duration, zoomRatio));
+	}
+
+	private IEnumerator DeathZoomRoutine(float duration, float zoomRatio)
+	{
+		isDeathZooming = true;
+		float startOrtho = cam != null && cam.orthographic ? cam.orthographicSize : 5f;
+		float targetOrtho = defaultOrthoSize * zoomRatio;
+
+		float startZ = offset.z;
+		// Z=0のプレイヤーに近づく（例: -10 -> -4）
+		float targetZ = defaultOffsetZ * zoomRatio;
+
+		float elapsed = 0f;
+		while (elapsed < duration)
+		{
+			elapsed += Time.deltaTime;
+			float t = Mathf.Clamp01(elapsed / Mathf.Max(duration, 0.001f));
+			float ease = 1f - Mathf.Pow(1f - t, 3f);
+
+			if (cam != null && cam.orthographic)
+			{
+				cam.orthographicSize = Mathf.Lerp(startOrtho, targetOrtho, ease);
+			}
+			offset.z = Mathf.Lerp(startZ, targetZ, ease);
+
+			yield return null;
+		}
+
+		if (cam != null && cam.orthographic)
+		{
+			cam.orthographicSize = targetOrtho;
+		}
+		offset.z = targetZ;
+	}
+
+	/// <summary>
+	/// リスポーン時にカメラの距離・ズームを元に戻す
+	/// </summary>
+	public void ResetZoom()
+	{
+		if (zoomCoroutine != null)
+		{
+			StopCoroutine(zoomCoroutine);
+			zoomCoroutine = null;
+		}
+
+		isDeathZooming = false;
+		offset.z = defaultOffsetZ;
+
+		if (cam != null && cam.orthographic)
+		{
+			cam.orthographicSize = defaultOrthoSize;
+		}
 	}
 }

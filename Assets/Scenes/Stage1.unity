@@ -5837,10 +5837,17 @@ MonoBehaviour:
   grappleLoopSource: {fileID: 541550215}
   kickClip: {fileID: 8300000, guid: dc36638025783d146ae384330a61936a, type: 3}
   grappleLoopClip: {fileID: 8300000, guid: 38595eef7c8ba0240b79aa4dd4678540, type: 3}
+  hairPopClip: {fileID: 8300000, guid: 533248e031b9547498b5aa0bbef3fe3f, type: 3}
   GrappleDamageAmount: 1
   GrappleDamageInterval: 0.5
   kickDamageAmount: 5
   hairFallSpeed: 0.5
+  deathSlowMultiplier: 2.25
+  deathShakeIntensity: 0.12
+  deathSpinCount: 1
+  deathHairMinExtend: 2
+  deathHairMaxExtend: 2
+  deathCameraZoomRatio: 0.5
   maxLinearSpeed: 15
 --- !u!50 &541550210
 Rigidbody2D:
@@ -18122,18 +18129,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 46c673342ad07490893cf1de7e5ed64b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BackGroundComponent
-  bgobject:
-    type: 0
-    prefab: {fileID: 0}
-    targetHeight: 0
-    scrollScale: 1
-    ratioX: 0
-    activeInstance: {fileID: 0}
-    loopInstances: []
-    isInitializedLoop: 0
-  scale: 1
-  isLoop: 1
-  rectTransform: {fileID: 0}
 --- !u!1 &2145260433
 GameObject:
   m_ObjectHideFlags: 0
