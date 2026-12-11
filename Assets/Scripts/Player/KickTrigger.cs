@@ -17,11 +17,13 @@ public class KickTrigger : MonoBehaviour
 	private void OnTriggerEnter2D(Collider2D other)
 	{
 		if (other.CompareTag("Player")) return;
+		if (other.isTrigger) return;
 		targets.Add(other.gameObject);
 	}
 
 	private void OnTriggerExit2D(Collider2D other)
 	{
+		if (other.isTrigger) return;
 		targets.Remove(other.gameObject);
 	}
 }

@@ -86,7 +86,7 @@ public class Player : MonoBehaviour
 	private int currentStrainFaceIndex = -1;
 	private int currentKickFaceIndex = -1;
 	[Header("Difficulty Settings")]
-	[SerializeField] private DifficultyLevel currentDifficulty = DifficultyLevel.Easy;
+	[SerializeField] private DifficultyLevel currentDifficulty;
 	[Header("Audio")]
 	public AudioSource sfxSource;              // 1発系
 	public AudioSource grappleLoopSource;      // 掴んでる間ループ

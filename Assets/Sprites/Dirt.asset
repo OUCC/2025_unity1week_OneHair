@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Dirt
   m_EditorClassIdentifier: 
   m_Angles:
-  - m_Start: -116
-    m_End: 120
+  - m_Start: -129
+    m_End: 135
     m_Order: 0
     m_Sprites:
     - {fileID: -7361321463784982066, guid: 3650e69c943ff4c7a89de76ea0398628, type: 3}
