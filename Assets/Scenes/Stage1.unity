@@ -13832,17 +13832,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d0b652f32a2cc243917e4028fa0f046, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Dropdown
---- !u!114 &1290248585 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 6497594799800212784, guid: fcd4047d5b85a44c7b61a2e6f862f992, type: 3}
-  m_PrefabInstance: {fileID: 1290248576}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 67db9e8f0e2ae9c40bc1e2b64352a6b4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Slider
 --- !u!114 &1290248586 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6221752351044826772, guid: fcd4047d5b85a44c7b61a2e6f862f992, type: 3}
@@ -14623,7 +14612,6 @@ MonoBehaviour:
   settingsPanel: {fileID: 1290248588}
   bgmSlider: {fileID: 1290248587}
   seSlider: {fileID: 1290248586}
-  sensitivitySlider: {fileID: 1290248585}
   screenMode: {fileID: 1290248584}
   settingsCloseButton: {fileID: 1290248583}
   travelPanel: {fileID: 1290248582}

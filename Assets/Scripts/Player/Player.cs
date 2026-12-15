@@ -55,8 +55,7 @@ public class Player : MonoBehaviour
 	private Rigidbody2D rb;
 	private Camera mainCam;
 	private Vector2 mousePos;
-	private float previousAimAngle;
-	private bool hasPreviousAimAngle;
+	private bool hasAimPosition;
 
 	private float currentLength;
 	private bool isExtending;
@@ -191,7 +190,11 @@ public class Player : MonoBehaviour
 			if (kickCooldownTimer > 0)
 				kickCooldownTimer -= Time.deltaTime;
 
-			HandleRotation();
+			if (mainCam != null)
+			{
+				mousePos = mainCam.ScreenToWorldPoint(Mouse.current.position.ReadValue());
+				hasAimPosition = true;
+			}
 			HandleInput();
 		}
 		else if (!isPlaying && !isDead)
@@ -217,6 +220,9 @@ public class Player : MonoBehaviour
 	{
 		if (isDead) return;
 		if (GameManager.Instance != null && !GameManager.Instance.IsPlaying()) return;
+		if (hasAimPosition)
+			HandleRotation();
+
 		if (isGrappling)
 			HandleSwing();
 
@@ -478,22 +484,10 @@ public class Player : MonoBehaviour
 	// =====================
 	void HandleRotation()
 	{
-		mousePos = mainCam.ScreenToWorldPoint(Mouse.current.position.ReadValue());
-
-		Vector2 dir = mousePos - (Vector2)transform.position;
-		float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f;
-		if (!hasPreviousAimAngle)
-		{
-			previousAimAngle = angle;
-			hasPreviousAimAngle = true;
-			rb.MoveRotation(angle);
-			return;
-		}
-
-		float angleDelta = Mathf.DeltaAngle(previousAimAngle, angle);
-		float sensitivity = PlayerPrefs.GetFloat("CameraSensitivity", 1f);
-		rb.MoveRotation(rb.rotation + angleDelta * sensitivity);
-		previousAimAngle = angle;
+		Vector2 direction = mousePos - rb.position;
+		if (direction.sqrMagnitude < 0.000001f) return;
+		float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg - 90f;
+		rb.MoveRotation(angle);
 	}
 
 	Vector2 GetRootPos()

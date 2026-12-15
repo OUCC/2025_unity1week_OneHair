@@ -7,6 +7,9 @@ using UnityEngine.UI;
 /// <summary>シーンに配置したメニューの操作を管理する。</summary>
 public sealed class MenuUIBootstrap : MonoBehaviour
 {
+	[Header("Title")]
+	[SerializeField] private GameObject titleLabel;
+	[SerializeField] private GameObject difficultyPanel;
 	[SerializeField] private Button continueButton;
 	[SerializeField] private Button settingsButton;
 	[SerializeField] private Button menuButton;
@@ -19,7 +22,6 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 	[SerializeField] private GameObject settingsPanel;
 	[SerializeField] private Slider bgmSlider;
 	[SerializeField] private Slider seSlider;
-	[SerializeField] private Slider sensitivitySlider;
 	[SerializeField] private Dropdown screenMode;
 	[SerializeField] private Button settingsCloseButton;
 	[SerializeField] private GameObject travelPanel;
@@ -53,7 +55,6 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 		{
 			bgmSlider.value = PlayerPrefs.GetFloat("BGM_Volume", 0.5f);
 			seSlider.value = PlayerPrefs.GetFloat("SE_Volume", 0.5f);
-			sensitivitySlider.value = PlayerPrefs.GetFloat("CameraSensitivity", 1f);
 			screenMode.value = Screen.fullScreen ? 0 : 1;
 		}
 		ApplyAudioVolumes(PlayerPrefs.GetFloat("BGM_Volume", 0.5f), PlayerPrefs.GetFloat("SE_Volume", 0.5f));
@@ -62,6 +63,19 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 	private static void Bind(Button button, UnityEngine.Events.UnityAction action)
 	{
 		if (button != null) button.onClick.AddListener(action);
+	}
+
+	// Titleの各パネルは既存のButtonイベントからも開閉される。
+	private void LateUpdate()
+	{
+		if (titleLabel == null || difficultyPanel == null || continueButton == null) return;
+
+		bool showTitle = !difficultyPanel.activeSelf &&
+			(settingsPanel == null || !settingsPanel.activeSelf);
+		if (titleLabel.activeSelf != showTitle) titleLabel.SetActive(showTitle);
+
+		var titleMenu = continueButton.transform.parent.gameObject;
+		if (titleMenu.activeSelf != showTitle) titleMenu.SetActive(showTitle);
 	}
 
 	private void Update()
@@ -100,7 +114,6 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 	{
 		bgmSlider.value = PlayerPrefs.GetFloat("BGM_Volume", 0.5f);
 		seSlider.value = PlayerPrefs.GetFloat("SE_Volume", 0.5f);
-		sensitivitySlider.value = PlayerPrefs.GetFloat("CameraSensitivity", 1f);
 		screenMode.value = Screen.fullScreen ? 0 : 1;
 		settingsPanel.SetActive(true);
 	}
@@ -109,7 +122,6 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 	{
 		PlayerPrefs.SetFloat("BGM_Volume", bgmSlider.value);
 		PlayerPrefs.SetFloat("SE_Volume", seSlider.value);
-		PlayerPrefs.SetFloat("CameraSensitivity", sensitivitySlider.value);
 		PlayerPrefs.SetInt("ScreenMode", screenMode.value);
 		Screen.fullScreen = screenMode.value == 0;
 		PlayerPrefs.Save();
