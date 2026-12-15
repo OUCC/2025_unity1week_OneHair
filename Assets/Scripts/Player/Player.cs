@@ -55,6 +55,8 @@ public class Player : MonoBehaviour
 	private Rigidbody2D rb;
 	private Camera mainCam;
 	private Vector2 mousePos;
+	private float previousAimAngle;
+	private bool hasPreviousAimAngle;
 
 	private float currentLength;
 	private bool isExtending;
@@ -179,6 +181,7 @@ public class Player : MonoBehaviour
 
 	void Update()
 	{
+		if (Time.timeScale <= 0f) return;
 		bool isPlaying = GameManager.Instance == null || GameManager.Instance.IsPlaying();
 
 		if (isPlaying && !isDead)
@@ -479,7 +482,18 @@ public class Player : MonoBehaviour
 
 		Vector2 dir = mousePos - (Vector2)transform.position;
 		float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f;
-		rb.MoveRotation(angle);
+		if (!hasPreviousAimAngle)
+		{
+			previousAimAngle = angle;
+			hasPreviousAimAngle = true;
+			rb.MoveRotation(angle);
+			return;
+		}
+
+		float angleDelta = Mathf.DeltaAngle(previousAimAngle, angle);
+		float sensitivity = PlayerPrefs.GetFloat("CameraSensitivity", 1f);
+		rb.MoveRotation(rb.rotation + angleDelta * sensitivity);
+		previousAimAngle = angle;
 	}
 
 	Vector2 GetRootPos()

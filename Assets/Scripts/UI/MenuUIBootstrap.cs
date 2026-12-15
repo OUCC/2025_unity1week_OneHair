@@ -1,0 +1,136 @@
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+/// <summary>シーンに配置したメニューの操作を管理する。</summary>
+public sealed class MenuUIBootstrap : MonoBehaviour
+{
+	[SerializeField] private Button continueButton;
+	[SerializeField] private Button settingsButton;
+	[SerializeField] private Button menuButton;
+	[SerializeField] private GameObject pausePanel;
+	[SerializeField] private Button resumeButton;
+	[SerializeField] private Button pauseSettingsButton;
+	[SerializeField] private Button travelButton;
+	[SerializeField] private Button titleButton;
+	[SerializeField] private Button pauseCloseButton;
+	[SerializeField] private GameObject settingsPanel;
+	[SerializeField] private Slider bgmSlider;
+	[SerializeField] private Slider seSlider;
+	[SerializeField] private Slider sensitivitySlider;
+	[SerializeField] private Dropdown screenMode;
+	[SerializeField] private Button settingsCloseButton;
+	[SerializeField] private GameObject travelPanel;
+	[SerializeField] private Button travelStageButton;
+	[SerializeField] private Button travelCloseButton;
+	[SerializeField] private GameObject confirmPanel;
+	[SerializeField] private Button confirmTitleButton;
+	[SerializeField] private Button confirmCloseButton;
+
+	private bool isPaused;
+	private readonly Dictionary<AudioSource, float> sourceDefaults = new Dictionary<AudioSource, float>();
+
+	private void Start()
+	{
+		if (PlayerPrefs.HasKey("ScreenMode")) Screen.fullScreen = PlayerPrefs.GetInt("ScreenMode") == 0;
+		Bind(continueButton, ContinueGame);
+		Bind(settingsButton, OpenSettings);
+		Bind(menuButton, TogglePause);
+		Bind(resumeButton, () => SetPaused(false));
+		Bind(pauseSettingsButton, OpenSettings);
+		Bind(travelButton, () => travelPanel.SetActive(true));
+		Bind(titleButton, () => confirmPanel.SetActive(true));
+		Bind(pauseCloseButton, () => SetPaused(false));
+		Bind(settingsCloseButton, SaveSettings);
+		Bind(travelCloseButton, () => travelPanel.SetActive(false));
+		Bind(travelStageButton, () => Navigate("Stage1"));
+		Bind(confirmCloseButton, () => confirmPanel.SetActive(false));
+		Bind(confirmTitleButton, () => Navigate("Title"));
+		if (continueButton != null) continueButton.interactable = CheckpointData.Load(out _, out _);
+		if (bgmSlider != null)
+		{
+			bgmSlider.value = PlayerPrefs.GetFloat("BGM_Volume", 0.5f);
+			seSlider.value = PlayerPrefs.GetFloat("SE_Volume", 0.5f);
+			sensitivitySlider.value = PlayerPrefs.GetFloat("CameraSensitivity", 1f);
+			screenMode.value = Screen.fullScreen ? 0 : 1;
+		}
+		ApplyAudioVolumes(PlayerPrefs.GetFloat("BGM_Volume", 0.5f), PlayerPrefs.GetFloat("SE_Volume", 0.5f));
+	}
+
+	private static void Bind(Button button, UnityEngine.Events.UnityAction action)
+	{
+		if (button != null) button.onClick.AddListener(action);
+	}
+
+	private void Update()
+	{
+		if (pausePanel == null) return;
+		bool keyboard = Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
+		bool gamepad = Gamepad.current != null && Gamepad.current.startButton.wasPressedThisFrame;
+		if (!keyboard && !gamepad) return;
+		if (settingsPanel.activeSelf) SaveSettings();
+		else if (travelPanel.activeSelf) travelPanel.SetActive(false);
+		else if (confirmPanel.activeSelf) confirmPanel.SetActive(false);
+		else TogglePause();
+	}
+
+	private void ContinueGame()
+	{
+		if (CheckpointData.Load(out _, out _)) SceneTransition.Load("Stage1");
+	}
+
+	private void TogglePause()
+	{
+		if (settingsPanel != null && settingsPanel.activeSelf) return;
+		if (travelPanel != null && travelPanel.activeSelf) return;
+		if (confirmPanel != null && confirmPanel.activeSelf) return;
+		SetPaused(!isPaused);
+	}
+
+	private void SetPaused(bool paused)
+	{
+		isPaused = paused;
+		if (pausePanel != null) pausePanel.SetActive(paused);
+		Time.timeScale = paused ? 0f : 1f;
+	}
+
+	private void OpenSettings()
+	{
+		bgmSlider.value = PlayerPrefs.GetFloat("BGM_Volume", 0.5f);
+		seSlider.value = PlayerPrefs.GetFloat("SE_Volume", 0.5f);
+		sensitivitySlider.value = PlayerPrefs.GetFloat("CameraSensitivity", 1f);
+		screenMode.value = Screen.fullScreen ? 0 : 1;
+		settingsPanel.SetActive(true);
+	}
+
+	private void SaveSettings()
+	{
+		PlayerPrefs.SetFloat("BGM_Volume", bgmSlider.value);
+		PlayerPrefs.SetFloat("SE_Volume", seSlider.value);
+		PlayerPrefs.SetFloat("CameraSensitivity", sensitivitySlider.value);
+		PlayerPrefs.SetInt("ScreenMode", screenMode.value);
+		Screen.fullScreen = screenMode.value == 0;
+		PlayerPrefs.Save();
+		ApplyAudioVolumes(bgmSlider.value, seSlider.value);
+		settingsPanel.SetActive(false);
+	}
+
+	private void Navigate(string scene)
+	{
+		Time.timeScale = 1f;
+		SceneTransition.Load(scene);
+	}
+
+	private void ApplyAudioVolumes(float bgm, float se)
+	{
+		foreach (var source in FindObjectsByType<AudioSource>(FindObjectsSortMode.None))
+		{
+			if (!sourceDefaults.ContainsKey(source)) sourceDefaults[source] = source.volume;
+			string sourceName = source.gameObject.name.ToLowerInvariant();
+			bool isBgm = sourceName.Contains("bgm") || sourceName.Contains("music");
+			source.volume = sourceDefaults[source] * (isBgm ? bgm : se);
+		}
+	}
+}
