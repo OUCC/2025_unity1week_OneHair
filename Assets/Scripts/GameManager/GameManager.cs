@@ -59,10 +59,15 @@ public class GameManager : MonoBehaviour
 	private void Start()
 	{
 		// チェックポイントデータがあれば復元
-		if (CheckpointData.Load(out Vector3 savedPos, out float savedTime) && player != null)
+		if (CheckpointData.Load(CheckpointData.ActiveStageId, out Vector3 savedPos, out float savedTime) && player != null)
 		{
 			player.transform.position = savedPos;
+			CheckPointPos = savedPos;
 			time = savedTime;
+		}
+		else if (player != null)
+		{
+			CheckPointPos = player.transform.position;
 		}
 	}
 

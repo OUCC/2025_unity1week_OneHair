@@ -33,6 +33,7 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 
 	private bool isPaused;
 	private readonly Dictionary<AudioSource, float> sourceDefaults = new Dictionary<AudioSource, float>();
+	private readonly List<GameObject> generatedTravelButtons = new List<GameObject>();
 
 	private void Start()
 	{
@@ -42,12 +43,11 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 		Bind(menuButton, TogglePause);
 		Bind(resumeButton, () => SetPaused(false));
 		Bind(pauseSettingsButton, OpenSettings);
-		Bind(travelButton, () => travelPanel.SetActive(true));
+		Bind(travelButton, OpenTravelPanel);
 		Bind(titleButton, () => confirmPanel.SetActive(true));
 		Bind(pauseCloseButton, () => SetPaused(false));
 		Bind(settingsCloseButton, SaveSettings);
 		Bind(travelCloseButton, () => travelPanel.SetActive(false));
-		Bind(travelStageButton, () => Navigate("Stage1"));
 		Bind(confirmCloseButton, () => confirmPanel.SetActive(false));
 		Bind(confirmTitleButton, () => Navigate("Title"));
 		if (continueButton != null) continueButton.interactable = CheckpointData.Load(out _, out _);
@@ -58,6 +58,51 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 			screenMode.value = Screen.fullScreen ? 0 : 1;
 		}
 		ApplyAudioVolumes(PlayerPrefs.GetFloat("BGM_Volume", 0.5f), PlayerPrefs.GetFloat("SE_Volume", 0.5f));
+	}
+
+	private void OpenTravelPanel()
+	{
+		if (travelPanel == null) return;
+		travelPanel.SetActive(true);
+		if (travelStageButton == null || StageStartPoint.All.Count == 0)
+		{
+			if (StageStartPoint.All.Count == 0 && travelStageButton != null)
+			{
+				travelStageButton.onClick.RemoveAllListeners();
+				travelStageButton.onClick.AddListener(() => Navigate("Stage1"));
+			}
+			return;
+		}
+		foreach (var item in generatedTravelButtons) if (item != null) Destroy(item);
+		generatedTravelButtons.Clear();
+		for (int i = 0; i < StageStartPoint.All.Count; i++)
+		{
+			var point = StageStartPoint.All[i];
+			Button button;
+			if (i == 0) button = travelStageButton;
+			else
+			{
+				button = Instantiate(travelStageButton, travelStageButton.transform.parent);
+				generatedTravelButtons.Add(button.gameObject);
+				var rect = button.GetComponent<RectTransform>();
+				if (rect != null) rect.anchoredPosition += Vector2.down * (i * (rect.rect.height + 12f));
+			}
+			button.onClick.RemoveAllListeners();
+			var label = button.GetComponentInChildren<TextMeshProUGUI>();
+			if (label != null) label.text = point.LocationTitle;
+			StageStartPoint target = point;
+			button.onClick.AddListener(() => { target.TravelHere(); CompleteFastTravel(); });
+		}
+	}
+
+	private void CompleteFastTravel()
+	{
+		if (travelPanel != null) travelPanel.SetActive(false);
+		if (settingsPanel != null) settingsPanel.SetActive(false);
+		if (confirmPanel != null) confirmPanel.SetActive(false);
+		isPaused = false;
+		if (pausePanel != null) pausePanel.SetActive(false);
+		Time.timeScale = 1f;
 	}
 
 	private static void Bind(Button button, UnityEngine.Events.UnityAction action)
