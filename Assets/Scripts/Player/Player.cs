@@ -68,6 +68,9 @@ public class Player : MonoBehaviour
 	private bool isKickFlashing;
 
 	private Vector2 grapplePoint;
+	private Transform grappleTarget;
+	private Vector3 grappleLocalPoint;
+
 	enum DifficultyLevel { Easy, Normal, Hard }
 	float DamageMultiplier()
 	{
@@ -212,7 +215,11 @@ public class Player : MonoBehaviour
 		{
 			UpdateHairFall();
 		}
+	}
 
+	void LateUpdate()
+	{
+		if (Time.timeScale <= 0f) return;
 		UpdateVisuals();
 	}
 
@@ -394,6 +401,8 @@ public class Player : MonoBehaviour
 		isGrappling = true;
 		isExtending = false;
 		grapplePoint = point;
+		grappleTarget = hitObject.transform;
+		grappleLocalPoint = grappleTarget.InverseTransformPoint(point);
 
 		SpawnGrappleHitEffect(point);
 
@@ -404,7 +413,7 @@ public class Player : MonoBehaviour
 		if (hitRb != null)
 		{
 			joint.connectedBody = hitRb;
-			joint.connectedAnchor = hitObject.transform.InverseTransformPoint(point);
+			joint.connectedAnchor = grappleLocalPoint;
 		}
 		else
 		{
@@ -433,7 +442,18 @@ public class Player : MonoBehaviour
 
 	void HandleSwing()
 	{
-		if (joint.distance < maxLength)
+		if (grappleTarget == null)
+		{
+			ResetGrapple();
+			return;
+		}
+
+		if (joint != null && joint.connectedBody == null)
+		{
+			joint.connectedAnchor = grappleTarget.TransformPoint(grappleLocalPoint);
+		}
+
+		if (joint != null && joint.distance < maxLength)
 		{
 			joint.distance = Mathf.Min(joint.distance + (maxLength - joint.distance) * 5f * Time.deltaTime, maxLength);
 		}
@@ -462,6 +482,7 @@ public class Player : MonoBehaviour
 			Destroy(j);
 
 		isGrappling = false;
+		grappleTarget = null;
 		GrappleDamageCount = 0f;
 	}
 
@@ -526,10 +547,18 @@ public class Player : MonoBehaviour
 
 		if (isGrappling && !isDead)
 		{
-			hairRenderer.positionCount = 2;
-			hairRenderer.SetPosition(0, root);
-			hairRenderer.SetPosition(1, grapplePoint);
-			return;
+			if (grappleTarget == null)
+			{
+				ResetGrapple();
+			}
+			else
+			{
+				grapplePoint = grappleTarget.TransformPoint(grappleLocalPoint);
+				hairRenderer.positionCount = 2;
+				hairRenderer.SetPosition(0, root);
+				hairRenderer.SetPosition(1, grapplePoint);
+				return;
+			}
 		}
 
 		// 死亡後に髪が抜けた後は落下中の根本/先端をそのまま描画
