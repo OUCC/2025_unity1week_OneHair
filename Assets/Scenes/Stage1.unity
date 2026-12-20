@@ -4019,11 +4019,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3909440836335742074, guid: 99721e2226dba4eee84025abf11139aa, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 9.9
+      value: 123.4
       objectReference: {fileID: 0}
     - target: {fileID: 3909440836335742074, guid: 99721e2226dba4eee84025abf11139aa, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 3.5
+      value: 141.9
       objectReference: {fileID: 0}
     - target: {fileID: 3909440836335742074, guid: 99721e2226dba4eee84025abf11139aa, type: 3}
       propertyPath: m_LocalPosition.z

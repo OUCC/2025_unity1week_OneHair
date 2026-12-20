@@ -84,6 +84,7 @@ namespace ScreenPocket
 			}
 		}
 
+#if UNITY_EDITOR
 		/// <summary>
 		/// インスペクターで値を変更したときに即座に反映させる用
 		/// </summary>
@@ -92,6 +93,7 @@ namespace ScreenPocket
 			base.OnValidate();
 			SetVerticesDirty();
 		}
+#endif
 
 		/// <summary>
 		/// メッシュ生成
