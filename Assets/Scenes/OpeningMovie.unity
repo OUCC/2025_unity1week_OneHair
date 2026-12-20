@@ -321,25 +321,11 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6f5721eab2fee4f21a8c284b92dda098, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SkipController
+  m_EditorClassIdentifier: Assembly-CSharp::CutSceneController
   holdDuration: 2
   decaySpeed: 2
+  skipSceneName: Stage1
   gaugeImage: {fileID: 107355621}
-  onHoldCompleted:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 1221463653}
-        m_TargetAssemblyTypeName: SceneLoader, Assembly-CSharp
-        m_MethodName: LoadSceneWithFade
-        m_Mode: 5
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: Stage1
-          m_BoolArgument: 0
-        m_CallState: 2
   SkipUI: {fileID: 1740185568}
 --- !u!4 &274132575
 Transform:
