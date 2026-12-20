@@ -815,6 +815,10 @@ MonoBehaviour:
   holdDuration: 2
   decaySpeed: 2
   skipSceneName: Title
+  skipToSpaceEnd: 1
+  endingDirector: {fileID: 2085251391}
+  endingHairController: {fileID: 2085251393}
+  endingCreditsController: {fileID: 1768604780}
   gaugeImage: {fileID: 107355621}
   SkipUI: {fileID: 1740185568}
 --- !u!4 &274132575
@@ -4625,7 +4629,7 @@ Camera:
   far clip plane: 5000
   field of view: 40
   orthographic: 1
-  orthographic size: 2.8
+  orthographic size: 2.6
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -4650,7 +4654,7 @@ Transform:
   m_GameObject: {fileID: 1755737039}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.28, y: -1.35, z: -10}
+  m_LocalPosition: {x: -0.13, y: -1.55, z: -10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -4965,7 +4969,6 @@ RectTransform:
   m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1740185569}
   - {fileID: 477494233}
   - {fileID: 414721135}
   - {fileID: 972153073}
@@ -4973,6 +4976,7 @@ RectTransform:
   - {fileID: 1561143076}
   - {fileID: 577790748}
   - {fileID: 725218359}
+  - {fileID: 1740185569}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -6303,6 +6307,7 @@ MonoBehaviour:
   goldHair2: {fileID: 668448520}
   creditsController: {fileID: 1768604780}
   creditsViewport: {fileID: 1561143075}
+  spaceBackground: {fileID: 1103756045}
   verticalSegments:
   - {fileID: 699267988}
   - {fileID: 713910243}

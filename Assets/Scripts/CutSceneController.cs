@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using UnityEngine.Playables;
 
 /// <summary>ゴールクリア済みの場合だけカットシーンのホールドスキップを許可する。</summary>
 public sealed class CutSceneController : MonoBehaviour
@@ -12,6 +13,10 @@ public sealed class CutSceneController : MonoBehaviour
 	[SerializeField, Min(0.1f)] private float holdDuration = 2f;
 	[SerializeField, Min(0f)] private float decaySpeed = 2f;
 	[SerializeField] private string skipSceneName = "Title";
+	[SerializeField] private bool skipToSpaceEnd;
+	[SerializeField] private PlayableDirector endingDirector;
+	[SerializeField] private EndingHairGrowthController endingHairController;
+	[SerializeField] private EndingCreditsController endingCreditsController;
 
 	[Header("UI参照")]
 	[SerializeField] private Image gaugeImage;
@@ -61,6 +66,23 @@ public sealed class CutSceneController : MonoBehaviour
 	private void SkipCutScene()
 	{
 		Time.timeScale = 1f;
+
+		if (skipToSpaceEnd)
+		{
+			if (endingDirector == null || endingHairController == null || endingCreditsController == null)
+			{
+				Debug.LogError("EndingMovieのスキップ先を設定してください。", this);
+				return;
+			}
+
+			endingDirector.time = endingDirector.duration > 0.01d ? endingDirector.duration - 0.01d : 0d;
+			endingDirector.Evaluate();
+			endingDirector.Pause();
+			endingHairController.SkipToSpaceEnd();
+			endingCreditsController.SkipToEnd();
+			return;
+		}
+
 		SceneManager.LoadScene(skipSceneName);
 	}
 }

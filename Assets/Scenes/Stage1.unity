@@ -11665,10 +11665,10 @@ MonoBehaviour:
   playerHeight: 0
   maxHeight: 100
   FinUI: {fileID: 1628071073}
-  clearUI: {fileID: 1653494242}
-  gameOverUI: {fileID: 1653494241}
-  timeText: {fileID: 1653494239}
-  scoreText: {fileID: 1653494240}
+  clearUI: {fileID: 0}
+  gameOverUI: {fileID: 0}
+  timeText: {fileID: 0}
+  scoreText: {fileID: 0}
   heightText: {fileID: 313578416}
   player: {fileID: 541550209}
   heightOffset: 0
@@ -16137,42 +16137,11 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 2475382977604112531, guid: ca98f0ba6198e40fbab72476c3e1a13a, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ca98f0ba6198e40fbab72476c3e1a13a, type: 3}
---- !u!114 &1653494239 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 2428219972107060143, guid: ca98f0ba6198e40fbab72476c3e1a13a, type: 3}
-  m_PrefabInstance: {fileID: 1653494237}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
---- !u!114 &1653494240 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 1385378229116865335, guid: ca98f0ba6198e40fbab72476c3e1a13a, type: 3}
-  m_PrefabInstance: {fileID: 1653494237}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
---- !u!1 &1653494241 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 2960131374825530344, guid: ca98f0ba6198e40fbab72476c3e1a13a, type: 3}
-  m_PrefabInstance: {fileID: 1653494237}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &1653494242 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 545263855012696639, guid: ca98f0ba6198e40fbab72476c3e1a13a, type: 3}
-  m_PrefabInstance: {fileID: 1653494237}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1732260771
 GameObject:
   m_ObjectHideFlags: 0

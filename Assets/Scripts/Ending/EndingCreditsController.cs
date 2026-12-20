@@ -52,6 +52,15 @@ public sealed class EndingCreditsController : MonoBehaviour
 		if (contentCorners[0].y > viewportCorners[1].y) CompleteCredits();
 	}
 
+	public void SkipToEnd()
+	{
+		scrolling = false;
+		completed = true;
+		if (viewport != null) viewport.gameObject.SetActive(false);
+		if (endLabel != null) endLabel.SetActive(true);
+		if (returnToTitleButton != null) returnToTitleButton.gameObject.SetActive(true);
+	}
+
 	private void CompleteCredits()
 	{
 		completed = true;

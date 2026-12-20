@@ -7,6 +7,7 @@ public sealed class EndingHairGrowthController : MonoBehaviour
 	[SerializeField] private GameObject goldHair2;
 	[SerializeField] private EndingCreditsController creditsController;
 	[SerializeField] private GameObject creditsViewport;
+	[SerializeField] private GameObject spaceBackground;
 	[SerializeField] private Transform[] verticalSegments;
 	[SerializeField] private Transform[] spaceSegments;
 	[SerializeField] private GameObject[] hideWhenEnteringSpace;
@@ -66,6 +67,29 @@ public sealed class EndingHairGrowthController : MonoBehaviour
 			segment.localScale = Vector3.one * verticalScale;
 			segment.gameObject.SetActive(true);
 		}
+	}
+
+	public void SkipToSpaceEnd()
+	{
+		verticalStarted = false;
+		spaceStarted = false;
+		SetInactive(verticalSegments);
+
+		if (hideWhenEnteringSpace != null)
+			foreach (GameObject sceneObject in hideWhenEnteringSpace)
+				if (sceneObject != null) sceneObject.SetActive(false);
+
+		if (spaceBackground != null) spaceBackground.SetActive(true);
+		CacheSpacePositions();
+		if (spaceSegments != null)
+			for (int i = 0; i < spaceSegments.Length; i++)
+			{
+				if (spaceSegments[i] == null) continue;
+				spaceSegments[i].position = spacePositions[i];
+				spaceSegments[i].gameObject.SetActive(true);
+			}
+
+		if (spaceRevealMask != null) spaceRevealMask.localPosition = maskEndPos;
 	}
 
 	public void StartCredits()

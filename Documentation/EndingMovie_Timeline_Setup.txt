@@ -61,3 +61,8 @@ Stage1のGoalSpotはPlayerPrefsのGameCleared=1を保存してEndingMovieへ遷�
 素材上の制約
 ------------
 接触の光は後光Spriteと白飛びで表現。パーティクル、合唱・雷鳴・オルガン・宇宙BGMの音源は未提供なので未割当。指先の差分もないため、神の1枚絵を位置アニメーションしている。
+
+Sキーのスキップ
+---------------
+- OpeningMovie: クリア済みの状態でSキーを長押しするとStage1へ移動。
+- EndingMovie: Sキーを長押しするとTimeline終端の宇宙画面へ移動。山・Player・神を隠し、宇宙背景とGoldHair3を表示したまま、スタッフロールを閉じてENDとTitleボタンを出す。
