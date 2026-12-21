@@ -325,6 +325,10 @@ MonoBehaviour:
   holdDuration: 2
   decaySpeed: 2
   skipSceneName: Stage1
+  skipToSpaceEnd: 0
+  endingDirector: {fileID: 0}
+  endingHairController: {fileID: 0}
+  endingCreditsController: {fileID: 0}
   gaugeImage: {fileID: 107355621}
   SkipUI: {fileID: 1740185568}
 --- !u!4 &274132575
@@ -422,10 +426,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u7537\u306F\u3044\u306B\u3057\u3048\u306E\u6BDB\u304F\u3059\u308A\n\u304C\u3042\u308B\u5C71\u3078\u884C\u304F"
+  m_text: "\u7537\u306F\u9AEA\u304C\u751F\u3048\u308B\u3068\u3044\u3046\n\u4F1D\u8AAC\u304C\u3042\u308B\u5C71\u3078\u884C\u304F"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 425341268cfe04ab5a9181c7048cb3e7, type: 2}
-  m_sharedMaterial: {fileID: -4664415053812433729, guid: 425341268cfe04ab5a9181c7048cb3e7, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 7d37c549be8f244ad9d69a8be738b0f8, type: 2}
+  m_sharedMaterial: {fileID: 7518566534182007593, guid: 7d37c549be8f244ad9d69a8be738b0f8, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -449,8 +453,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 187.21
-  m_fontSizeBase: 187.21
+  m_fontSize: 170
+  m_fontSizeBase: 170
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -462,7 +466,7 @@ MonoBehaviour:
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
-  m_lineSpacing: 0
+  m_lineSpacing: -72.1
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
@@ -605,7 +609,7 @@ RectTransform:
   m_GameObject: {fileID: 1155318966}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.16904, y: 3.50712, z: 0.0011987087}
+  m_LocalScale: {x: 23.2, y: 23.2, z: 23.2}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 1771273165}
@@ -650,14 +654,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 2100000, guid: e177c1287be49427e88f7b1b00dba79f, type: 2}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.31764707}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -1818877593710978254, guid: fce01cf0e988a43b492b79e7ee766bdc, type: 3}
+  m_Sprite: {fileID: -6952277284690837873, guid: 05585768c75e54f75a7fab79932ec6df, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -836,8 +840,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u305D\u306E\u7537\u306E\u982D\u306B\u306F\n\u4E00\u672C\u306E\u6BDB\u304C\u7ACB\u3063\u3066\u3044\u305F\u3002"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 425341268cfe04ab5a9181c7048cb3e7, type: 2}
-  m_sharedMaterial: {fileID: -4664415053812433729, guid: 425341268cfe04ab5a9181c7048cb3e7, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 7d37c549be8f244ad9d69a8be738b0f8, type: 2}
+  m_sharedMaterial: {fileID: 7518566534182007593, guid: 7d37c549be8f244ad9d69a8be738b0f8, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -861,8 +865,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 187.21
-  m_fontSizeBase: 187.21
+  m_fontSize: 170
+  m_fontSizeBase: 170
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -874,7 +878,7 @@ MonoBehaviour:
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
-  m_lineSpacing: 0
+  m_lineSpacing: -72.1
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
@@ -1688,8 +1692,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u7537\u306F\u6BDB\u3092\u3075\u3084\u3057\u305F\u3044"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 425341268cfe04ab5a9181c7048cb3e7, type: 2}
-  m_sharedMaterial: {fileID: -4664415053812433729, guid: 425341268cfe04ab5a9181c7048cb3e7, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 7d37c549be8f244ad9d69a8be738b0f8, type: 2}
+  m_sharedMaterial: {fileID: 7518566534182007593, guid: 7d37c549be8f244ad9d69a8be738b0f8, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1713,8 +1717,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 187.21
-  m_fontSizeBase: 187.21
+  m_fontSize: 170
+  m_fontSizeBase: 170
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -1726,7 +1730,7 @@ MonoBehaviour:
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
-  m_lineSpacing: 0
+  m_lineSpacing: -72.1
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0

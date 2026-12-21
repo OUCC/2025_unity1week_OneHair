@@ -1346,38 +1346,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'STAFF
-
-
-    ONE HAIR
-
-
-    Director
-
-    Your Name
-
-
-    Programming
-
-    Your
-    Name
-
-
-    Art & Design
-
-    Your Name
-
-
-    Special Thanks
-
-    Everyone who
-    played
-
-
-    Thank you for playing'
+  m_text: "\u6BDB\u7537\n\nSTAFF\nOUCC\n\n\u30C7\u30A3\u30EC\u30AF\u30BF\u30FC\nSnakerr\n\n\u30D7\u30ED\u30B0\u30E9\u30DF\u30F3\u30B0\nSnakerr\nYuuma\nKouyou\n\n\u30A2\u30FC\u30C8\u30FB\u30C7\u30B6\u30A4\u30F3\nSnakerr\n\n\u4F7F\u7528\u3057\u305F\u7D20\u6750\n\n\u904A\u3093\u3067\u304F\u308C\u3066\u3001\u3042\u308A\u304C\u3068\u3046\uFF01\n"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 0}
-  m_sharedMaterial: {fileID: 0}
+  m_fontAsset: {fileID: 11400000, guid: d01f24b78e0c64d338d0dba3fdfcf83c, type: 2}
+  m_sharedMaterial: {fileID: -4313479434891828444, guid: d01f24b78e0c64d338d0dba3fdfcf83c, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1396,7 +1368,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -1424,13 +1396,13 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
-  m_ActiveFontFeatures: 00000000
+  m_ActiveFontFeatures: 
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
   m_EmojiFallbackSupport: 1
   m_parseCtrlCharacters: 1
-  m_isOrthographic: 0
+  m_isOrthographic: 1
   m_isCullingEnabled: 0
   m_horizontalMapping: 0
   m_verticalMapping: 0
@@ -2528,7 +2500,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &972153073
 RectTransform:
   m_ObjectHideFlags: 0

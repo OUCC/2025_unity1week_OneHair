@@ -1130,15 +1130,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.22, g: 0.2, b: 0.16, a: 0.96}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
-  m_Type: 1
+  m_Sprite: {fileID: 0}
+  m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -1899,8 +1899,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u525B\u6BDB\uFF08\u3080\u305A\u304B\u3057\u3044\uFF09"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 425341268cfe04ab5a9181c7048cb3e7, type: 2}
-  m_sharedMaterial: {fileID: -4664415053812433729, guid: 425341268cfe04ab5a9181c7048cb3e7, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 7d37c549be8f244ad9d69a8be738b0f8, type: 2}
+  m_sharedMaterial: {fileID: 7518566534182007593, guid: 7d37c549be8f244ad9d69a8be738b0f8, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1924,8 +1924,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 96.8
-  m_fontSizeBase: 96.8
+  m_fontSize: 84.92
+  m_fontSizeBase: 84.92
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -2034,16 +2034,16 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u666E\u901A\u6BDB\uFF08\u3075\u3064\u3046\uFF09"
+  m_text: "\u6BDB\uFF08\u3075\u3064\u3046\uFF09"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 425341268cfe04ab5a9181c7048cb3e7, type: 2}
-  m_sharedMaterial: {fileID: -4664415053812433729, guid: 425341268cfe04ab5a9181c7048cb3e7, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 7d37c549be8f244ad9d69a8be738b0f8, type: 2}
+  m_sharedMaterial: {fileID: 7518566534182007593, guid: 7d37c549be8f244ad9d69a8be738b0f8, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4280654848
+    rgba: 4278255609
   m_fontColor: {r: 0.97479856, g: 1, b: 0, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -2061,8 +2061,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 96.8
-  m_fontSizeBase: 96.8
+  m_fontSize: 84.92
+  m_fontSizeBase: 84.92
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -2767,10 +2767,98 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2133852003687868199, guid: fb177fc9b124a41a4a5f9605d09e6479, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2133852003687868199, guid: fb177fc9b124a41a4a5f9605d09e6479, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 2133852003687868199, guid: fb177fc9b124a41a4a5f9605d09e6479, type: 3}
+      propertyPath: m_Color.a
+      value: 0.96
+      objectReference: {fileID: 0}
+    - target: {fileID: 2133852003687868199, guid: fb177fc9b124a41a4a5f9605d09e6479, type: 3}
+      propertyPath: m_Color.b
+      value: 0.16
+      objectReference: {fileID: 0}
+    - target: {fileID: 2133852003687868199, guid: fb177fc9b124a41a4a5f9605d09e6479, type: 3}
+      propertyPath: m_Color.g
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2133852003687868199, guid: fb177fc9b124a41a4a5f9605d09e6479, type: 3}
+      propertyPath: m_Color.r
+      value: 0.22
+      objectReference: {fileID: 0}
+    - target: {fileID: 3602980661124748307, guid: fb177fc9b124a41a4a5f9605d09e6479, type: 3}
+      propertyPath: m_text
+      value: "\u30B9\u30BF\u30FC\u30C8"
+      objectReference: {fileID: 0}
+    - target: {fileID: 3602980661124748307, guid: fb177fc9b124a41a4a5f9605d09e6479, type: 3}
+      propertyPath: m_fontSize
+      value: 19.74
+      objectReference: {fileID: 0}
+    - target: {fileID: 3602980661124748307, guid: fb177fc9b124a41a4a5f9605d09e6479, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 572cb0a0568b44cb0abac8d469c96cbf, type: 2}
+    - target: {fileID: 3602980661124748307, guid: fb177fc9b124a41a4a5f9605d09e6479, type: 3}
+      propertyPath: m_fontColor.b
+      value: 0.83
+      objectReference: {fileID: 0}
+    - target: {fileID: 3602980661124748307, guid: fb177fc9b124a41a4a5f9605d09e6479, type: 3}
+      propertyPath: m_fontColor.g
+      value: 0.92
+      objectReference: {fileID: 0}
+    - target: {fileID: 3602980661124748307, guid: fb177fc9b124a41a4a5f9605d09e6479, type: 3}
+      propertyPath: m_fontColor.r
+      value: 0.95
+      objectReference: {fileID: 0}
+    - target: {fileID: 3602980661124748307, guid: fb177fc9b124a41a4a5f9605d09e6479, type: 3}
+      propertyPath: m_fontSizeBase
+      value: 19.74
+      objectReference: {fileID: 0}
+    - target: {fileID: 3602980661124748307, guid: fb177fc9b124a41a4a5f9605d09e6479, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3602980661124748307, guid: fb177fc9b124a41a4a5f9605d09e6479, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 6912106939641565081, guid: 572cb0a0568b44cb0abac8d469c96cbf, type: 2}
+    - target: {fileID: 3602980661124748307, guid: fb177fc9b124a41a4a5f9605d09e6479, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4292144114
+      objectReference: {fileID: 0}
+    - target: {fileID: 3602980661124748307, guid: fb177fc9b124a41a4a5f9605d09e6479, type: 3}
+      propertyPath: m_hasFontAssetChanged
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5778523255920827636, guid: fb177fc9b124a41a4a5f9605d09e6479, type: 3}
       propertyPath: m_Name
       value: TitleMenu
       objectReference: {fileID: 0}
+    - target: {fileID: 5778523255920827636, guid: fb177fc9b124a41a4a5f9605d09e6479, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5956457659416232123, guid: fb177fc9b124a41a4a5f9605d09e6479, type: 3}
+      propertyPath: m_fontSize
+      value: 19.74
+      objectReference: {fileID: 0}
+    - target: {fileID: 5956457659416232123, guid: fb177fc9b124a41a4a5f9605d09e6479, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 572cb0a0568b44cb0abac8d469c96cbf, type: 2}
+    - target: {fileID: 5956457659416232123, guid: fb177fc9b124a41a4a5f9605d09e6479, type: 3}
+      propertyPath: m_fontSizeBase
+      value: 19.74
+      objectReference: {fileID: 0}
+    - target: {fileID: 5956457659416232123, guid: fb177fc9b124a41a4a5f9605d09e6479, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 6912106939641565081, guid: 572cb0a0568b44cb0abac8d469c96cbf, type: 2}
     - target: {fileID: 5956457659416232123, guid: fb177fc9b124a41a4a5f9605d09e6479, type: 3}
       propertyPath: m_fontColor32.rgba
       value: 4292144114
@@ -2779,6 +2867,26 @@ PrefabInstance:
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
+    - target: {fileID: 5956457659416232123, guid: fb177fc9b124a41a4a5f9605d09e6479, type: 3}
+      propertyPath: m_hasFontAssetChanged
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6495411123405346659, guid: fb177fc9b124a41a4a5f9605d09e6479, type: 3}
+      propertyPath: m_fontSize
+      value: 19.74
+      objectReference: {fileID: 0}
+    - target: {fileID: 6495411123405346659, guid: fb177fc9b124a41a4a5f9605d09e6479, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 572cb0a0568b44cb0abac8d469c96cbf, type: 2}
+    - target: {fileID: 6495411123405346659, guid: fb177fc9b124a41a4a5f9605d09e6479, type: 3}
+      propertyPath: m_fontSizeBase
+      value: 19.74
+      objectReference: {fileID: 0}
+    - target: {fileID: 6495411123405346659, guid: fb177fc9b124a41a4a5f9605d09e6479, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 6912106939641565081, guid: 572cb0a0568b44cb0abac8d469c96cbf, type: 2}
     - target: {fileID: 6495411123405346659, guid: fb177fc9b124a41a4a5f9605d09e6479, type: 3}
       propertyPath: m_fontColor32.rgba
       value: 4292144114
@@ -2786,6 +2894,10 @@ PrefabInstance:
     - target: {fileID: 6495411123405346659, guid: fb177fc9b124a41a4a5f9605d09e6479, type: 3}
       propertyPath: m_TextStyleHashCode
       value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 6495411123405346659, guid: fb177fc9b124a41a4a5f9605d09e6479, type: 3}
+      propertyPath: m_hasFontAssetChanged
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6641448841171757860, guid: fb177fc9b124a41a4a5f9605d09e6479, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
@@ -3072,15 +3184,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.22, g: 0.2, b: 0.16, a: 0.96}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
-  m_Type: 1
+  m_Sprite: {fileID: 0}
+  m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -3327,15 +3439,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.22, g: 0.2, b: 0.16, a: 0.96}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
-  m_Type: 1
+  m_Sprite: {fileID: 0}
+  m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -3515,8 +3627,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4278190080
-  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
+    rgba: 4294967295
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -4099,15 +4211,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.22, g: 0.2, b: 0.16, a: 0.96}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
-  m_Type: 1
+  m_Sprite: {fileID: 0}
+  m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -4280,8 +4392,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u67D4\u6BDB\uFF08\u304B\u3093\u305F\u3093\uFF09"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 425341268cfe04ab5a9181c7048cb3e7, type: 2}
-  m_sharedMaterial: {fileID: -4664415053812433729, guid: 425341268cfe04ab5a9181c7048cb3e7, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 7d37c549be8f244ad9d69a8be738b0f8, type: 2}
+  m_sharedMaterial: {fileID: 7518566534182007593, guid: 7d37c549be8f244ad9d69a8be738b0f8, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -4305,8 +4417,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 96.8
-  m_fontSizeBase: 96.8
+  m_fontSize: 84.92
+  m_fontSizeBase: 84.92
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -4615,15 +4727,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.22, g: 0.2, b: 0.16, a: 0.96}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
-  m_Type: 1
+  m_Sprite: {fileID: 0}
+  m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4

@@ -741,7 +741,6 @@ GameObject:
   m_Component:
   - component: {fileID: 33292441}
   - component: {fileID: 33292443}
-  - component: {fileID: 33292442}
   m_Layer: 0
   m_Name: Face
   m_TagString: Untagged
@@ -764,28 +763,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2023825789}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!95 &33292442
-Animator:
-  serializedVersion: 7
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 33292440}
-  m_Enabled: 1
-  m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: 76b06dfaa7d3e4957a033fa7573bf33b, type: 2}
-  m_CullingMode: 0
-  m_UpdateMode: 0
-  m_ApplyRootMotion: 0
-  m_LinearVelocityBlending: 0
-  m_StabilizeFeet: 0
-  m_AnimatePhysics: 0
-  m_WarningMessage: 
-  m_HasTransformHierarchy: 1
-  m_AllowConstantClipSamplingOptimization: 1
-  m_KeepAnimatorStateOnDisable: 0
-  m_WriteDefaultValuesOnDisable: 0
 --- !u!212 &33292443
 SpriteRenderer:
   serializedVersion: 2
@@ -6365,8 +6342,8 @@ MonoBehaviour:
   sampleInterval: 0.05
   captureLineRenderers: 1
   captureOnPlay: 0
-  toggleRecordingKey: 289
-  saveRecordingKey: 290
+  toggleRecordingKey: 9
+  saveRecordingKey: 8
   resourcesSubFolder: GhostRecordings
   autoSaveWhenRecordingStops: 1
   generateUniqueFileName: 1
@@ -14373,7 +14350,7 @@ Transform:
   m_GameObject: {fileID: 1322637611}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.76, y: 0, z: 0}
+  m_LocalPosition: {x: 14.1, y: 1.1, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -18551,7 +18528,7 @@ Transform:
   m_GameObject: {fileID: 2023825784}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 5.2, y: 0.2, z: 0}
+  m_LocalPosition: {x: 18.27, y: 1, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -18574,7 +18551,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GhostReplayTrigger
   playerTag: Player
   replayCooldown: 0.5
-  recordingJson: {fileID: 4900000, guid: 99b8f54d66c13b949870781232f0910e, type: 3}
+  recordingJson: {fileID: 4900000, guid: 2d80435bef7754fad881460923f0cd89, type: 3}
   ghostVisualPrefab: {fileID: 2023825784}
   faceAlongRecording: 1
   visualOffset: {x: 0, y: 0, z: 0}
@@ -19745,6 +19722,7 @@ SceneRoots:
   - {fileID: 1141861965}
   - {fileID: 1978643830}
   - {fileID: 2571692217202535079}
+  - {fileID: 6000000000000000001}
   - {fileID: 1653494237}
   - {fileID: 1437180312}
   - {fileID: 2041000148}
@@ -19763,8 +19741,7 @@ SceneRoots:
   - {fileID: 367802509}
   - {fileID: 2145903877}
   - {fileID: 1290248576}
-  - {fileID: 2023825789}
   - {fileID: 1418877696}
   - {fileID: 1322637612}
-  - {fileID: 6000000000000000001}
   - {fileID: 367067726}
+  - {fileID: 2023825789}
