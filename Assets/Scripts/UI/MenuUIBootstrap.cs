@@ -42,6 +42,11 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 		Bind(settingsButton, OpenSettings);
 		Bind(menuButton, TogglePause);
 		Bind(resumeButton, () => SetPaused(false));
+		if (pausePanel != null)
+		{
+			var checkpointButton = pausePanel.transform.Find("ReturnToCheckpoint");
+			if (checkpointButton != null) Bind(checkpointButton.GetComponent<Button>(), ReturnToCheckpoint);
+		}
 		Bind(pauseSettingsButton, OpenSettings);
 		Bind(travelButton, OpenTravelPanel);
 		Bind(titleButton, () => confirmPanel.SetActive(true));
@@ -58,6 +63,12 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 			screenMode.value = Screen.fullScreen ? 0 : 1;
 		}
 		ApplyAudioVolumes(PlayerPrefs.GetFloat("BGM_Volume", 0.5f), PlayerPrefs.GetFloat("SE_Volume", 0.5f));
+	}
+
+	private void ReturnToCheckpoint()
+	{
+		if (!isPaused || GameManager.Instance == null) return;
+		if (GameManager.Instance.TryReturnToCheckpoint()) SetPaused(false);
 	}
 
 	private void OpenTravelPanel()

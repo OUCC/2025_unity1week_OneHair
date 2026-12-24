@@ -144,6 +144,13 @@ public class GameManager : MonoBehaviour
 		//UnityroomApiClient.Instance.SendScore(1, score, ScoreboardWriteMode.HighScoreDesc);
 	}
 
+	public bool TryReturnToCheckpoint()
+	{
+		if (!IsPlaying() || player == null) return false;
+		player.Respawn();
+		return true;
+	}
+
 	public void ClearGameData()
 	{
 		CheckpointData.Clear();

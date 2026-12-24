@@ -812,7 +812,7 @@ public class Player : MonoBehaviour
 		isDeathAnimating = false;
 		hasHairPopped = false;
 		currentHP = maxHP;
-		currentLength = minLength;
+		ResetGrapple();
 		UpdateHP();
 
 		if (faceAnimator != null)

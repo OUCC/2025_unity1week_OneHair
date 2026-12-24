@@ -13853,9 +13853,9 @@ MonoBehaviour:
   maxHeight: 100
   FinUI: {fileID: 1628071073}
   clearUI: {fileID: 0}
-  gameOverUI: {fileID: 0}
-  timeText: {fileID: 0}
-  scoreText: {fileID: 0}
+  gameOverUI: {fileID: 1628071073}
+  timeText: {fileID: 1489102231}
+  scoreText: {fileID: 1324428077}
   heightText: {fileID: 313578416}
   player: {fileID: 541550209}
   heightOffset: 0
@@ -17878,6 +17878,17 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: -6.286}
+--- !u!114 &1324428077 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1385378229116865335, guid: ca98f0ba6198e40fbab72476c3e1a13a, type: 3}
+  m_PrefabInstance: {fileID: 1653494237}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1 &1354663348
 GameObject:
   m_ObjectHideFlags: 0
@@ -18903,6 +18914,17 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1436398894}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1489102231 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2428219972107060143, guid: ca98f0ba6198e40fbab72476c3e1a13a, type: 3}
+  m_PrefabInstance: {fileID: 1653494237}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1 &1492572188
 GameObject:
   m_ObjectHideFlags: 0
@@ -19515,10 +19537,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: GameFinUI
       objectReference: {fileID: 0}
-    - target: {fileID: 4811028189250424343, guid: ca98f0ba6198e40fbab72476c3e1a13a, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 5554537069855437027, guid: ca98f0ba6198e40fbab72476c3e1a13a, type: 3}
       propertyPath: m_Pivot.x
       value: 0
@@ -19600,8 +19618,7 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects:
-    - {fileID: 2475382977604112531, guid: ca98f0ba6198e40fbab72476c3e1a13a, type: 3}
+    m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ca98f0ba6198e40fbab72476c3e1a13a, type: 3}
