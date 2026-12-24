@@ -55,6 +55,7 @@ public class Player : MonoBehaviour
 	private Rigidbody2D rb;
 	private Camera mainCam;
 	private Vector2 mousePos;
+	private bool hasAimPosition;
 
 	private float currentLength;
 	private bool isExtending;
@@ -67,6 +68,9 @@ public class Player : MonoBehaviour
 	private bool isKickFlashing;
 
 	private Vector2 grapplePoint;
+	private Transform grappleTarget;
+	private Vector3 grappleLocalPoint;
+
 	enum DifficultyLevel { Easy, Normal, Hard }
 	float DamageMultiplier()
 	{
@@ -179,6 +183,7 @@ public class Player : MonoBehaviour
 
 	void Update()
 	{
+		if (Time.timeScale <= 0f) return;
 		bool isPlaying = GameManager.Instance == null || GameManager.Instance.IsPlaying();
 
 		if (isPlaying && !isDead)
@@ -188,7 +193,11 @@ public class Player : MonoBehaviour
 			if (kickCooldownTimer > 0)
 				kickCooldownTimer -= Time.deltaTime;
 
-			HandleRotation();
+			if (mainCam != null)
+			{
+				mousePos = mainCam.ScreenToWorldPoint(Mouse.current.position.ReadValue());
+				hasAimPosition = true;
+			}
 			HandleInput();
 		}
 		else if (!isPlaying && !isDead)
@@ -206,7 +215,11 @@ public class Player : MonoBehaviour
 		{
 			UpdateHairFall();
 		}
+	}
 
+	void LateUpdate()
+	{
+		if (Time.timeScale <= 0f) return;
 		UpdateVisuals();
 	}
 
@@ -214,6 +227,9 @@ public class Player : MonoBehaviour
 	{
 		if (isDead) return;
 		if (GameManager.Instance != null && !GameManager.Instance.IsPlaying()) return;
+		if (hasAimPosition)
+			HandleRotation();
+
 		if (isGrappling)
 			HandleSwing();
 
@@ -385,6 +401,8 @@ public class Player : MonoBehaviour
 		isGrappling = true;
 		isExtending = false;
 		grapplePoint = point;
+		grappleTarget = hitObject.transform;
+		grappleLocalPoint = grappleTarget.InverseTransformPoint(point);
 
 		SpawnGrappleHitEffect(point);
 
@@ -395,7 +413,7 @@ public class Player : MonoBehaviour
 		if (hitRb != null)
 		{
 			joint.connectedBody = hitRb;
-			joint.connectedAnchor = hitObject.transform.InverseTransformPoint(point);
+			joint.connectedAnchor = grappleLocalPoint;
 		}
 		else
 		{
@@ -424,7 +442,18 @@ public class Player : MonoBehaviour
 
 	void HandleSwing()
 	{
-		if (joint.distance < maxLength)
+		if (grappleTarget == null)
+		{
+			ResetGrapple();
+			return;
+		}
+
+		if (joint != null && joint.connectedBody == null)
+		{
+			joint.connectedAnchor = grappleTarget.TransformPoint(grappleLocalPoint);
+		}
+
+		if (joint != null && joint.distance < maxLength)
 		{
 			joint.distance = Mathf.Min(joint.distance + (maxLength - joint.distance) * 5f * Time.deltaTime, maxLength);
 		}
@@ -453,6 +482,7 @@ public class Player : MonoBehaviour
 			Destroy(j);
 
 		isGrappling = false;
+		grappleTarget = null;
 		GrappleDamageCount = 0f;
 	}
 
@@ -475,10 +505,9 @@ public class Player : MonoBehaviour
 	// =====================
 	void HandleRotation()
 	{
-		mousePos = mainCam.ScreenToWorldPoint(Mouse.current.position.ReadValue());
-
-		Vector2 dir = mousePos - (Vector2)transform.position;
-		float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f;
+		Vector2 direction = mousePos - rb.position;
+		if (direction.sqrMagnitude < 0.000001f) return;
+		float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg - 90f;
 		rb.MoveRotation(angle);
 	}
 
@@ -518,10 +547,18 @@ public class Player : MonoBehaviour
 
 		if (isGrappling && !isDead)
 		{
-			hairRenderer.positionCount = 2;
-			hairRenderer.SetPosition(0, root);
-			hairRenderer.SetPosition(1, grapplePoint);
-			return;
+			if (grappleTarget == null)
+			{
+				ResetGrapple();
+			}
+			else
+			{
+				grapplePoint = grappleTarget.TransformPoint(grappleLocalPoint);
+				hairRenderer.positionCount = 2;
+				hairRenderer.SetPosition(0, root);
+				hairRenderer.SetPosition(1, grapplePoint);
+				return;
+			}
 		}
 
 		// 死亡後に髪が抜けた後は落下中の根本/先端をそのまま描画
@@ -775,7 +812,7 @@ public class Player : MonoBehaviour
 		isDeathAnimating = false;
 		hasHairPopped = false;
 		currentHP = maxHP;
-		currentLength = minLength;
+		ResetGrapple();
 		UpdateHP();
 
 		if (faceAnimator != null)

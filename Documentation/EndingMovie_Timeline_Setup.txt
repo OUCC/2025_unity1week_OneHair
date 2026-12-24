@@ -1,0 +1,68 @@
+EndingMovie Timeline 設定メモ
+==============================
+
+シーン
+------
+Assets/Scenes/EndingMovie.unity に PlayableDirectorを置き、Assets/Timeline/EndingMovie.playable を再生する。60fps、25秒。Cinemachine 3.1.5。DirectorはPlay On Awake。
+
+演出の時系列
+------------
+| 時間 | 演出 |
+|---|---|
+| 0–3秒 | 山頂の導入。強風トラック。 |
+| 3秒 | カメラ2へ切替。髪の神を表示し、降下を同時に開始。 |
+| 3–8秒 | 神が(12,4.5)から(7.15,3)へ近づく。雲と後光も表示。 |
+| 8–11秒 | カメラ3で頭頂と指先を寄りで見せる。接触前の間。 |
+| 11.00–11.20秒 | 頭頂の後光と画面フラッシュ。 |
+| 11.12秒 | ShowGoldHair1 Signal。小さい髪がPlayerの背後からY方向へ伸びる。 |
+| 11.62秒 | SwitchToGoldHair2 Signal。GoldHair1を消し、中くらいの髪に切り替える。 |
+| 11.62–12.48秒 | GoldHair2が上へ伸び切る。 |
+| 12.48–12.90秒 | GoldHair2を縦に縮める。12.5秒からカメラ揺れを始める。 |
+| 12.85秒 | BeginVerticalHairBurst Signal。GoldHair2を隠し、GoldHair3を16束、同じ大きさでPlayerスプライトの裏から順に複製し、Y方向へ移動させてループする。 |
+| 13–18秒 | カメラ4。揺れを続け、Ortho Sizeを4.2から9.2へ引く。Playerは開始位置に留まり、複製した髪束だけが上昇。 |
+| 17.90–18.50秒 | 白飛びで画面を覆い、宇宙へ切り替えてから白を引く。 |
+| 18秒 | BeginSpaceHairTrail Signal。山・Player・神・雲を隠し、宇宙背景を出す。地球の左下から右上へGoldHair3を斜めに連結。 |
+| 20秒 | StartCredits Signal。ContentをViewport下端のさらに下へ置き、TMPスタッフロールを下から上へ流す。全行が画面上へ抜けた後にENDとTitleボタンを表示。 |
+
+Timelineトラック
+-----------------
+- **Cinemachine Shots**：VCam_01 0–3、VCam_02 3–8、VCam_03 8–13、VCam_04 13–18、VCam_05 18–25秒。
+- **Hair God Animation / Divine Reveal**：神の位置キーは0秒(12,4.5)、3秒(12,4.5)、8秒(7.15,3)。表示Activationも3–8秒で、出現と移動開始を同期。
+- **GoldHair1 Animation / GoldHair1 Reveal**：11.12–11.62秒。Player子階層のローカルYを-0.42から0.18へ、Scaleを0.2から0.28へ。
+- **GoldHair2 Animation / GoldHair2 Reveal**：11.62–12.90秒。ローカルYを0.34から1.25へ伸ばし、12.48–12.90秒にY Scaleを0.2から0.055へ縮める。
+- **Scalp Contact Flash**：11.00–11.28秒。頭頂位置の後光Spriteを表示。
+- **Camera Shake and Pullback**：12.5秒から揺れ、13–18秒にカメラを引く。CinemachineBrainの現在状態を基準に揺れ・ズームを加算。
+- **Letterbox and Whiteout Animation**：黒帯は0–3秒。白飛びは11秒の短い接触フラッシュと、17.9–18.5秒の宇宙切替に使う。
+- **Cloud Layer Left / Right、Divine Radiance**：3–8秒に表示。
+- **Space and Earth Background**：18–25秒に表示。
+- **Timeline Signals**：11.12 ShowGoldHair1、11.62 SwitchToGoldHair2、12.85 BeginVerticalHairBurst、18 BeginSpaceHairTrail、20 StartCredits。各SignalReceiverイベントは永続Listener。
+- **Audio Track 6本**：Wind、Choir/Ground、High Tone、Organ/Thunder、Launch/Air、Classical BGM。該当する音源は未提供なので空。用意できた音源を配置し、AudioSourceをバインドする。
+
+配置の基準
+----------
+- Player: (0.28,-1.66,0)。GoldHair1/2はPlayerの子。両方とも開始時は非表示。
+- 髪の神: (12,4.5,0)から(7.15,3,0)。Scale 0.30。カメラ2は(4.3,2.5,-10)、Ortho Size 5.2。
+- カメラ3は(2,0.45,-10)、Ortho Size 2.6。カメラ4はOrtho Size 4.2、EndingCameraMotionが18秒までに+5引く。
+- 接触位置の光はPlayer頭頂付近(0.28,-1.12,-0.45)。
+- 縦GoldHair3は16個、Sprite GoldHair_2、Scale 0.12、1束あたり約1.62ワールド単位。各束は頭頂裏から一定速度で上昇し、ループ長の先で再利用する。Playerは動かさない。
+- 宇宙GoldHair3は8個、Sprite GoldHair_2、Scale 0.30、Z回転-45度、地球の左下(-9,-5)から右上へ配置。背景はScale 1、Position(0,0,5)、髪はZ=4.8。
+
+Inspector
+---------
+- EndingDirector: PlayableDirector、SignalReceiver、EndingHairGrowthController。Player、GoldHair1/2、縦束16個、宇宙束8個、宇宙移行時に隠すRock/Player/HairGot/雲/後光/ContactFlashを割当済み。
+- Main Camera: CinemachineBrain、Animator、EndingCameraMotion。Output CameraとBrainを割当済み。Animation TrackがshakeAmplitudeとpullBackを動かす。
+- 神、GoldHair1/2、ContactFlash、全GoldHair3、宇宙背景、CreditsViewportは開始時非表示。SignalまたはActivation Trackで表示する。
+- EndingCreditsControllerのViewport、Content、END、Title Buttonは割当済み。StartCredits時にContentを高さ分だけ画面下へ移動し、上へスクロールする。名前は実名へ置き換える。
+
+ゴール遷移
+----------
+Stage1のGoalSpotはPlayerPrefsのGameCleared=1を保存してEndingMovieへ遷移する。クリア済みのCutSceneControllerはSキー長押しでTitleへ戻れる。
+
+素材上の制約
+------------
+接触の光は後光Spriteと白飛びで表現。パーティクル、合唱・雷鳴・オルガン・宇宙BGMの音源は未提供なので未割当。指先の差分もないため、神の1枚絵を位置アニメーションしている。
+
+Sキーのスキップ
+---------------
+- OpeningMovie: クリア済みの状態でSキーを長押しするとStage1へ移動。
+- EndingMovie: Sキーを長押しするとTimeline終端の宇宙画面へ移動。山・Player・神を隠し、宇宙背景とGoldHair3を表示したまま、スタッフロールを閉じてENDとTitleボタンを出す。

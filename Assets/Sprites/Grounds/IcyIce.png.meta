@@ -1,0 +1,871 @@
+fileFormatVersion: 2
+guid: fbcaf8d29a97b4589b3673e2228966b3
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -5141038961042457234
+    second: IcyIce_0
+  - first:
+      213: -7644580280033276543
+    second: IcyIce_1
+  - first:
+      213: -4927582182834300382
+    second: IcyIce_2
+  - first:
+      213: -1265341690269618269
+    second: IcyIce_3
+  - first:
+      213: 7607954251763388766
+    second: IcyIce_4
+  - first:
+      213: -6258916630402800491
+    second: IcyIce_5
+  - first:
+      213: 6819637416742678795
+    second: IcyIce_6
+  - first:
+      213: -7217600382495856557
+    second: IcyIce_7
+  - first:
+      213: -4244916850380987535
+    second: IcyIce_8
+  - first:
+      213: -8761031070314306621
+    second: IcyIce_9
+  - first:
+      213: 5430468972107897915
+    second: IcyIce_10
+  - first:
+      213: 7739224537834181034
+    second: IcyIce_11
+  - first:
+      213: -7412798906580790091
+    second: IcyIce_12
+  - first:
+      213: 447123121558475742
+    second: IcyIce_13
+  - first:
+      213: -6135947443526006142
+    second: IcyIce_14
+  - first:
+      213: 787613125030493120
+    second: IcyIce_15
+  - first:
+      213: 6611519067473203123
+    second: IcyIce_16
+  - first:
+      213: 4908023317167153264
+    second: IcyIce_17
+  - first:
+      213: -3077999951371093184
+    second: IcyIce_18
+  - first:
+      213: -8031874633013381241
+    second: IcyIce_19
+  - first:
+      213: -6066261574992726044
+    second: IcyIce_20
+  - first:
+      213: -7453895734177986132
+    second: IcyIce_21
+  - first:
+      213: -6594265912494983409
+    second: IcyIce_22
+  - first:
+      213: -4722950997200713769
+    second: IcyIce_23
+  - first:
+      213: 8322471367028349891
+    second: IcyIce_24
+  - first:
+      213: 7857418993071749273
+    second: IcyIce_25
+  - first:
+      213: -3910395776661155887
+    second: IcyIce_26
+  - first:
+      213: 8008218488259419725
+    second: IcyIce_27
+  - first:
+      213: 8415969083744401976
+    second: IcyIce_28
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 9
+  spritePivot: {x: 0.5, y: 0.7}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 89, y: 766, z: 84, w: 224}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: IcyIce_0
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 802
+        width: 2518
+        height: 499
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6dfe96ad4c57a8b0800000000000000
+      internalID: -5141038961042457234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IcyIce_1
+      rect:
+        serializedVersion: 2
+        x: 1242
+        y: 209
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 18d09afecbef8e590800000000000000
+      internalID: -7644580280033276543
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IcyIce_2
+      rect:
+        serializedVersion: 2
+        x: 1298
+        y: 209
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 22a1e96bc16bd9bb0800000000000000
+      internalID: -4927582182834300382
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IcyIce_3
+      rect:
+        serializedVersion: 2
+        x: 1310
+        y: 208
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3afacffcf6a907ee0800000000000000
+      internalID: -1265341690269618269
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IcyIce_4
+      rect:
+        serializedVersion: 2
+        x: 1332
+        y: 207
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e5197c35512e49960800000000000000
+      internalID: 7607954251763388766
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IcyIce_5
+      rect:
+        serializedVersion: 2
+        x: 1362
+        y: 209
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5946e0e5c7cd329a0800000000000000
+      internalID: -6258916630402800491
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IcyIce_6
+      rect:
+        serializedVersion: 2
+        x: 1370
+        y: 208
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b01f8e9391834ae50800000000000000
+      internalID: 6819637416742678795
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IcyIce_7
+      rect:
+        serializedVersion: 2
+        x: 1384
+        y: 209
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3586c9e41bee5db90800000000000000
+      internalID: -7217600382495856557
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IcyIce_8
+      rect:
+        serializedVersion: 2
+        x: 1399
+        y: 208
+        width: 20
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 173a8f77d960715c0800000000000000
+      internalID: -4244916850380987535
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IcyIce_9
+      rect:
+        serializedVersion: 2
+        x: 1424
+        y: 209
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c361c3d8a09a6680800000000000000
+      internalID: -8761031070314306621
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IcyIce_10
+      rect:
+        serializedVersion: 2
+        x: 1432
+        y: 207
+        width: 24
+        height: 9
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b3c954e12c6ec5b40800000000000000
+      internalID: 5430468972107897915
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IcyIce_11
+      rect:
+        serializedVersion: 2
+        x: 1460
+        y: 206
+        width: 12
+        height: 9
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa1d79686bf376b60800000000000000
+      internalID: 7739224537834181034
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IcyIce_12
+      rect:
+        serializedVersion: 2
+        x: 1466
+        y: 200
+        width: 12
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b419dd4ba2702990800000000000000
+      internalID: -7412798906580790091
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IcyIce_13
+      rect:
+        serializedVersion: 2
+        x: 1488
+        y: 199
+        width: 14
+        height: 10
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed35b5f2c10843600800000000000000
+      internalID: 447123121558475742
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IcyIce_14
+      rect:
+        serializedVersion: 2
+        x: 1490
+        y: 209
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28a8a2c4f4cb8daa0800000000000000
+      internalID: -6135947443526006142
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IcyIce_15
+      rect:
+        serializedVersion: 2
+        x: 1502
+        y: 208
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0cbb0e9d6f92eea00800000000000000
+      internalID: 787613125030493120
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IcyIce_16
+      rect:
+        serializedVersion: 2
+        x: 1513
+        y: 206
+        width: 11
+        height: 9
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3bf46720095d0cb50800000000000000
+      internalID: 6611519067473203123
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IcyIce_17
+      rect:
+        serializedVersion: 2
+        x: 1544
+        y: 206
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0702511043dcc1440800000000000000
+      internalID: 4908023317167153264
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IcyIce_18
+      rect:
+        serializedVersion: 2
+        x: 1556
+        y: 207
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 04b3bd72a5fb845d0800000000000000
+      internalID: -3077999951371093184
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IcyIce_19
+      rect:
+        serializedVersion: 2
+        x: 1566
+        y: 208
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 78734c2739c098090800000000000000
+      internalID: -8031874633013381241
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IcyIce_20
+      rect:
+        serializedVersion: 2
+        x: 1585
+        y: 208
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e7f4fbec3f40dba0800000000000000
+      internalID: -6066261574992726044
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IcyIce_21
+      rect:
+        serializedVersion: 2
+        x: 1591
+        y: 209
+        width: 9
+        height: 6
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca9858b72517e8890800000000000000
+      internalID: -7453895734177986132
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IcyIce_22
+      rect:
+        serializedVersion: 2
+        x: 1831
+        y: 207
+        width: 18
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f07f44b27167c74a0800000000000000
+      internalID: -6594265912494983409
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IcyIce_23
+      rect:
+        serializedVersion: 2
+        x: 1914
+        y: 57
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d746406715b47eb0800000000000000
+      internalID: -4722950997200713769
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IcyIce_24
+      rect:
+        serializedVersion: 2
+        x: 1946
+        y: 0
+        width: 16
+        height: 24
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3cb951d2d9b5f7370800000000000000
+      internalID: 8322471367028349891
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IcyIce_25
+      rect:
+        serializedVersion: 2
+        x: 1950
+        y: 209
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 998f27d91f82b0d60800000000000000
+      internalID: 7857418993071749273
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IcyIce_26
+      rect:
+        serializedVersion: 2
+        x: 2046
+        y: 207
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1df8ce062cb7bb9c0800000000000000
+      internalID: -3910395776661155887
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IcyIce_27
+      rect:
+        serializedVersion: 2
+        x: 2090
+        y: 208
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d4e1b642948e22f60800000000000000
+      internalID: 8008218488259419725
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IcyIce_28
+      rect:
+        serializedVersion: 2
+        x: 2214
+        y: 208
+        width: 13
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 83a314dba478bc470800000000000000
+      internalID: 8415969083744401976
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 1537655665
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      IcyIce_0: -5141038961042457234
+      IcyIce_1: -7644580280033276543
+      IcyIce_10: 5430468972107897915
+      IcyIce_11: 7739224537834181034
+      IcyIce_12: -7412798906580790091
+      IcyIce_13: 447123121558475742
+      IcyIce_14: -6135947443526006142
+      IcyIce_15: 787613125030493120
+      IcyIce_16: 6611519067473203123
+      IcyIce_17: 4908023317167153264
+      IcyIce_18: -3077999951371093184
+      IcyIce_19: -8031874633013381241
+      IcyIce_2: -4927582182834300382
+      IcyIce_20: -6066261574992726044
+      IcyIce_21: -7453895734177986132
+      IcyIce_22: -6594265912494983409
+      IcyIce_23: -4722950997200713769
+      IcyIce_24: 8322471367028349891
+      IcyIce_25: 7857418993071749273
+      IcyIce_26: -3910395776661155887
+      IcyIce_27: 8008218488259419725
+      IcyIce_28: 8415969083744401976
+      IcyIce_3: -1265341690269618269
+      IcyIce_4: 7607954251763388766
+      IcyIce_5: -6258916630402800491
+      IcyIce_6: 6819637416742678795
+      IcyIce_7: -7217600382495856557
+      IcyIce_8: -4244916850380987535
+      IcyIce_9: -8761031070314306621
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

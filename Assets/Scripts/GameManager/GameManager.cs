@@ -59,10 +59,15 @@ public class GameManager : MonoBehaviour
 	private void Start()
 	{
 		// チェックポイントデータがあれば復元
-		if (CheckpointData.Load(out Vector3 savedPos, out float savedTime) && player != null)
+		if (CheckpointData.Load(CheckpointData.ActiveStageId, out Vector3 savedPos, out float savedTime) && player != null)
 		{
 			player.transform.position = savedPos;
+			CheckPointPos = savedPos;
 			time = savedTime;
+		}
+		else if (player != null)
+		{
+			CheckPointPos = player.transform.position;
 		}
 	}
 
@@ -137,6 +142,13 @@ public class GameManager : MonoBehaviour
 		if (FinUI != null) FinUI.SetActive(true);
 		if (gameOverUI != null) gameOverUI.SetActive(true);
 		//UnityroomApiClient.Instance.SendScore(1, score, ScoreboardWriteMode.HighScoreDesc);
+	}
+
+	public bool TryReturnToCheckpoint()
+	{
+		if (!IsPlaying() || player == null) return false;
+		player.Respawn();
+		return true;
 	}
 
 	public void ClearGameData()
