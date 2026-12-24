@@ -16,6 +16,7 @@ public sealed class BreakableDamageObject : MonoBehaviour
 	[SerializeField] private Sprite brokenSprite;
 	[SerializeField] private Collider2D objectCollider;
 	[Header("Repair")]
+	[SerializeField, Min(0f)] private float brokenSpriteDuration = 0.15f;
 	[SerializeField, Min(0)] private float respawnDelay = 2f;
 	[SerializeField, Min(0.01f)] private float regrowDuration = 0.7f;
 	[SerializeField, Range(0.01f, 0.99f)] private float brokenScale = 0.2f;
@@ -89,14 +90,19 @@ public sealed class BreakableDamageObject : MonoBehaviour
 	private IEnumerator BreakAndRegrow()
 	{
 		broken = true;
-		foreach (var player in latchedPlayers)
-			if (player != null) player.NotifyGrappleTargetBroken(this);
+		var playersToRelease = new List<Player>(latchedPlayers);
 		latchedPlayers.Clear();
+		foreach (var player in playersToRelease)
+			if (player != null) player.NotifyGrappleTargetBroken(this);
 		touchingPlayers.Clear();
 		if (objectCollider != null) objectCollider.enabled = false;
 		SetCrackVisible(false);
-		if (brokenSprite != null && bodyRenderer != null) bodyRenderer.sprite = brokenSprite;
-		else if (bodyRenderer != null) bodyRenderer.enabled = false;
+		if (brokenSprite != null && bodyRenderer != null)
+		{
+			bodyRenderer.sprite = brokenSprite;
+			yield return new WaitForSeconds(brokenSpriteDuration);
+		}
+		if (bodyRenderer != null) bodyRenderer.enabled = false;
 		yield return new WaitForSeconds(respawnDelay);
 
 		if (bodyRenderer != null)

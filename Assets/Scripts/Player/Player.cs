@@ -5,6 +5,7 @@ using UnityEngine.UI;
 
 public class Player : MonoBehaviour
 {
+	public event System.Action<Player> Jumped;
 	[Header("Hair Specs")]
 	public float minLength = 0.5f;
 	public float maxLength = 2.0f;
@@ -297,6 +298,7 @@ public class Player : MonoBehaviour
 
 		Damage(kickDamageAmount);
 
+		Jumped?.Invoke(this);
 		rb.linearVelocity = Vector2.zero;
 		rb.AddForce(-dir * kickForce + Vector2.up * kickUpperForce, ForceMode2D.Impulse);
 		if (sfxSource != null && kickClip != null)
