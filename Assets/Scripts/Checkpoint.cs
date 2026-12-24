@@ -20,7 +20,7 @@ public class CheckPoint : MonoBehaviour
 			CheckpointData.Save(transform.position, GM.time, out bool isNewCheckpoint);
 
 			if (isNewCheckpoint)
-			{
+			{   
 				cheackpointSource.Play();
 				CheackEffect.SetActive(true);
 			}
@@ -42,13 +42,6 @@ public static class CheckpointData
 
 		// 既存のチェックポイントをロード
 		bool hasExisting = Load(out Vector3 existingPos, out float existingTime);
-
-		// 既存チェックポイントがあり、新しい位置が低い場合は更新しない
-		if (hasExisting && position.y < existingPos.y)
-		{
-			isNewCheckpoint = false;
-			return;
-		}
 
 		// 新しいチェックポイントを保存
 		PlayerPrefs.SetFloat(CHECKPOINT_X, position.x);
