@@ -53,13 +53,6 @@ public static class CheckpointData
 		// 既存のチェックポイントをロード
 		bool hasExisting = Load(stageId, out Vector3 existingPos, out float existingTime);
 
-		// 既存チェックポイントがあり、新しい位置が低い場合は更新しない
-		if (hasExisting && position.y < existingPos.y)
-		{
-			isNewCheckpoint = false;
-			return;
-		}
-
 		// 新しいチェックポイントを保存
 		PlayerPrefs.SetFloat(Key(stageId, CHECKPOINT_X), position.x);
 		PlayerPrefs.SetFloat(Key(stageId, CHECKPOINT_Y), position.y);
