@@ -1,0 +1,125 @@
+using UnityEngine;
+
+public sealed class ApprovedLock : MonoBehaviour
+{
+    public Rigidbody2D[] buttons, firstDoors, finalDoors;
+    public SpriteRenderer[] lamps;
+    public Vector2[] buttonAnchors;
+    public bool[] rotating;
+    [Min(.1f)] public float seconds=10;
+    public int firstCount=2;
+    public Transform meter;
+    [Tooltip("通常ゲート専用。二重ゲートは別エリアの開放状態に依存しません。")]
+    public ApprovedLock prerequisite;
+    [Tooltip("毛の接続先と判定結果を Console に出力します。")]
+    public bool logHits;
+    public bool FirstOpened {get; private set;}
+    public bool Completed {get; private set;}
+    int mask;
+    double end;
+    Vector3 meterSize;
+    bool DoubleGate => finalDoors!=null && finalDoors.Length>0;
+
+    void Awake()
+    {
+        if(meter) meterSize=meter.localScale;
+        if(buttons==null || buttons.Length==0 || buttons.Length>30 ||
+           lamps==null || lamps.Length!=buttons.Length || firstCount<1 || firstCount>buttons.Length)
+        {
+            Debug.LogError("ApprovedLock: Buttons / Lamps / First Count の設定を確認してください。",this);
+            enabled=false;
+            return;
+        }
+        for(int i=0;i<buttons.Length;i++)
+        {
+            if(!buttons[i] || !lamps[i])
+            {
+                Debug.LogError($"ApprovedLock: {name} のボタン {i+1} またはランプが未設定です。",this);
+                continue;
+            }
+            // Render the small button in front of the rotating gear.
+            if(IsRotating(i))
+            {
+                var art=buttons[i].transform.Find("Art");
+                var gear=art ? art.GetComponent<SpriteRenderer>() : null;
+                if(gear && lamps[i]!=gear && lamps[i].sortingLayerID==gear.sortingLayerID)
+                    lamps[i].sortingOrder=Mathf.Max(lamps[i].sortingOrder,gear.sortingOrder+1);
+            }
+        }
+        Refresh();
+    }
+
+    bool IsRotating(int i) => rotating!=null && i<rotating.Length && rotating[i];
+
+    bool OnButton(int i,Vector2 anchor)
+    {
+        if(!IsRotating(i)) return true;
+        // Both colliders belong to the gear. Compare in body-local coordinates.
+        var tip=buttons[i].GetComponent<CircleCollider2D>();
+        if(tip && tip.enabled)
+            return Vector2.Distance(anchor,tip.offset)<=tip.radius+.025f;
+        return buttonAnchors!=null && i<buttonAnchors.Length &&
+               Vector2.Distance(anchor,buttonAnchors[i])<=.345f;
+    }
+
+    void Refresh()
+    {
+        for(int i=0;i<lamps.Length;i++)
+            if(lamps[i]) lamps[i].color=(mask&(1<<i))!=0 ? Color.green : new Color(1,.35f,.35f);
+    }
+
+    void Expire()
+    {
+        if(mask==0 || Completed || Time.timeAsDouble<end) return;
+        mask=0;
+        Refresh();
+        if(meter) meter.localScale=meterSize;
+        // FirstOpened is deliberately latched for the reverse-order retry.
+        if(logHits) Debug.Log($"{name} タイムアウト。第1扉開放済み={FirstOpened}",this);
+    }
+
+    void Update()
+    {
+        Expire();
+        if(!Completed && mask!=0 && meter)
+            meter.localScale=Vector3.Scale(meterSize,new Vector3(
+                Mathf.Clamp01((float)(end-Time.timeAsDouble)/Mathf.Max(.1f,seconds)),1,1));
+    }
+
+    public void Hit(Rigidbody2D body,Vector2 anchor)
+    {
+        if(!isActiveAndEnabled || Completed || !body) return;
+        // Ignore the old auto-generated entryLock reference on existing double gates.
+        if(!DoubleGate && prerequisite && !prerequisite.Completed) return;
+        Expire();
+        for(int i=0;i<buttons.Length;i++)
+        {
+            if(buttons[i]!=body || !OnButton(i,anchor)) continue;
+            if((mask&(1<<i))!=0) return;
+            if(mask==0) end=Time.timeAsDouble+Mathf.Max(.1f,seconds);
+            mask|=1<<i;
+            Refresh();
+            if(logHits) Debug.Log($"{name} ボタン{i+1} ON 残り{end-Time.timeAsDouble:F1}秒",this);
+            int needed=(1<<firstCount)-1;
+            if(!FirstOpened && (mask&needed)==needed)
+            {
+                FirstOpened=true;
+                Open(firstDoors);
+            }
+            if(mask==((1<<buttons.Length)-1))
+            {
+                Completed=true;
+                Open(finalDoors);
+                if(meter) meter.gameObject.SetActive(false);
+            }
+            return;
+        }
+        if(logHits) Debug.Log($"{name} ボタン外への接続 {body.name} {anchor}",this);
+    }
+
+    static void Open(Rigidbody2D[] doors)
+    {
+        if(doors==null) return;
+        foreach(var d in doors) if(d) d.gameObject.SetActive(false);
+    }
+}
