@@ -430,7 +430,7 @@ GameObject:
   - component: {fileID: 3002376446845236754}
   - component: {fileID: 3389679244060969367}
   m_Layer: 5
-  m_Name: Time
+  m_Name: Hight
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -445,15 +445,15 @@ RectTransform:
   m_GameObject: {fileID: 7364878437104260179}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 5.6672297, y: 5.6672297, z: 5.6672297}
+  m_LocalScale: {x: 3, y: 3, z: 3}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 3126826462792467584}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 601, y: 474}
-  m_SizeDelta: {x: 109.35, y: 19.3326}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: -743.8, y: 379.40002}
+  m_SizeDelta: {x: -1810.65, y: -1060.6675}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3002376446845236754
 CanvasRenderer:
@@ -549,7 +549,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_margin: {x: -9.727013, y: 0, z: -29.181076, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0

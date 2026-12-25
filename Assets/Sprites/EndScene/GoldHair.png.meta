@@ -1,0 +1,464 @@
+fileFormatVersion: 2
+guid: da2083538270a4acda12edae582010e5
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -4570423331026339994
+    second: GoldHair_0
+  - first:
+      213: -3248802626851704085
+    second: GoldHair_1
+  - first:
+      213: -7267172317843839203
+    second: GoldHair_2
+  - first:
+      213: -7809065850767641062
+    second: GoldHair_3
+  - first:
+      213: -7428364112362271874
+    second: GoldHair_4
+  - first:
+      213: -5036508870172182064
+    second: GoldHair_5
+  - first:
+      213: 4529942581567059935
+    second: GoldHair_6
+  - first:
+      213: -5507429963138588432
+    second: GoldHair_7
+  - first:
+      213: -3524851487775841940
+    second: GoldHair_8
+  - first:
+      213: 3174488493820714969
+    second: GoldHair_9
+  - first:
+      213: -6188617370732883886
+    second: GoldHair_10
+  - first:
+      213: 3951755461993045023
+    second: GoldHair_11
+  - first:
+      213: -4815714140708572548
+    second: GoldHair_12
+  - first:
+      213: -400408635044979509
+    second: GoldHair_13
+  - first:
+      213: 5984543320811007978
+    second: GoldHair_14
+  - first:
+      213: -4095090032231875569
+    second: GoldHair_15
+  - first:
+      213: 7925381725624342424
+    second: GoldHair_16
+  - first:
+      213: 5793491792354274855
+    second: GoldHair_17
+  - first:
+      213: -8193704137176187316
+    second: GoldHair_18
+  - first:
+      213: 3223432158440249658
+    second: GoldHair_19
+  - first:
+      213: -4377569209152806705
+    second: GoldHair_20
+  - first:
+      213: 7322313603883221144
+    second: GoldHair_21
+  - first:
+      213: 4616438452980230334
+    second: GoldHair_22
+  - first:
+      213: -8971252474050435074
+    second: GoldHair_23
+  - first:
+      213: 8600835353592973944
+    second: GoldHair_24
+  - first:
+      213: -7882927216932977255
+    second: GoldHair_25
+  - first:
+      213: 8316661533703464579
+    second: GoldHair_26
+  - first:
+      213: 1970899285356389776
+    second: GoldHair_27
+  - first:
+      213: 663648959375768447
+    second: GoldHair_28
+  - first:
+      213: -934880042076552621
+    second: GoldHair_29
+  - first:
+      213: -8696971812819224388
+    second: GoldHair_30
+  - first:
+      213: 6448469234782923379
+    second: GoldHair_31
+  - first:
+      213: -3933665055689951822
+    second: GoldHair_32
+  - first:
+      213: 4387293759490009543
+    second: GoldHair_33
+  - first:
+      213: -3471031268142930409
+    second: GoldHair_34
+  - first:
+      213: -8048429580378099267
+    second: GoldHair_35
+  - first:
+      213: 1698318962976313666
+    second: GoldHair_36
+  - first:
+      213: 6756334965303502373
+    second: GoldHair_37
+  - first:
+      213: -898858257681524304
+    second: GoldHair_38
+  - first:
+      213: -2917207869444299011
+    second: GoldHair_39
+  - first:
+      213: -8295593177053264992
+    second: GoldHair_40
+  - first:
+      213: 1104663693097508
+    second: GoldHair_41
+  - first:
+      213: -3594247258154528163
+    second: GoldHair_42
+  - first:
+      213: -3052258701966289223
+    second: GoldHair_43
+  - first:
+      213: -7049841059841609059
+    second: GoldHair_44
+  - first:
+      213: 1242245318832768552
+    second: GoldHair_45
+  - first:
+      213: -3126884421345600360
+    second: GoldHair_46
+  - first:
+      213: 5108731714412207005
+    second: GoldHair_47
+  - first:
+      213: -8596517655451771355
+    second: GoldHair_48
+  - first:
+      213: 5866106804219573774
+    second: GoldHair_49
+  - first:
+      213: 7214917049771216924
+    second: GoldHair_50
+  - first:
+      213: -5712744414723701144
+    second: GoldHair_51
+  - first:
+      213: -7517698696024684794
+    second: GoldHair_52
+  - first:
+      213: 5412156895184691345
+    second: GoldHair_53
+  - first:
+      213: -4896109229346177771
+    second: GoldHair_54
+  - first:
+      213: 8616018158502416586
+    second: GoldHair_55
+  - first:
+      213: 1511498308361341738
+    second: GoldHair_56
+  - first:
+      213: 3132496122528527006
+    second: GoldHair_57
+  - first:
+      213: -170887544138405628
+    second: GoldHair_58
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 0
+    wrapV: 0
+    wrapW: 0
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: GoldHair_0
+      rect:
+        serializedVersion: 2
+        x: 883
+        y: 172
+        width: 457
+        height: 1059
+      alignment: 9
+      pivot: {x: 0.5, y: 0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 667740112389290c0800000000000000
+      internalID: -4570423331026339994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GoldHair_2
+      rect:
+        serializedVersion: 2
+        x: 1619
+        y: 178
+        width: 423
+        height: 1343
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d17ad51b741d52b90800000000000000
+      internalID: -7267172317843839203
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GoldHair_8
+      rect:
+        serializedVersion: 2
+        x: 292
+        y: 171
+        width: 300
+        height: 347
+      alignment: 9
+      pivot: {x: 0.5, y: 0.17}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c612d115f36351fc0800000000000000
+      internalID: -3524851487775841940
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GoldHair_9
+      rect:
+        serializedVersion: 2
+        x: 1368
+        y: 366
+        width: 6
+        height: 12
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9df9fb9477c0e0c20800000000000000
+      internalID: 3174488493820714969
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GoldHair_10
+      rect:
+        serializedVersion: 2
+        x: 587
+        y: 227
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 25097ae3a4d9d1aa0800000000000000
+      internalID: -6188617370732883886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 4e3c0ea67b84244f9bbefc420c877817
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      GoldHair_0: -4570423331026339994
+      GoldHair_1: -3248802626851704085
+      GoldHair_10: -6188617370732883886
+      GoldHair_11: 3951755461993045023
+      GoldHair_12: -4815714140708572548
+      GoldHair_13: -400408635044979509
+      GoldHair_14: 5984543320811007978
+      GoldHair_15: -4095090032231875569
+      GoldHair_16: 7925381725624342424
+      GoldHair_17: 5793491792354274855
+      GoldHair_18: -8193704137176187316
+      GoldHair_19: 3223432158440249658
+      GoldHair_2: -7267172317843839203
+      GoldHair_20: -4377569209152806705
+      GoldHair_21: 7322313603883221144
+      GoldHair_22: 4616438452980230334
+      GoldHair_23: -8971252474050435074
+      GoldHair_24: 8600835353592973944
+      GoldHair_25: -7882927216932977255
+      GoldHair_26: 8316661533703464579
+      GoldHair_27: 1970899285356389776
+      GoldHair_28: 663648959375768447
+      GoldHair_29: -934880042076552621
+      GoldHair_3: -7809065850767641062
+      GoldHair_30: -8696971812819224388
+      GoldHair_31: 6448469234782923379
+      GoldHair_32: -3933665055689951822
+      GoldHair_33: 4387293759490009543
+      GoldHair_34: -3471031268142930409
+      GoldHair_35: -8048429580378099267
+      GoldHair_36: 1698318962976313666
+      GoldHair_37: 6756334965303502373
+      GoldHair_38: -898858257681524304
+      GoldHair_39: -2917207869444299011
+      GoldHair_4: -7428364112362271874
+      GoldHair_40: -8295593177053264992
+      GoldHair_41: 1104663693097508
+      GoldHair_42: -3594247258154528163
+      GoldHair_43: -3052258701966289223
+      GoldHair_44: -7049841059841609059
+      GoldHair_45: 1242245318832768552
+      GoldHair_46: -3126884421345600360
+      GoldHair_47: 5108731714412207005
+      GoldHair_48: -8596517655451771355
+      GoldHair_49: 5866106804219573774
+      GoldHair_5: -5036508870172182064
+      GoldHair_50: 7214917049771216924
+      GoldHair_51: -5712744414723701144
+      GoldHair_52: -7517698696024684794
+      GoldHair_53: 5412156895184691345
+      GoldHair_54: -4896109229346177771
+      GoldHair_55: 8616018158502416586
+      GoldHair_56: 1511498308361341738
+      GoldHair_57: 3132496122528527006
+      GoldHair_58: -170887544138405628
+      GoldHair_59: -510700861
+      GoldHair_6: 4529942581567059935
+      GoldHair_7: -5507429963138588432
+      GoldHair_8: -3524851487775841940
+      GoldHair_9: 3174488493820714969
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
