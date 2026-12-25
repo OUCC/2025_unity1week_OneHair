@@ -52,7 +52,7 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 		Bind(titleButton, () => confirmPanel.SetActive(true));
 		Bind(pauseCloseButton, () => SetPaused(false));
 		Bind(settingsCloseButton, SaveSettings);
-		Bind(travelCloseButton, () => travelPanel.SetActive(false));
+		Bind(travelCloseButton, CloseTravelPanel);
 		Bind(confirmCloseButton, () => confirmPanel.SetActive(false));
 		Bind(confirmTitleButton, () => Navigate("Title"));
 		if (continueButton != null) continueButton.interactable = CheckpointData.Load(out _, out _);
@@ -74,21 +74,24 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 	private void OpenTravelPanel()
 	{
 		if (travelPanel == null) return;
+		if (pausePanel != null) pausePanel.SetActive(false);
 		travelPanel.SetActive(true);
 		if (travelStageButton == null || StageStartPoint.All.Count == 0)
 		{
 			if (StageStartPoint.All.Count == 0 && travelStageButton != null)
 			{
 				travelStageButton.onClick.RemoveAllListeners();
-				travelStageButton.onClick.AddListener(() => Navigate("Stage1"));
+				travelStageButton.interactable = false;
 			}
 			return;
 		}
 		foreach (var item in generatedTravelButtons) if (item != null) Destroy(item);
 		generatedTravelButtons.Clear();
-		for (int i = 0; i < StageStartPoint.All.Count; i++)
+		var stages = new List<StageStartPoint>(StageStartPoint.All);
+		stages.Sort((a, b) => a.Order.CompareTo(b.Order));
+		for (int i = 0; i < stages.Count; i++)
 		{
-			var point = StageStartPoint.All[i];
+			var point = stages[i];
 			Button button;
 			if (i == 0) button = travelStageButton;
 			else
@@ -99,11 +102,25 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 				if (rect != null) rect.anchoredPosition += Vector2.down * (i * (rect.rect.height + 12f));
 			}
 			button.onClick.RemoveAllListeners();
+			bool unlocked = CheckpointData.IsStageUnlocked(point.StageId);
+			button.interactable = unlocked;
 			var label = button.GetComponentInChildren<TextMeshProUGUI>();
-			if (label != null) label.text = point.LocationTitle;
+			if (label != null) label.text = unlocked
+				? point.LocationTitle : point.LocationTitle + "  （未クリア）";
 			StageStartPoint target = point;
-			button.onClick.AddListener(() => { target.TravelHere(); CompleteFastTravel(); });
+			button.onClick.AddListener(() =>
+			{
+				if (!CheckpointData.IsStageUnlocked(target.StageId)) return;
+				target.TravelHere();
+				CompleteFastTravel();
+			});
 		}
+	}
+
+	private void CloseTravelPanel()
+	{
+		if (travelPanel != null) travelPanel.SetActive(false);
+		if (pausePanel != null && isPaused) pausePanel.SetActive(true);
 	}
 
 	private void CompleteFastTravel()
@@ -141,14 +158,14 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 		bool gamepad = Gamepad.current != null && Gamepad.current.startButton.wasPressedThisFrame;
 		if (!keyboard && !gamepad) return;
 		if (settingsPanel.activeSelf) SaveSettings();
-		else if (travelPanel.activeSelf) travelPanel.SetActive(false);
+		else if (travelPanel != null && travelPanel.activeSelf) CloseTravelPanel();
 		else if (confirmPanel.activeSelf) confirmPanel.SetActive(false);
 		else TogglePause();
 	}
 
 	private void ContinueGame()
 	{
-		if (CheckpointData.Load(out _, out _)) SceneTransition.Load("Stage1");
+		if (CheckpointData.Load(out _, out _)) SceneTransition.Load(SceneLoader.GameSceneName);
 	}
 
 	private void TogglePause()
@@ -195,10 +212,12 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 	{
 		foreach (var source in FindObjectsByType<AudioSource>(FindObjectsSortMode.None))
 		{
+			if (source.GetComponentInParent<StageEnvironmentController>() != null) continue;
 			if (!sourceDefaults.ContainsKey(source)) sourceDefaults[source] = source.volume;
 			string sourceName = source.gameObject.name.ToLowerInvariant();
 			bool isBgm = sourceName.Contains("bgm") || sourceName.Contains("music");
 			source.volume = sourceDefaults[source] * (isBgm ? bgm : se);
 		}
+		StageEnvironmentController.RefreshActiveVolumes();
 	}
 }

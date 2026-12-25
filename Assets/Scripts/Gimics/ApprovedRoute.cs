@@ -26,7 +26,7 @@ public sealed class ApprovedRoute : MonoBehaviour
         var mouse=Mouse.current;
         bool release=(kb!=null && kb.fKey.wasReleasedThisFrame) ||
                      (mouse!=null && mouse.leftButton.wasReleasedThisFrame);
-        bool skip=kb!=null && (kb.spaceKey.wasPressedThisFrame || kb.rKey.wasPressedThisFrame);
+        bool skip=kb!=null && kb.spaceKey.wasPressedThisFrame;
         if (release && !skip && !(kb!=null && kb.fKey.isPressed) &&
             !(mouse!=null && mouse.leftButton.isPressed) && ride && ride.kind==ApprovedMotion.Kind.Gear)
         {

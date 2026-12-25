@@ -24,6 +24,7 @@ public class Player : MonoBehaviour
 
 	[Header("HP Settings")]
 	public Slider hpSlider;
+	[SerializeField] private GameObject[] hpDecorations;
 	public float maxHP = 100f;
 	public float currentHP = 100f;
 
@@ -145,7 +146,7 @@ public class Player : MonoBehaviour
 
 	void Start()
 	{
-		switch (PlayerPrefs.GetInt("Difficulty"))
+		switch (PlayerPrefs.GetInt("Difficulty", 2))
 		{
 			case 1:
 				currentDifficulty = DifficultyLevel.Easy;
@@ -157,6 +158,7 @@ public class Player : MonoBehaviour
 				currentDifficulty = DifficultyLevel.Hard;
 				break;
 		}
+		SetHealthDisplayVisible(currentDifficulty != DifficultyLevel.Easy);
 
 		rb = GetComponent<Rigidbody2D>();
 		mainCam = Camera.main;
@@ -207,11 +209,6 @@ public class Player : MonoBehaviour
 			ForceStop();
 		}
 
-		// リスポーン入力は死亡中でも受け付ける
-		if (isDead && Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
-		{
-			Respawn();
-		}
 
 		if (isDead && hasHairPopped)
 		{
@@ -271,10 +268,6 @@ public class Player : MonoBehaviour
 		else if (Keyboard.current.fKey.wasReleasedThisFrame || Mouse.current.leftButton.wasReleasedThisFrame)
 		{
 			if (isExtending || isGrappling) ResetGrapple();
-		}
-		if (Keyboard.current.rKey.wasPressedThisFrame)
-		{
-			Respawn();
 		}
 	}
 
@@ -656,13 +649,29 @@ public class Player : MonoBehaviour
 
 	void UpdateHP()
 	{
-		hpSlider.maxValue = maxHP;
-		hpSlider.value = currentHP;
+		if (hpSlider != null)
+		{
+			hpSlider.maxValue = maxHP;
+			hpSlider.value = currentHP;
+		}
 
 		if (currentHP <= 0 && !isDead)
 		{
 			Die();
 		}
+	}
+
+	private void SetHealthDisplayVisible(bool visible)
+	{
+		if (hpSlider != null)
+		{
+			hpSlider.gameObject.SetActive(visible);
+			var icon = hpSlider.transform.parent != null ? hpSlider.transform.parent.Find("HairSoul") : null;
+			if (icon != null) icon.gameObject.SetActive(visible);
+		}
+		if (hpDecorations != null)
+			foreach (var decoration in hpDecorations)
+				if (decoration != null) decoration.SetActive(visible);
 	}
 
 	public void Damage(float amount)

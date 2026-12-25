@@ -1,143 +1,138 @@
+using System;
 using UnityEngine;
 
-public class CheckPoint : MonoBehaviour
+public sealed class CheckPoint : MonoBehaviour
 {
-	[SerializeField] private GameManager GM;
+	[SerializeField] private string stageId;
+	[SerializeField] private string checkpointId;
+	[SerializeField, Min(1)] private int checkpointOrder = 1;
 	[SerializeField] private AudioSource cheackpointSource;
 	[SerializeField] private GameObject CheackEffect;
 
-	void Start()
-	{
-		GM = GameManager.Instance;
-	}
+	public string StageId => string.IsNullOrWhiteSpace(stageId) ? CheckpointData.ActiveStageId : stageId.Trim();
+	public string PointId => string.IsNullOrWhiteSpace(checkpointId) ? gameObject.name : checkpointId.Trim();
+	public int Order => checkpointOrder;
 
 	private void OnTriggerEnter2D(Collider2D other)
 	{
-		if (GM == null) return;
-
-		if (other.CompareTag("Player"))
-		{
-			CheckpointData.Save(CheckpointData.ActiveStageId, transform.position, GM.time, out bool isNewCheckpoint);
-
-			if (isNewCheckpoint)
-			{
-				GM.CheckPointPos = transform.position;
-				cheackpointSource.Play();
-				CheackEffect.SetActive(true);
-			}
-		}
+		if (other.GetComponentInParent<Player>() == null) return;
+		var gm = GameManager.Instance;
+		if (gm == null) return;
+		if (!CheckpointData.SavePoint(StageId, PointId, StageStartPoint.GetOrder(StageId), checkpointOrder, transform.position, gm.time)) return;
+		gm.CheckPointPos = transform.position;
+		if (cheackpointSource != null) cheackpointSource.Play();
+		if (CheackEffect != null) CheackEffect.SetActive(true);
 	}
 }
 
+/// <summary>最奥の復帰地点とステージのクリア状態を独立して保存する。</summary>
 public static class CheckpointData
 {
-	private const string ACTIVE_STAGE = "ActiveStageId";
-	private const string STAGE_IDS = "CheckpointStageIds";
-	private const string CHECKPOINT_X = "CheckpointX";
-	private const string CHECKPOINT_Y = "CheckpointY";
-	private const string CHECKPOINT_Z = "CheckpointZ";
-	private const string CHECKPOINT_TIME = "CheckpointTime";
-	private const string HAS_CHECKPOINT = "HasCheckpoint";
+	private const string Has = "Progress.HasCheckpoint";
+	private const string Stage = "Progress.CheckpointStage";
+	private const string Point = "Progress.CheckpointId";
+	private const string StageOrder = "Progress.StageOrder";
+	private const string PointOrder = "Progress.PointOrder";
+	private const string PositionX = "Progress.X";
+	private const string PositionY = "Progress.Y";
+	private const string PositionZ = "Progress.Z";
+	private const string TimeKey = "Progress.Time";
+	private const string ClearedIds = "Progress.ClearedStages";
+	private static string activeStage;
 
-	public static void Save(Vector3 position, float time, out bool isNewCheckpoint)
+	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+	private static void ResetRuntime() => activeStage = null;
+
+	public static string ActiveStageId => activeStage ?? PlayerPrefs.GetString(Stage, "stage_1");
+	public static void SetActiveStage(string id) { if (!string.IsNullOrWhiteSpace(id)) activeStage = id.Trim(); }
+	public static string SavedStageId => PlayerPrefs.GetString(Stage, "stage_1");
+	public static string SavedPointId => PlayerPrefs.GetString(Point, "");
+
+	public static bool SavePoint(string stageId, string pointId, int stageOrder, int pointOrder, Vector3 position, float time)
 	{
-		Save("default", position, time, out isNewCheckpoint);
-	}
-
-	public static void Save(string stageId, Vector3 position, float time, out bool isNewCheckpoint)
-	{
-		isNewCheckpoint = false;
-		stageId = NormalizeStageId(stageId);
-		RegisterStage(stageId);
-
-		// 既存のチェックポイントをロード
-		bool hasExisting = Load(stageId, out Vector3 existingPos, out float existingTime);
-
-		// 新しいチェックポイントを保存
-		PlayerPrefs.SetFloat(Key(stageId, CHECKPOINT_X), position.x);
-		PlayerPrefs.SetFloat(Key(stageId, CHECKPOINT_Y), position.y);
-		PlayerPrefs.SetFloat(Key(stageId, CHECKPOINT_Z), position.z);
-		PlayerPrefs.SetFloat(Key(stageId, CHECKPOINT_TIME), time);
-		PlayerPrefs.SetInt(Key(stageId, HAS_CHECKPOINT), 1);
-		PlayerPrefs.SetString(ACTIVE_STAGE, stageId);
+		MigrateLegacy();
+		if (string.IsNullOrWhiteSpace(stageId) || string.IsNullOrWhiteSpace(pointId)) return false;
+		if (PlayerPrefs.GetInt(Has, 0) != 0)
+		{
+			int oldStage = PlayerPrefs.GetInt(StageOrder);
+			int oldPoint = PlayerPrefs.GetInt(PointOrder);
+			if (stageOrder < oldStage || (stageOrder == oldStage && pointOrder <= oldPoint)) return false;
+		}
+		PlayerPrefs.SetInt(Has, 1);
+		PlayerPrefs.SetString(Stage, stageId);
+		PlayerPrefs.SetString(Point, pointId);
+		PlayerPrefs.SetInt(StageOrder, stageOrder);
+		PlayerPrefs.SetInt(PointOrder, pointOrder);
+		PlayerPrefs.SetFloat(PositionX, position.x);
+		PlayerPrefs.SetFloat(PositionY, position.y);
+		PlayerPrefs.SetFloat(PositionZ, position.z);
+		PlayerPrefs.SetFloat(TimeKey, time);
 		PlayerPrefs.Save();
-
-		isNewCheckpoint = true;
-	}
-
-	public static void SaveStageStart(string stageId, Vector3 position, float time)
-	{
-		stageId = NormalizeStageId(stageId);
-		RegisterStage(stageId);
-		PlayerPrefs.SetFloat(Key(stageId, CHECKPOINT_X), position.x);
-		PlayerPrefs.SetFloat(Key(stageId, CHECKPOINT_Y), position.y);
-		PlayerPrefs.SetFloat(Key(stageId, CHECKPOINT_Z), position.z);
-		PlayerPrefs.SetFloat(Key(stageId, CHECKPOINT_TIME), time);
-		PlayerPrefs.SetInt(Key(stageId, HAS_CHECKPOINT), 1);
-		PlayerPrefs.SetString(ACTIVE_STAGE, stageId);
-		PlayerPrefs.Save();
+		return true;
 	}
 
 	public static bool Load(out Vector3 position, out float time)
 	{
-		return Load(PlayerPrefs.GetString(ACTIVE_STAGE, "default"), out position, out time);
+		MigrateLegacy();
+		position = new Vector3(PlayerPrefs.GetFloat(PositionX), PlayerPrefs.GetFloat(PositionY), PlayerPrefs.GetFloat(PositionZ));
+		time = PlayerPrefs.GetFloat(TimeKey);
+		return PlayerPrefs.GetInt(Has, 0) != 0;
 	}
 
-	public static bool Load(string stageId, out Vector3 position, out float time)
+	public static bool IsStageCleared(string id)
 	{
-		stageId = NormalizeStageId(stageId);
-		// 既存セーブとの互換性: ステージID導入前のセーブを初回だけ読み取る。
-		if (stageId == "default" && PlayerPrefs.GetInt(HAS_CHECKPOINT, 0) != 0)
-		{
-			position = new Vector3(PlayerPrefs.GetFloat(CHECKPOINT_X), PlayerPrefs.GetFloat(CHECKPOINT_Y), PlayerPrefs.GetFloat(CHECKPOINT_Z));
-			time = PlayerPrefs.GetFloat(CHECKPOINT_TIME);
-			return true;
-		}
-		if (PlayerPrefs.GetInt(Key(stageId, HAS_CHECKPOINT), 0) == 0)
-		{
-			position = Vector3.zero;
-			time = 0f;
-			return false;
-		}
-
-		position = new Vector3(
-			PlayerPrefs.GetFloat(Key(stageId, CHECKPOINT_X), 0f),
-			PlayerPrefs.GetFloat(Key(stageId, CHECKPOINT_Y), 0f),
-			PlayerPrefs.GetFloat(Key(stageId, CHECKPOINT_Z), 0f)
-		);
-		time = PlayerPrefs.GetFloat(Key(stageId, CHECKPOINT_TIME), 0f);
-		return true;
+		if (string.IsNullOrEmpty(id)) return false;
+		if (PlayerPrefs.GetInt("Progress.Clear." + id, 0) != 0) return true;
+		// 旧セーブにはクリアフラグが無い。後続ステージへの到達から前のステージを復元する。
+		int order = StageStartPoint.GetOrder(id);
+		return PlayerPrefs.GetInt(Has, 0) != 0 && order > 0 && order < PlayerPrefs.GetInt(StageOrder);
 	}
 
-	public static string ActiveStageId => PlayerPrefs.GetString(ACTIVE_STAGE, "default");
-	public static void SetActiveStage(string stageId) => PlayerPrefs.SetString(ACTIVE_STAGE, NormalizeStageId(stageId));
-
-	private static string NormalizeStageId(string stageId) => string.IsNullOrWhiteSpace(stageId) ? "default" : stageId.Trim();
-	private static string Key(string stageId, string key) => $"{key}_{stageId}";
-	private static void RegisterStage(string stageId)
+	public static bool IsStageUnlocked(string id)
 	{
-		var ids = new System.Collections.Generic.HashSet<string>(PlayerPrefs.GetString(STAGE_IDS, "").Split(new[] { '|' }, System.StringSplitOptions.RemoveEmptyEntries));
-		if (ids.Add(stageId)) PlayerPrefs.SetString(STAGE_IDS, string.Join("|", ids));
+		return !string.IsNullOrEmpty(id) && (StageStartPoint.GetOrder(id) == 1 || IsStageCleared(id));
 	}
 
+	public static void MarkStageCleared(string id)
+	{
+		if (string.IsNullOrWhiteSpace(id) || PlayerPrefs.GetInt("Progress.Clear." + id, 0) != 0) return;
+		PlayerPrefs.SetInt("Progress.Clear." + id, 1);
+		PlayerPrefs.SetString(ClearedIds, PlayerPrefs.GetString(ClearedIds, "") + id + "|");
+		PlayerPrefs.Save();
+	}
+
+	private static void MigrateLegacy()
+	{
+		if (PlayerPrefs.GetInt(Has, 0) != 0 || !PlayerPrefs.HasKey("ActiveStageId")) return;
+		string stage = PlayerPrefs.GetString("ActiveStageId");
+		bool oldGlobal = stage == "default" && PlayerPrefs.GetInt("HasCheckpoint", 0) != 0;
+		string suffix = oldGlobal ? "" : "_" + stage;
+		if (PlayerPrefs.GetInt("HasCheckpoint" + suffix, 0) == 0) return;
+		PlayerPrefs.SetInt(Has, 1);
+		PlayerPrefs.SetString(Stage, stage);
+		PlayerPrefs.SetString(Point, "");
+		PlayerPrefs.SetInt(StageOrder, StageStartPoint.OrderFromId(stage));
+		PlayerPrefs.SetInt(PointOrder, 0);
+		PlayerPrefs.SetFloat(PositionX, PlayerPrefs.GetFloat("CheckpointX" + suffix));
+		PlayerPrefs.SetFloat(PositionY, PlayerPrefs.GetFloat("CheckpointY" + suffix));
+		PlayerPrefs.SetFloat(PositionZ, PlayerPrefs.GetFloat("CheckpointZ" + suffix));
+		PlayerPrefs.SetFloat(TimeKey, PlayerPrefs.GetFloat("CheckpointTime" + suffix));
+		PlayerPrefs.Save();
+	}
+
+	/// <summary>新しいゲームを明示的に開始するときに呼ぶ。</summary>
 	public static void Clear()
 	{
-		PlayerPrefs.DeleteKey(CHECKPOINT_X); // 旧形式のデータも消す
-		PlayerPrefs.DeleteKey(CHECKPOINT_Y);
-		PlayerPrefs.DeleteKey(CHECKPOINT_Z);
-		PlayerPrefs.DeleteKey(CHECKPOINT_TIME);
-		PlayerPrefs.DeleteKey(HAS_CHECKPOINT);
-		// 全ステージ分を PlayerPrefs から削除
-		foreach (string stageId in PlayerPrefs.GetString(STAGE_IDS, "").Split(new[] { '|' }, System.StringSplitOptions.RemoveEmptyEntries))
-		{
-			PlayerPrefs.DeleteKey(Key(stageId, CHECKPOINT_X));
-			PlayerPrefs.DeleteKey(Key(stageId, CHECKPOINT_Y));
-			PlayerPrefs.DeleteKey(Key(stageId, CHECKPOINT_Z));
-			PlayerPrefs.DeleteKey(Key(stageId, CHECKPOINT_TIME));
-			PlayerPrefs.DeleteKey(Key(stageId, HAS_CHECKPOINT));
-		}
-		PlayerPrefs.DeleteKey(ACTIVE_STAGE);
-		PlayerPrefs.DeleteKey(STAGE_IDS);
+		foreach (var id in PlayerPrefs.GetString("CheckpointStageIds", "").Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries))
+			foreach (var key in new[] { "CheckpointX", "CheckpointY", "CheckpointZ", "CheckpointTime", "HasCheckpoint" })
+				PlayerPrefs.DeleteKey(key + "_" + id);
+		foreach (var key in new[] { "ActiveStageId", "CheckpointStageIds", "CheckpointX", "CheckpointY", "CheckpointZ", "CheckpointTime", "HasCheckpoint" })
+			PlayerPrefs.DeleteKey(key);
+		foreach (var id in PlayerPrefs.GetString(ClearedIds, "").Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries))
+			PlayerPrefs.DeleteKey("Progress.Clear." + id);
+		foreach (var key in new[] { Has, Stage, Point, StageOrder, PointOrder, PositionX, PositionY, PositionZ, TimeKey, ClearedIds })
+			PlayerPrefs.DeleteKey(key);
+		activeStage = null;
 		PlayerPrefs.Save();
 	}
 }

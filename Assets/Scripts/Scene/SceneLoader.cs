@@ -5,13 +5,16 @@ using System.Collections;
 
 public class SceneLoader : MonoBehaviour
 {
+	public const string GameSceneName = "GameScene";
 	/// <summary>
 	/// シーン名で移動
 	/// </summary>
 	public void LoadScene(string sceneName)
 	{
+		if (SceneManager.GetActiveScene().name == "Title" && sceneName == "OpeningMovie")
+			CheckpointData.Clear();
+		if (sceneName == "Stage1") sceneName = GameSceneName;
 		SceneManager.LoadScene(sceneName);
-		CheckpointData.Clear(); // シーン移動時にチェックポイントデータをクリア
 	}
 
 	/// <summary>
@@ -20,7 +23,6 @@ public class SceneLoader : MonoBehaviour
 	public void LoadScene(int sceneIndex)
 	{
 		SceneManager.LoadScene(sceneIndex);
-		CheckpointData.Clear(); // シーン移動時にチェックポイントデータをクリア
 	}
 
 	/// <summary>
@@ -32,11 +34,16 @@ public class SceneLoader : MonoBehaviour
 	}
 
 	/// <summary>
-	/// つづきから用。Stage1に暗転して移動する。
+	/// つづきから用。GameSceneで保存地点を復元する。
 	/// </summary>
 	public void ContinueToStage1()
 	{
-		LoadSceneWithFade("Stage1");
+		ContinueToGameScene();
+	}
+
+	public void ContinueToGameScene()
+	{
+		LoadSceneWithFade(GameSceneName);
 	}
 
 	/// <summary>
@@ -60,6 +67,7 @@ public sealed class SceneTransition : MonoBehaviour
 	public static void Load(string sceneName)
 	{
 		if (isTransitioning || string.IsNullOrWhiteSpace(sceneName)) return;
+		if (sceneName == "Stage1") sceneName = "GameScene";
 		isTransitioning = true;
 
 		var root = new GameObject("SceneTransition");

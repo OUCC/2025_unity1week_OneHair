@@ -324,7 +324,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CutSceneController
   holdDuration: 2
   decaySpeed: 2
-  skipSceneName: Stage1
+  skipSceneName: GameScene
   skipToSpaceEnd: 0
   endingDirector: {fileID: 0}
   endingHairController: {fileID: 0}

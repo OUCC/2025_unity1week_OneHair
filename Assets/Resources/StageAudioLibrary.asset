@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b2512a9ad06a40299e4dfce7b4ecae7, type: 3}
+  m_Name: StageAudioLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::StageAudioLibrary
+  globalBgm: {fileID: 8300000, guid: 3d4ed369385e44485890e618a940e73c, type: 3}
+  iceBreak: {fileID: 0}
+  stageAmbiences:
+  - stageId: stage_1
+    clip: {fileID: 0}
+    volume: 0.5
+  - stageId: stage_2
+    clip: {fileID: 8300000, guid: 641b0e6f19016474bacf8f322e02a984, type: 3}
+    volume: 0.45
+  - stageId: stage_3
+    clip: {fileID: 0}
+    volume: 0.5
+  - stageId: stage_4
+    clip: {fileID: 8300000, guid: 641b0e6f19016474bacf8f322e02a984, type: 3}
+    volume: 0.25
+  bgmVolume: 0.5
+  iceBreakVolume: 0.7

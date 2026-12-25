@@ -83,6 +83,6 @@ public sealed class CutSceneController : MonoBehaviour
 			return;
 		}
 
-		SceneManager.LoadScene(skipSceneName);
+		SceneManager.LoadScene(skipSceneName == "Stage1" ? "GameScene" : skipSceneName);
 	}
 }

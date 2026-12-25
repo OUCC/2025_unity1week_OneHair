@@ -59,15 +59,35 @@ public class GameManager : MonoBehaviour
 	private void Start()
 	{
 		// チェックポイントデータがあれば復元
-		if (CheckpointData.Load(CheckpointData.ActiveStageId, out Vector3 savedPos, out float savedTime) && player != null)
+		if (CheckpointData.Load(out Vector3 savedPos, out float savedTime) && player != null)
 		{
+			var stage = StageStartPoint.Find(CheckpointData.SavedStageId);
+			CheckpointData.SetActiveStage(CheckpointData.SavedStageId);
+			if (CheckpointData.SavedPointId == StageStartPoint.StartPointId && stage != null)
+				savedPos = stage.StartPosition;
+			else
+			{
+				foreach (var point in FindObjectsByType<CheckPoint>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+					if (point.StageId == CheckpointData.SavedStageId && point.PointId == CheckpointData.SavedPointId)
+					{ savedPos = point.transform.position; break; }
+			}
+			var body = player.GetComponent<Rigidbody2D>();
+			if (body != null) { body.position = savedPos; body.linearVelocity = Vector2.zero; }
 			player.transform.position = savedPos;
 			CheckPointPos = savedPos;
 			time = savedTime;
+			StageEnvironmentController.Apply(stage);
 		}
 		else if (player != null)
 		{
 			CheckPointPos = player.transform.position;
+			var stage = StageStartPoint.Find("stage_1");
+			if (stage != null)
+			{
+				CheckpointData.SetActiveStage(stage.StageId);
+				CheckpointData.SavePoint(stage.StageId, StageStartPoint.StartPointId, stage.Order, 0, stage.StartPosition, time);
+				StageEnvironmentController.Apply(stage);
+			}
 		}
 	}
 
@@ -107,13 +127,6 @@ public class GameManager : MonoBehaviour
 		if (scoreText != null)
 			scoreText.text = "スコア：" + currentscore + "m";
 
-		if (Keyboard.current.cKey.wasPressedThisFrame)
-		{
-			CheckpointData.Clear();
-			Debug.Log("Checkpoint data cleared.");
-			//シーンを再読み込みしてリセット
-			UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);
-		}
 	}
 
 	void FindPlayer()
@@ -130,7 +143,7 @@ public class GameManager : MonoBehaviour
 		if (FinUI != null) FinUI.SetActive(true);
 		if (clearUI != null) clearUI.SetActive(true);
 		score += (int)player.currentHP;
-		CheckpointData.Clear();
+		CheckpointData.MarkStageCleared(CheckpointData.ActiveStageId);
 		UnityroomApiClient.Instance.SendScore(1, score, ScoreboardWriteMode.HighScoreDesc);
 	}
 
