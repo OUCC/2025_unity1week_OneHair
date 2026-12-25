@@ -8262,7 +8262,7 @@ Transform:
   m_GameObject: {fileID: 250621372}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 36.1, y: -17.09999, z: 0}
+  m_LocalPosition: {x: 46.1, y: -26.5, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -17799,7 +17799,7 @@ Transform:
   m_GameObject: {fileID: 541550207}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -161.3, y: 419.9, z: 0}
+  m_LocalPosition: {x: 158, y: 143.3, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -51084,17 +51084,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
---- !u!114 &1290248584 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8147796229597158972, guid: fcd4047d5b85a44c7b61a2e6f862f992, type: 3}
-  m_PrefabInstance: {fileID: 1290248576}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0d0b652f32a2cc243917e4028fa0f046, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Dropdown
 --- !u!114 &1290248586 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6221752351044826772, guid: fcd4047d5b85a44c7b61a2e6f862f992, type: 3}
@@ -53390,7 +53379,6 @@ MonoBehaviour:
   settingsPanel: {fileID: 1290248588}
   bgmSlider: {fileID: 1290248587}
   seSlider: {fileID: 1290248586}
-  screenMode: {fileID: 1290248584}
   settingsCloseButton: {fileID: 1290248583}
   travelPanel: {fileID: 1290248582}
   travelStageButton: {fileID: 1290248581}
@@ -57347,7 +57335,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2475382977604112531, guid: ca98f0ba6198e40fbab72476c3e1a13a, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4811028189250424343, guid: ca98f0ba6198e40fbab72476c3e1a13a, type: 3}
       propertyPath: m_Name

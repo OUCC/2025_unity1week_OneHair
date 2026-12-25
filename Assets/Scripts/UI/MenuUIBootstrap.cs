@@ -22,7 +22,6 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 	[SerializeField] private GameObject settingsPanel;
 	[SerializeField] private Slider bgmSlider;
 	[SerializeField] private Slider seSlider;
-	[SerializeField] private Dropdown screenMode;
 	[SerializeField] private Button settingsCloseButton;
 	[SerializeField] private GameObject travelPanel;
 	[SerializeField] private Button travelStageButton;
@@ -36,7 +35,6 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 
 	private void Start()
 	{
-		if (PlayerPrefs.HasKey("ScreenMode")) Screen.fullScreen = PlayerPrefs.GetInt("ScreenMode") == 0;
 		Bind(continueButton, ContinueGame);
 		Bind(settingsButton, OpenSettings);
 		Bind(menuButton, TogglePause);
@@ -55,12 +53,11 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 		Bind(confirmCloseButton, () => confirmPanel.SetActive(false));
 		Bind(confirmTitleButton, () => Navigate("Title"));
 		if (continueButton != null) continueButton.interactable = CheckpointData.Load(out _, out _);
-		AudioSettingsPanel.Setup(bgmSlider, seSlider, screenMode, settingsCloseButton);
+		AudioSettingsPanel.Setup(bgmSlider, seSlider);
 		if (bgmSlider != null)
 		{
 			bgmSlider.value = PlayerPrefs.GetFloat("BGM_Volume", 0.5f);
-			seSlider.value = PlayerPrefs.GetFloat("SE_Volume", 0.5f);
-			screenMode.value = Screen.fullScreen ? 0 : 1;
+			if (seSlider != null) seSlider.value = PlayerPrefs.GetFloat("SE_Volume", 0.5f);
 		}
 		GameAudioSettings.Refresh();
 	}
@@ -185,18 +182,15 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 
 	private void OpenSettings()
 	{
-		bgmSlider.value = PlayerPrefs.GetFloat("BGM_Volume", 0.5f);
-		seSlider.value = PlayerPrefs.GetFloat("SE_Volume", 0.5f);
-		screenMode.value = Screen.fullScreen ? 0 : 1;
+		if (bgmSlider != null) bgmSlider.value = PlayerPrefs.GetFloat("BGM_Volume", 0.5f);
+		if (seSlider != null) seSlider.value = PlayerPrefs.GetFloat("SE_Volume", 0.5f);
 		settingsPanel.SetActive(true);
 	}
 
 	private void SaveSettings()
 	{
-		PlayerPrefs.SetFloat("BGM_Volume", bgmSlider.value);
-		PlayerPrefs.SetFloat("SE_Volume", seSlider.value);
-		PlayerPrefs.SetInt("ScreenMode", screenMode.value);
-		Screen.fullScreen = screenMode.value == 0;
+		if (bgmSlider != null) PlayerPrefs.SetFloat("BGM_Volume", bgmSlider.value);
+		if (seSlider != null) PlayerPrefs.SetFloat("SE_Volume", seSlider.value);
 		PlayerPrefs.Save();
 		GameAudioSettings.Refresh();
 		settingsPanel.SetActive(false);

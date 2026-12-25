@@ -14,11 +14,15 @@ public class BackGround : MonoBehaviour
 	private GameManager gameManager;
 	private Color originalTop;
 	private Color originalBottom;
+	private Color targetTop;
+	private Color targetBottom;
 
 	private void Awake()
 	{
 		originalTop = SkyTopColor;
 		originalBottom = SkyBottomColor;
+		targetTop = originalTop;
+		targetBottom = originalBottom;
 	}
 
 	public void ApplyStageColors(StageStartPoint stage)
@@ -26,16 +30,16 @@ public class BackGround : MonoBehaviour
 		if (stage == null) return;
 		if (stage.OverrideSkyColors)
 		{
-			SkyTopColor = stage.SkyTop;
-			SkyBottomColor = stage.SkyBottom;
+			targetTop = stage.SkyTop;
+			targetBottom = stage.SkyBottom;
 			return;
 		}
 		switch (stage.Order)
 		{
-			case 2: SkyTopColor = new Color(0.22f, 0.43f, 0.68f); SkyBottomColor = new Color(0.95f, 0.75f, 0.48f); break;
-			case 3: SkyTopColor = new Color(0.13f, 0.13f, 0.30f); SkyBottomColor = new Color(0.67f, 0.42f, 0.49f); break;
-			case 4: SkyTopColor = new Color(0.12f, 0.25f, 0.48f); SkyBottomColor = new Color(0.62f, 0.87f, 0.98f); break;
-			default: SkyTopColor = originalTop; SkyBottomColor = originalBottom; break;
+			case 2: targetTop = new Color(0.65f, 0.48f, 0.25f); targetBottom = new Color(0.98f, 0.79f, 0.43f); break;
+			case 3: targetTop = new Color(0.13f, 0.13f, 0.30f); targetBottom = new Color(0.67f, 0.42f, 0.49f); break;
+			case 4: targetTop = new Color(0.12f, 0.25f, 0.48f); targetBottom = new Color(0.62f, 0.87f, 0.98f); break;
+			default: targetTop = originalTop; targetBottom = originalBottom; break;
 		}
 	}
 
@@ -52,6 +56,9 @@ public class BackGround : MonoBehaviour
 	{
 		if (gameManager == null || mainCamera == null) return;
 
+		float blend = 1f - Mathf.Exp(-3f * Time.unscaledDeltaTime);
+		SkyTopColor = Color.Lerp(SkyTopColor, targetTop, blend);
+		SkyBottomColor = Color.Lerp(SkyBottomColor, targetBottom, blend);
 		UpdateSky();
 	}
 

@@ -12,6 +12,7 @@ public sealed class StageEnvironmentController : MonoBehaviour
 	private float bgmBaseVolume;
 	private StageVisualLibrary visuals;
 	private StageCameraBackdrop backdrop;
+	private StageWeather weather;
 	private readonly System.Collections.Generic.Dictionary<Renderer, bool> oldParallaxRenderers = new System.Collections.Generic.Dictionary<Renderer, bool>();
 
 	private static StageEnvironmentController Ensure()
@@ -27,6 +28,8 @@ public sealed class StageEnvironmentController : MonoBehaviour
 		library = Resources.Load<StageAudioLibrary>("StageAudioLibrary");
 		visuals = Resources.Load<StageVisualLibrary>("StageVisualLibrary");
 		backdrop = gameObject.AddComponent<StageCameraBackdrop>();
+		weather = gameObject.AddComponent<StageWeather>();
+		weather.Initialize(visuals != null ? visuals.clouds : null);
 		bgm = CreateSource("BGM", true);
 		ambience = CreateSource("Stage Ambience", true);
 		effects = CreateSource("Stage Effects", false);
@@ -54,8 +57,8 @@ public sealed class StageEnvironmentController : MonoBehaviour
 		if (stage == null) return;
 		var controller = Ensure();
 		var set = stage.BackgroundSet == null && controller.visuals != null ? controller.visuals.Find(stage.StageId) : null;
-		if (set != null && set.useSceneParallax) set = null;
 		controller.backdrop.Show(set);
+		controller.weather.SetStage(stage.Order);
 		controller.SetLegacyParallaxVisible(set == null && stage.BackgroundSet == null);
 		foreach (var point in StageStartPoint.All)
 			if (point != null && point.BackgroundSet != null)

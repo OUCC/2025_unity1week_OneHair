@@ -1,0 +1,205 @@
+毛男　素材クレジット確認
+確認対象　有効なビルドシーンと Resources の参照素材、およびプロジェクト内のライセンス文書
+注意　ファイル名からの推定は出典確定ではありません。公開前に取得元を確認してください。
+
+■ 配布前に対応が必要
+藍原筆文字 凜華（AiharahudemojiRinkaFree）
+使用ファイル　Assets/TextMesh Pro/Fonts/AiharaFude SDF.asset
+元フォント　Assets/TextMesh Pro/Fonts/Aiharahude_rinka_free_100.ttf
+作者　藍原彼方 / Faraway
+公式 https://faraway.work/font_rinka.html
+提供された規約ではゲームへのフォント同梱、WEBシステムやアプリへの組み込みは禁止です。
+画像化したタイトル・メニューへの使用は可能です。表記を追加しても同梱禁止は解除されません。
+Title.unity の「毛男」「あそびかた」「もどる」等にTMPのAiharaFude SDFが参照されています。
+SDFは再利用可能な文字データを持つため、配布時は使用をやめて許可されたフォントに変更するか、必要な固定文言を画像化してください。
+非アクティブなオブジェクトでも参照先はビルドに含まれる可能性があります。画像化後は該当TMPアセットと元フォントの参照を外し、Resources等に残っていないか確認してください。
+問い合わせ https://faraway.work/mail/mail.html
+
+■ ライセンス文の同梱を推奨するフォント
+Noto Sans JP
+使用　NotoSansJPF.asset、NotoSansJP-Bold.ttf
+SIL Open Font License 1.1。フォントを配布する場合は著作権表示とOFL本文を同梱してください。ゲーム内のスタッフロールに名前を載せる義務は通常ありません。
+原文　Assets/Noto_Sans_JP,Yuji_Syuku,Zen_Old_Mincho/Noto_Sans_JP/OFL.txt
+
+Liberation Sans
+使用　LiberationSans.ttf、TMPのフォールバック
+SIL Open Font License 1.1。配布時は著作権表示とOFL本文を同梱してください。
+原文　Assets/TextMesh Pro/Fonts/LiberationSans - OFL.txt
+
+■ 効果音　出典の照合が必要
+以下はファイル名が効果音ラボの素材名と一致する候補です。音源自体の出典は未確定です。
+和太鼓でドン / チーン1 / ラッパのファンファーレ / ティンパニロール / ロールの閉め 
+落雷1 / 風が吹く2 も取得元を確認してください。
+効果音ラボ由来であればクレジット表記・リンクは任意です。
+任意表記例　効果音素材　効果音ラボ https://soundeffect-lab.info/
+規約 https://soundeffect-lab.info/agreement/
+FAQ https://soundeffect-lab.info/faq/
+音源単体の再配布は禁止されています。ゲーム配布形態もFAQで確認してください。
+
+その他の音声
+Assets/SE/BGM.mp3
+Assets/SE/kick.mp3
+Assets/SE/grapple.mp3
+Assets/SE/cheackpoint.mp3
+取得元・作者・ライセンス未確認です。制作担当者に確認し、必要な表記を追記してください。
+
+■ その他
+Kalponic Painterly Texture Pack (30 Tiles)
+Assets 内に存在しますが、今回のビルド依存関係では参照を確認できませんでした。
+配布元 https://assetstore.unity.com/packages/2d/textures-materials/kalponic-painterly-texture-pack-30-tiles-324422
+作者 KS Kalponic Studiø。掲載ライセンスは標準Unity Asset Store EULAです。利用する場合は購入・取得条件を確認してください。
+
+画像・背景・動画
+StageDecoration、IceStageAssets、EndScene、その他の画像は、プロジェクト内の文書から外部作者・配布元を確定できませんでした。自作・生成素材か外部素材かを制作担当者に確認してください。外部素材なら配布元の条件に従って追記してください。
+StageWeather の CitySilhouette / Dust / Snow は本プロジェクト内でプログラム生成した素材です。
+
+■ 公開前チェック
+未確認音声・画像の取得元と利用規約を確認する。
+フォントの配布条件を確認し、OFL本文を配布物に同梱する。
+任意の謝辞と、規約上必要な表示・ライセンス同梱を区別する。
+
+■ OFL ライセンス原文（Noto Sans JP）
+
+Copyright 2021 The Yuji Project Authors (https://github.com/Kinutafontfactory/Yuji)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://openfontlicense.org
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+■ OFL ライセンス原文（Liberation Sans）
+
+Digitized data copyright (c) 2010 Google Corporation
+	with Reserved Font Arimo, Tinos and Cousine.
+Copyright (c) 2012 Red Hat, Inc.
+	with Reserved Font Name Liberation.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide development of collaborative font projects, to support the font creation efforts of academic and linguistic communities, and to provide a free and open framework in which fonts may be shared and improved in partnership with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and redistributed freely as long as they are not sold by themselves. The fonts, including any derivative works, can be bundled, embedded, redistributed and/or sold with any software provided that any reserved names are not used by derivative works. The fonts and derivatives, however, cannot be released under any other type of license. The requirement for fonts to remain under this license does not apply to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright Holder(s) under this license and clearly marked as such. This may include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting, or substituting -- in part or in whole -- any of the components of the Original Version, by changing formats or by porting the Font Software to a new environment.
+
+"Author" refers to any designer, engineer, programmer, technical writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining a copy of the Font Software, to use, study, copy, merge, embed, modify, redistribute, and sell modified and unmodified copies of the Font Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components, in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled, redistributed and/or sold with any software, provided that each copy contains the above copyright notice and this license. These can be included either as stand-alone text files, human-readable headers or in the appropriate machine-readable metadata fields within text or binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font Name(s) unless explicit written permission is granted by the corresponding Copyright Holder. This restriction only applies to the primary font name as presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font Software shall not be used to promote, endorse or advertise any Modified Version, except to acknowledge the contribution(s) of the Copyright Holder(s) and the Author(s) or with their explicit written permission.
+
+5) The Font Software, modified or unmodified, in part or in whole, must be distributed entirely under this license, and must not be distributed under any other license. The requirement for fonts to remain under this license does not apply to any document created using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM OTHER DEALINGS IN THE FONT SOFTWARE.

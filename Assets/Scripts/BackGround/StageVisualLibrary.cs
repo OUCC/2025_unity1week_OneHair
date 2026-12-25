@@ -22,6 +22,7 @@ public sealed class StageVisualLibrary : ScriptableObject
 	}
 
 	public StageSet[] stages;
+	public Sprite[] clouds;
 
 	public StageSet Find(string stageId)
 	{

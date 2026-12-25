@@ -2,7 +2,7 @@ using UnityEngine.UI;
 
 public static class AudioSettingsPanel
 {
-	public static void Setup(Slider bgm, Slider sfx, Dropdown screenMode, Button close)
+	public static void Setup(Slider bgm, Slider sfx)
 	{
 		Bind(bgm, GameAudioSettings.Bgm);
 		Bind(sfx, GameAudioSettings.Sfx);
