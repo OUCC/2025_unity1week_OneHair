@@ -61,6 +61,7 @@ public class GameManager : MonoBehaviour
 		// チェックポイントデータがあれば復元
 		if (CheckpointData.Load(out Vector3 savedPos, out float savedTime) && player != null)
 		{
+			CheckpointData.RebindSavedPointAtPosition(savedPos);
 			var stage = StageStartPoint.Find(CheckpointData.SavedStageId);
 			CheckpointData.SetActiveStage(CheckpointData.SavedStageId);
 			if (CheckpointData.SavedPointId == StageStartPoint.StartPointId && stage != null)

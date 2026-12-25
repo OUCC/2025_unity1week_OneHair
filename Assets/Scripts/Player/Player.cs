@@ -100,6 +100,9 @@ public class Player : MonoBehaviour
 	public AudioSource grappleLoopSource;      // 掴んでる間ループ
 	public AudioClip kickClip;
 	public AudioClip grappleLoopClip;
+	[SerializeField, Range(0f, 1f)] private float kickVolume = 0.7f;
+	[SerializeField, Range(0f, 1f)] private float grappleVolume = 1f;
+	[SerializeField, Range(0f, 4f)] private float grappleBoost = 2f;
 	public AudioClip hairPopClip;              // 髪が「スポッ」と抜ける音
 
 	[Header("Damage Settings")]
@@ -146,6 +149,9 @@ public class Player : MonoBehaviour
 
 	void Start()
 	{
+		GameAudioSettings.Register(sfxSource, GameAudioChannel.Effects);
+		GameAudioSettings.Register(grappleLoopSource, GameAudioChannel.Effects);
+		GameAudioSettings.SetSourceGain(grappleLoopSource, grappleVolume * grappleBoost);
 		switch (PlayerPrefs.GetInt("Difficulty", 2))
 		{
 			case 1:
@@ -296,7 +302,7 @@ public class Player : MonoBehaviour
 		rb.AddForce(-dir * kickForce + Vector2.up * kickUpperForce, ForceMode2D.Impulse);
 		if (sfxSource != null && kickClip != null)
 		{
-			sfxSource.PlayOneShot(kickClip);
+			sfxSource.PlayOneShot(kickClip, kickVolume);
 		}
 
 		SpawnJumpEffect(root, -dir);

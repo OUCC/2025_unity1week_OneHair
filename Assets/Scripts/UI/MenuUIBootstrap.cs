@@ -32,7 +32,6 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 	[SerializeField] private Button confirmCloseButton;
 
 	private bool isPaused;
-	private readonly Dictionary<AudioSource, float> sourceDefaults = new Dictionary<AudioSource, float>();
 	private readonly List<GameObject> generatedTravelButtons = new List<GameObject>();
 
 	private void Start()
@@ -56,13 +55,14 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 		Bind(confirmCloseButton, () => confirmPanel.SetActive(false));
 		Bind(confirmTitleButton, () => Navigate("Title"));
 		if (continueButton != null) continueButton.interactable = CheckpointData.Load(out _, out _);
+		AudioSettingsPanel.Setup(bgmSlider, seSlider, screenMode, settingsCloseButton);
 		if (bgmSlider != null)
 		{
 			bgmSlider.value = PlayerPrefs.GetFloat("BGM_Volume", 0.5f);
 			seSlider.value = PlayerPrefs.GetFloat("SE_Volume", 0.5f);
 			screenMode.value = Screen.fullScreen ? 0 : 1;
 		}
-		ApplyAudioVolumes(PlayerPrefs.GetFloat("BGM_Volume", 0.5f), PlayerPrefs.GetFloat("SE_Volume", 0.5f));
+		GameAudioSettings.Refresh();
 	}
 
 	private void ReturnToCheckpoint()
@@ -198,7 +198,7 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 		PlayerPrefs.SetInt("ScreenMode", screenMode.value);
 		Screen.fullScreen = screenMode.value == 0;
 		PlayerPrefs.Save();
-		ApplyAudioVolumes(bgmSlider.value, seSlider.value);
+		GameAudioSettings.Refresh();
 		settingsPanel.SetActive(false);
 	}
 
@@ -208,16 +208,4 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 		SceneTransition.Load(scene);
 	}
 
-	private void ApplyAudioVolumes(float bgm, float se)
-	{
-		foreach (var source in FindObjectsByType<AudioSource>(FindObjectsSortMode.None))
-		{
-			if (source.GetComponentInParent<StageEnvironmentController>() != null) continue;
-			if (!sourceDefaults.ContainsKey(source)) sourceDefaults[source] = source.volume;
-			string sourceName = source.gameObject.name.ToLowerInvariant();
-			bool isBgm = sourceName.Contains("bgm") || sourceName.Contains("music");
-			source.volume = sourceDefaults[source] * (isBgm ? bgm : se);
-		}
-		StageEnvironmentController.RefreshActiveVolumes();
-	}
 }

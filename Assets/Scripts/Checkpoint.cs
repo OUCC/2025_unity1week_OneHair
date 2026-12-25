@@ -79,6 +79,27 @@ public static class CheckpointData
 		return PlayerPrefs.GetInt(Has, 0) != 0;
 	}
 
+	// ID設定前のセーブを、同じ位置にある現在のチェックポイントへ結び直す。
+	public static void RebindSavedPointAtPosition(Vector3 position)
+	{
+		if (!string.IsNullOrEmpty(SavedPointId))
+		{
+			foreach (var point in UnityEngine.Object.FindObjectsByType<CheckPoint>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+				if (point.StageId == SavedStageId && point.PointId == SavedPointId) return;
+			if (SavedPointId == StageStartPoint.StartPointId) return;
+		}
+		foreach (var point in UnityEngine.Object.FindObjectsByType<CheckPoint>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+		{
+			if (Vector3.Distance(point.transform.position, position) > 0.1f) continue;
+			PlayerPrefs.SetString(Stage, point.StageId);
+			PlayerPrefs.SetString(Point, point.PointId);
+			PlayerPrefs.SetInt(StageOrder, StageStartPoint.GetOrder(point.StageId));
+			PlayerPrefs.SetInt(PointOrder, point.Order);
+			PlayerPrefs.Save();
+			return;
+		}
+	}
+
 	public static bool IsStageCleared(string id)
 	{
 		if (string.IsNullOrEmpty(id)) return false;

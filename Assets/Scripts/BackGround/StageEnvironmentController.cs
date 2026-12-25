@@ -9,6 +9,7 @@ public sealed class StageEnvironmentController : MonoBehaviour
 	private AudioSource ambience;
 	private AudioSource effects;
 	private float ambienceVolume;
+	private float bgmBaseVolume;
 	private StageVisualLibrary visuals;
 	private StageCameraBackdrop backdrop;
 	private readonly System.Collections.Generic.Dictionary<Renderer, bool> oldParallaxRenderers = new System.Collections.Generic.Dictionary<Renderer, bool>();
@@ -32,9 +33,9 @@ public sealed class StageEnvironmentController : MonoBehaviour
 		if (library != null && library.globalBgm != null)
 		{
 			bgm.clip = library.globalBgm;
-			bgm.Play();
 		}
 		RefreshVolumes();
+		if (bgm.clip != null) bgm.Play();
 	}
 
 	private AudioSource CreateSource(string sourceName, bool loop)
@@ -92,9 +93,10 @@ public sealed class StageEnvironmentController : MonoBehaviour
 
 	public void RefreshVolumes()
 	{
-		if (bgm != null) bgm.volume = (library != null ? library.bgmVolume : 0.5f) * PlayerPrefs.GetFloat("BGM_Volume", 0.5f);
-		if (ambience != null) ambience.volume = ambienceVolume * PlayerPrefs.GetFloat("SE_Volume", 0.5f);
-		if (effects != null) effects.volume = PlayerPrefs.GetFloat("SE_Volume", 0.5f);
+		bgmBaseVolume = library != null ? library.bgmVolume : 0.5f;
+		GameAudioSettings.Register(bgm, GameAudioChannel.Music, bgmBaseVolume);
+		GameAudioSettings.Register(ambience, GameAudioChannel.Effects, ambienceVolume);
+		GameAudioSettings.Register(effects, GameAudioChannel.Effects, 1f);
 	}
 
 	public static void RefreshActiveVolumes()
