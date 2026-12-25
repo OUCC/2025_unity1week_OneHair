@@ -5,6 +5,7 @@ using UnityEngine.UI;
 
 public class Player : MonoBehaviour
 {
+	public event System.Action<Player> Jumped;
 	[Header("Hair Specs")]
 	public float minLength = 0.5f;
 	public float maxLength = 2.0f;
@@ -70,6 +71,7 @@ public class Player : MonoBehaviour
 	private Vector2 grapplePoint;
 	private Transform grappleTarget;
 	private Vector3 grappleLocalPoint;
+	private BreakableDamageObject grappledBreakable;
 
 	enum DifficultyLevel { Easy, Normal, Hard }
 	float DamageMultiplier()
@@ -291,9 +293,12 @@ public class Player : MonoBehaviour
 			ResetGrapple();
 
 		GameObject target = kickTrigger.GetAnyTarget();
+		if (target != null)
+			target.GetComponentInParent<BreakableDamageObject>()?.TakeJumpDamage(this);
 
 		Damage(kickDamageAmount);
 
+		Jumped?.Invoke(this);
 		rb.linearVelocity = Vector2.zero;
 		rb.AddForce(-dir * kickForce + Vector2.up * kickUpperForce, ForceMode2D.Impulse);
 		if (sfxSource != null && kickClip != null)
@@ -403,6 +408,8 @@ public class Player : MonoBehaviour
 		grapplePoint = point;
 		grappleTarget = hitObject.transform;
 		grappleLocalPoint = grappleTarget.InverseTransformPoint(point);
+		grappledBreakable = hitObject.GetComponentInParent<BreakableDamageObject>();
+		grappledBreakable?.SetHairStuck(this, true);
 
 		SpawnGrappleHitEffect(point);
 
@@ -471,6 +478,8 @@ public class Player : MonoBehaviour
 
 	void ResetGrapple()
 	{
+		grappledBreakable?.SetHairStuck(this, false);
+		grappledBreakable = null;
 		if (grappleLoopSource != null && grappleLoopSource.isPlaying)
 			grappleLoopSource.Stop();
 		isExtending = false;
@@ -484,6 +493,12 @@ public class Player : MonoBehaviour
 		isGrappling = false;
 		grappleTarget = null;
 		GrappleDamageCount = 0f;
+	}
+
+	public void NotifyGrappleTargetBroken(BreakableDamageObject target)
+	{
+		if (grappledBreakable == target)
+			ResetGrapple();
 	}
 
 	void ForceStop()
