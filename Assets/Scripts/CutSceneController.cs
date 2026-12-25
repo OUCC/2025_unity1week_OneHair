@@ -1,103 +1,88 @@
 using UnityEngine;
-using UnityEngine.UI;
-using UnityEngine.Events;
 using UnityEngine.InputSystem;
-using NUnit.Framework;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using UnityEngine.Playables;
 
-public class CutSceneController : MonoBehaviour
+/// <summary>ゴールクリア済みの場合だけカットシーンのホールドスキップを許可する。</summary>
+public sealed class CutSceneController : MonoBehaviour
 {
-	[Header("設定")]
-	[Tooltip("満タンになるまでの長押し時間（秒）")]
-	[SerializeField] private float holdDuration = 2.0f;
+	public const string GameClearedKey = "GameCleared";
 
-	[Tooltip("キーを離した時にゲージを減らす割合")]
-	[SerializeField] private float decaySpeed = 2.0f;
+	[Header("設定")]
+	[SerializeField, Min(0.1f)] private float holdDuration = 2f;
+	[SerializeField, Min(0f)] private float decaySpeed = 2f;
+	[SerializeField] private string skipSceneName = "Title";
+	[SerializeField] private bool skipToSpaceEnd;
+	[SerializeField] private PlayableDirector endingDirector;
+	[SerializeField] private EndingHairGrowthController endingHairController;
+	[SerializeField] private EndingCreditsController endingCreditsController;
 
 	[Header("UI参照")]
-	[Tooltip("Image TypeをFilledに設定した円ゲージ用Image")]
 	[SerializeField] private Image gaugeImage;
+	[SerializeField] private GameObject SkipUI;
 
-	[Header("完了時イベント")]
-	[Tooltip("ゲージが満タンになった時に実行する処理")]
-	public UnityEvent onHoldCompleted;
-
-	[Header("スキップ可能か")]
-	private bool isSkipable = false;
-
-	[SerializeField]
-	private GameObject SkipUI;
-
-	private float currentHoldTime = 0f;
-	private bool isCompleted = false;
+	private bool isSkippable;
+	private float currentHoldTime;
+	private bool isCompleted;
 
 	private void Start()
 	{
-		if (gaugeImage != null)
-		{
-			gaugeImage.fillAmount = 0f;
-		}
-		isSkipable = PlayerPrefs.GetInt("Skipable", 0) == 1;
-		if (!isSkipable) SkipUI.SetActive(false);
-		PlayerPrefs.SetInt("Skipable", 1);
+		isSkippable = PlayerPrefs.GetInt(GameClearedKey, 0) == 1;
+		if (SkipUI != null) SkipUI.SetActive(isSkippable);
+		if (gaugeImage != null) gaugeImage.fillAmount = 0f;
 	}
 
 	private void Update()
 	{
-		// キーボードが接続されていない場合は処理しない
-		if (Keyboard.current == null && !isSkipable) return;
+		if (!isSkippable || Keyboard.current == null) return;
 
-		// Sキーが押されている間
 		if (Keyboard.current.sKey.isPressed)
 		{
-			// すでに完了済みの場合は重複実行を防ぐ（再入力したい場合は一度キーを離す）
 			if (isCompleted) return;
-
-			currentHoldTime += Time.deltaTime;
-
+			currentHoldTime += Time.unscaledDeltaTime;
 			if (currentHoldTime >= holdDuration)
 			{
 				currentHoldTime = holdDuration;
 				isCompleted = true;
 				UpdateGaugeUI();
-				ExecuteTargetAction();
+				SkipCutScene();
 			}
-			else
-			{
-				UpdateGaugeUI();
-			}
+			else UpdateGaugeUI();
 		}
-		// Sキーが離されている間
 		else
 		{
 			isCompleted = false;
-
-			if (currentHoldTime > 0f)
-			{
-				// 徐々にゲージを0に戻す（即座に0にしたい場合は currentHoldTime = 0f; に変更）
-				currentHoldTime -= Time.deltaTime * holdDuration * decaySpeed;
-				if (currentHoldTime < 0f)
-				{
-					currentHoldTime = 0f;
-				}
-				UpdateGaugeUI();
-			}
+			currentHoldTime = Mathf.Max(0f, currentHoldTime - Time.unscaledDeltaTime * holdDuration * decaySpeed);
+			UpdateGaugeUI();
 		}
 	}
 
 	private void UpdateGaugeUI()
 	{
-		if (gaugeImage != null)
-		{
-			gaugeImage.fillAmount = Mathf.Clamp01(currentHoldTime / holdDuration);
-		}
+		if (gaugeImage != null) gaugeImage.fillAmount = Mathf.Clamp01(currentHoldTime / holdDuration);
 	}
 
-	private void ExecuteTargetAction()
+	private void SkipCutScene()
 	{
-		// Inspectorから登録したイベントを実行
-		onHoldCompleted?.Invoke();
+		Time.timeScale = 1f;
 
-		// スクリプト内に直接処理を記述する場合は以下に書く
-		Debug.Log("Sキーの長押しが完了し、特定の処理が実行された。");
+		if (skipToSpaceEnd)
+		{
+			if (endingDirector == null || endingHairController == null || endingCreditsController == null)
+			{
+				Debug.LogError("EndingMovieのスキップ先を設定してください。", this);
+				return;
+			}
+
+			endingDirector.time = endingDirector.duration > 0.01d ? endingDirector.duration - 0.01d : 0d;
+			endingDirector.Evaluate();
+			endingDirector.Pause();
+			endingHairController.SkipToSpaceEnd();
+			endingCreditsController.SkipToEnd();
+			return;
+		}
+
+		SceneManager.LoadScene(skipSceneName);
 	}
 }

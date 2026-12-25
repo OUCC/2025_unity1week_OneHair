@@ -4,6 +4,8 @@ public class Goal : MonoBehaviour
 {
 	[SerializeField] private string playerTag = "Player";
 	[SerializeField] private AudioSource clearSound; // クリア時の効果音
+	[SerializeField] private bool transitionToEnding;
+	[SerializeField] private string endingSceneName = "EndingMovie";
 
 	private bool isCleared = false;
 
@@ -35,6 +37,26 @@ public class Goal : MonoBehaviour
 		else
 		{
 			Debug.LogWarning("GameManager.Instance が存在しません");
+		}
+
+		if (transitionToEnding)
+		{
+			PlayerPrefs.SetInt(CutSceneController.GameClearedKey, 1);
+			PlayerPrefs.Save();
+			var player = other.gameObject.GetComponent<Player>() ?? other.gameObject.GetComponentInParent<Player>();
+			if (player != null)
+			{
+				player.enabled = false;
+				var body = player.GetComponent<Rigidbody2D>();
+				if (body != null)
+				{
+					body.linearVelocity = Vector2.zero;
+					body.angularVelocity = 0f;
+					body.simulated = false;
+				}
+			}
+			Time.timeScale = 1f;
+			SceneTransition.Load(endingSceneName);
 		}
 	}
 }
