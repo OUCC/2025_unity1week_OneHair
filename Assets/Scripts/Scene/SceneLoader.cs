@@ -12,7 +12,10 @@ public class SceneLoader : MonoBehaviour
 	public void LoadScene(string sceneName)
 	{
 		if (SceneManager.GetActiveScene().name == "Title" && sceneName == "OpeningMovie")
+		{
 			CheckpointData.Clear();
+			RunSummary.BeginNewGame();
+		}
 		if (sceneName == "Stage1") sceneName = GameSceneName;
 		SceneManager.LoadScene(sceneName);
 	}

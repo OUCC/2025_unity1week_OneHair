@@ -82,11 +82,11 @@ public class Player : MonoBehaviour
 			case DifficultyLevel.Easy:
 				return 0f;
 			case DifficultyLevel.Normal:
-				return 0.5f;
+				return 0.3f;
 			case DifficultyLevel.Hard:
-				return 1.0f;
+				return 0.5f;
 			default:
-				return 1.0f;
+				return 0f;
 		}
 	}
 	private DistanceJoint2D joint;

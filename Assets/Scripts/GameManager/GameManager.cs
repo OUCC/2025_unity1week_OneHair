@@ -61,6 +61,7 @@ public class GameManager : MonoBehaviour
 		// チェックポイントデータがあれば復元
 		if (CheckpointData.Load(out Vector3 savedPos, out float savedTime) && player != null)
 		{
+			RunSummary.ResumeLegacyTime(savedTime);
 			CheckpointData.RebindSavedPointAtPosition(savedPos);
 			var stage = StageStartPoint.Find(CheckpointData.SavedStageId);
 			CheckpointData.SetActiveStage(CheckpointData.SavedStageId);
@@ -105,6 +106,7 @@ public class GameManager : MonoBehaviour
 		{
 			float currentHeight = playerTransform.position.y + heightOffset;
 			playerHeight = currentHeight;
+			RunSummary.RecordHeight(currentHeight);
 			score = Mathf.FloorToInt(currentHeight);
 			if (score > currentscore)
 			{
@@ -141,6 +143,7 @@ public class GameManager : MonoBehaviour
 	{
 		if (currentState != GameState.Playing) return;
 		currentState = GameState.Clear;
+		RunSummary.Finish();
 		if (FinUI != null) FinUI.SetActive(true);
 		if (clearUI != null) clearUI.SetActive(true);
 		score += (int)player.currentHP;

@@ -25,6 +25,7 @@ public sealed class CutSceneController : MonoBehaviour
 	private bool isSkippable;
 	private float currentHoldTime;
 	private bool isCompleted;
+	private bool skipExecuted;
 
 	private void Start()
 	{
@@ -35,7 +36,7 @@ public sealed class CutSceneController : MonoBehaviour
 
 	private void Update()
 	{
-		if (!isSkippable || Keyboard.current == null) return;
+		if (!isSkippable || skipExecuted || Keyboard.current == null) return;
 
 		if (Keyboard.current.sKey.isPressed)
 		{
@@ -65,8 +66,6 @@ public sealed class CutSceneController : MonoBehaviour
 
 	private void SkipCutScene()
 	{
-		Time.timeScale = 1f;
-
 		if (skipToSpaceEnd)
 		{
 			if (endingDirector == null || endingHairController == null || endingCreditsController == null)
@@ -78,11 +77,22 @@ public sealed class CutSceneController : MonoBehaviour
 			endingDirector.time = endingDirector.duration > 0.01d ? endingDirector.duration - 0.01d : 0d;
 			endingDirector.Evaluate();
 			endingDirector.Pause();
+			HideSkipUI();
+			Time.timeScale = 1f;
 			endingHairController.SkipToSpaceEnd();
 			endingCreditsController.SkipToEnd();
 			return;
 		}
 
+		HideSkipUI();
+		Time.timeScale = 1f;
 		SceneManager.LoadScene(skipSceneName == "Stage1" ? "GameScene" : skipSceneName);
+	}
+
+	private void HideSkipUI()
+	{
+		skipExecuted = true;
+		if (SkipUI != null) SkipUI.SetActive(false);
+		if (gaugeImage != null) gaugeImage.fillAmount = 0f;
 	}
 }

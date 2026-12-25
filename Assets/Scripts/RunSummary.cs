@@ -1,0 +1,129 @@
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+/// <summary>ニューゲームからの累積時間と最高到達高度を保持する。</summary>
+public sealed class RunSummary : MonoBehaviour
+{
+	private const string TimeKey = "Run.TotalSeconds";
+	private const string HeightKey = "Run.MaxMeters";
+	private const string DifficultyKey = "Run.Difficulty";
+	private static RunSummary instance;
+	private float seconds;
+	private float meters;
+	private int difficulty = 2;
+	private float saveTimer;
+	private bool running;
+	private bool hasRun;
+
+	public static float TotalSeconds => instance != null ? instance.seconds : PlayerPrefs.GetFloat(TimeKey);
+	public static float MaxMeters => instance != null ? instance.meters : PlayerPrefs.GetFloat(HeightKey);
+	public static int Difficulty => instance != null ? instance.difficulty : PlayerPrefs.GetInt(DifficultyKey, 2);
+
+	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+	private static void Initialize() => Ensure();
+
+	private static RunSummary Ensure()
+	{
+		if (instance != null) return instance;
+		var root = new GameObject("Run Summary");
+		DontDestroyOnLoad(root);
+		instance = root.AddComponent<RunSummary>();
+		return instance;
+	}
+
+	private void Awake()
+	{
+		hasRun = PlayerPrefs.HasKey(TimeKey);
+		seconds = PlayerPrefs.GetFloat(TimeKey);
+		meters = PlayerPrefs.GetFloat(HeightKey);
+		difficulty = PlayerPrefs.GetInt(DifficultyKey, PlayerPrefs.GetInt("Difficulty", 2));
+		SceneManager.sceneLoaded += OnSceneLoaded;
+	}
+
+	public static void BeginNewGame()
+	{
+		var run = Ensure();
+		run.seconds = 0f;
+		run.hasRun = true;
+		run.meters = 0f;
+		run.difficulty = PlayerPrefs.GetInt("Difficulty", 2);
+		run.saveTimer = 0f;
+		run.running = true;
+		run.Save();
+	}
+
+	public static void SetDifficulty(int value)
+	{
+		var run = Ensure();
+		run.difficulty = Mathf.Clamp(value, 1, 3);
+		if (run.hasRun) run.Save();
+	}
+
+	public static void ResumeLegacyTime(float savedTime)
+	{
+		if (PlayerPrefs.HasKey(TimeKey)) return;
+		var run = Ensure();
+		run.hasRun = true;
+		run.seconds = Mathf.Max(0f, savedTime);
+		run.Save();
+	}
+
+	public static void RecordHeight(float height)
+	{
+		if (instance != null && instance.running)
+			instance.meters = Mathf.Max(instance.meters, height);
+	}
+
+	public static void Finish()
+	{
+		var run = Ensure();
+		run.running = false;
+		run.Save();
+	}
+
+	private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+	{
+		if (scene.name == "GameScene" || scene.name == "OpeningMovie")
+		{
+			hasRun = true;
+			running = true;
+			if (!PlayerPrefs.HasKey(DifficultyKey))
+				difficulty = PlayerPrefs.GetInt("Difficulty", 2);
+		}
+		else if (scene.name == "Title" || scene.name == "EndingMovie")
+		{
+			running = false;
+			Save();
+		}
+	}
+
+	private void Update()
+	{
+		if (!running || Time.timeScale <= 0f) return;
+		if (GameManager.Instance != null && !GameManager.Instance.IsPlaying()) return;
+		seconds += Time.unscaledDeltaTime;
+		saveTimer += Time.unscaledDeltaTime;
+		if (saveTimer >= 5f) { saveTimer = 0f; Save(); }
+	}
+
+	private void Save()
+	{
+		if (!hasRun) return;
+		PlayerPrefs.SetFloat(TimeKey, seconds);
+		PlayerPrefs.SetFloat(HeightKey, meters);
+		PlayerPrefs.SetInt(DifficultyKey, difficulty);
+		PlayerPrefs.Save();
+	}
+
+	private void OnApplicationPause(bool paused) { if (paused) Save(); }
+	private void OnApplicationQuit() => Save();
+	private void OnDestroy() => SceneManager.sceneLoaded -= OnSceneLoaded;
+
+	public static string FormatTime(float value)
+	{
+		int total = Mathf.Max(0, Mathf.FloorToInt(value));
+		return $"{total / 3600:00}:{total / 60 % 60:00}:{total % 60:00}";
+	}
+
+	public static string DifficultyName => Difficulty == 1 ? "簡単" : Difficulty == 3 ? "難しい" : "普通";
+}
