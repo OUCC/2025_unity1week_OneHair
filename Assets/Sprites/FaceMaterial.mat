@@ -46,14 +46,17 @@ Material:
     - _EdgeBlendPower: 1
     - _EdgeBlendStart: 0.6
     - _EnableExternalAlpha: 0
+    - _HeadMaskInset: 0
     - _PreserveLuminance: 0.5
     - _Sadness: 0
     - _Surprise: 0
+    - _WarpPower: 1.6
     - _ZWrite: 0
     m_Colors:
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _EmotionTint: {r: 1, g: 1, b: 1, a: 1}
     - _LeftEyePos: {r: 0.35, g: 0.6, b: 0, a: 0}
+    - _MaskUVScaleOffset: {r: 1, g: 1, b: 0, a: 0}
     - _MouthPos: {r: 0.5, g: 0.3, b: 0, a: 0}
     - _RendererColor: {r: 1, g: 1, b: 1, a: 1}
     - _RightEyePos: {r: 0.65, g: 0.6, b: 0, a: 0}

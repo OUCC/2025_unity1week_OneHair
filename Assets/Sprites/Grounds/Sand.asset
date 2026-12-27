@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Sand
   m_EditorClassIdentifier: 
   m_Angles:
-  - m_Start: -129
-    m_End: 135
+  - m_Start: -177
+    m_End: 183
     m_Order: 0
     m_Sprites:
     - {fileID: 21300000, guid: 4470412adbb1e4272bac09207c061494, type: 3}

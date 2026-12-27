@@ -117,35 +117,42 @@ public class TitlePhotoUploader : MonoBehaviour
     {
         if (picking) return;
         message = "";
-#if (UNITY_STANDALONE_WIN || UNITY_STANDALONE_OSX || UNITY_EDITOR) && STANDALONE_FILE_BROWSER
-        try
-        {
-            var paths = SFB.StandaloneFileBrowser.OpenFilePanel("画像を選択", "", new[] {
-                new SFB.ExtensionFilter("Images", "png", "jpg", "jpeg") }, false);
-            if (paths.Length > 0 && !string.IsNullOrEmpty(paths[0]))
-                ReceiveBytes(File.ReadAllBytes(paths[0]));
-        }
-        catch (Exception e) { message = e.Message; }
-#elif (UNITY_IOS || UNITY_ANDROID) && !UNITY_EDITOR && NATIVE_GALLERY
+#if UNITY_STANDALONE_WIN || UNITY_STANDALONE_OSX || UNITY_EDITOR
         picking = true;
         try
         {
-            NativeGallery.GetImageFromGallery(texture =>
+            SFB.StandaloneFileBrowser.OpenFilePanelAsync("画像を選択", "", new[] {
+                new SFB.ExtensionFilter("Images", "png", "jpg", "jpeg") }, false, paths =>
             {
                 picking = false;
-                if (texture != null) AcceptPhoto(texture);
-            }, "画像を選択", "image/*", 2048, markTextureNonReadable: false);
+                if (this == null || page == Page.Closed || paths == null || paths.Length == 0 ||
+                    string.IsNullOrEmpty(paths[0])) return;
+                try { ReceiveBytes(File.ReadAllBytes(paths[0])); }
+                catch (Exception e) { message = "画像を読み込めませんでした。 " + e.Message; }
+            });
         }
         catch (Exception e) { picking = false; message = e.Message; }
-#elif UNITY_EDITOR
-        string path = UnityEditor.EditorUtility.OpenFilePanel("画像を選択", "", "");
-        if (!string.IsNullOrEmpty(path))
+#elif UNITY_IOS || UNITY_ANDROID
+        picking = true;
+        try
         {
-            try { ReceiveBytes(File.ReadAllBytes(path)); }
-            catch (Exception e) { message = e.Message; }
+            NativeGallery.GetImageFromGallery(path =>
+            {
+                picking = false;
+                if (this == null || page == Page.Closed || string.IsNullOrEmpty(path)) return;
+                try
+                {
+                    var texture = NativeGallery.LoadImageAtPath(path, 2048, markTextureNonReadable: false,
+                        generateMipmaps: false);
+                    if (texture == null) { message = "画像を読み込めませんでした。"; return; }
+                    AcceptPhoto(texture);
+                }
+                catch (Exception e) { message = "画像を読み込めませんでした。 " + e.Message; }
+            }, "画像を選択", "image/*");
         }
+        catch (Exception e) { picking = false; message = e.Message; }
 #else
-        message = "画像選択プラグインを導入してください。";
+        message = "このプラットフォームでは画像選択を利用できません。";
 #endif
     }
 

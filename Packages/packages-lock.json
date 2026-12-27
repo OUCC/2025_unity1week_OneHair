@@ -1,5 +1,12 @@
 {
   "dependencies": {
+    "com.gkngkc.sfb": {
+      "version": "1.3.1",
+      "depth": 0,
+      "source": "registry",
+      "dependencies": {},
+      "url": "https://package.openupm.com"
+    },
     "com.unity.2d.animation": {
       "version": "13.0.4",
       "depth": 0,
@@ -314,6 +321,13 @@
       "source": "git",
       "dependencies": {},
       "hash": "c4dea57e1c27567bac512e090a356b08abf83d0b"
+    },
+    "com.yasirkula.nativegallery": {
+      "version": "1.9.5",
+      "depth": 0,
+      "source": "registry",
+      "dependencies": {},
+      "url": "https://package.openupm.com"
     },
     "io.github.hatayama.uloopmcp": {
       "version": "3.39.7",

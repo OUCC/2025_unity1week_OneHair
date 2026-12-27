@@ -82,8 +82,11 @@ public sealed class StageStartPoint : MonoBehaviour
 			CheckpointData.MarkStageCleared(previous.StageId);
 		CheckpointData.SetActiveStage(StageId);
 		float time = GameManager.Instance != null ? GameManager.Instance.time : 0f;
-		if (CheckpointData.SavePoint(StageId, StartPointId, Order, 0, StartPosition, time) && GameManager.Instance != null)
-			GameManager.Instance.CheckPointPos = StartPosition;
+		if (CheckpointData.SavePoint(StageId, StartPointId, Order, 0, StartPosition, time))
+		{
+			if (GameManager.Instance != null) GameManager.Instance.CheckPointPos = StartPosition;
+			if (naturalEntry && CheckpointNotice.Instance != null) CheckpointNotice.Instance.Show();
+		}
 		StageEnvironmentController.Apply(this);
 	}
 
@@ -99,6 +102,9 @@ public sealed class StageStartPoint : MonoBehaviour
 			var body = player.GetComponent<Rigidbody2D>();
 			if (body != null) { body.position = StartPosition; body.linearVelocity = Vector2.zero; }
 			player.transform.position = StartPosition;
+			var camera = Camera.main;
+			if (camera != null && camera.TryGetComponent<CameraFollow>(out var follow))
+				follow.SnapToTarget();
 		}
 		ShowTitleOnce();
 	}

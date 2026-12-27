@@ -1074,10 +1074,10 @@ MonoBehaviour:
   surprisedOverlay: {fileID: 570017992}
   cryingOverlay: {fileID: 1391442373}
   paleFearOverlay: {fileID: 492878438}
-  angryMaxAlpha: 0.58
-  surprisedMaxAlpha: 0.7
-  cryingMaxAlpha: 0.7
-  paleFearMaxAlpha: 0.484
+  angryMaxAlpha: 0.224
+  surprisedMaxAlpha: 0.229
+  cryingMaxAlpha: 0.244
+  paleFearMaxAlpha: 0.264
   leftEyeUV: {x: 0.35, y: 0.6}
   rightEyeUV: {x: 0.65, y: 0.6}
   mouthUV: {x: 0.5, y: 0.3}
@@ -1353,7 +1353,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 3
   m_MaskInteraction: 1
-  m_Sprite: {fileID: -4473074878198175599, guid: c0cc60357939f40aeb0721d0bd56001e, type: 3}
+  m_Sprite: {fileID: 21300000, guid: f6d6bdbe278494b3cbec228b294d3346, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

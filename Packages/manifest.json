@@ -53,14 +53,18 @@
     "com.unity.modules.video": "1.0.0",
     "com.unity.modules.vr": "1.0.0",
     "com.unity.modules.wind": "1.0.0",
-    "com.unity.modules.xr": "1.0.0"
+    "com.unity.modules.xr": "1.0.0",
+    "com.gkngkc.sfb": "1.3.1",
+    "com.yasirkula.nativegallery": "1.9.5"
   },
   "scopedRegistries": [
     {
       "name": "package.openupm.com",
       "url": "https://package.openupm.com",
       "scopes": [
-        "io.github.hatayama.uloopmcp"
+        "io.github.hatayama.uloopmcp",
+        "com.gkngkc.sfb",
+        "com.yasirkula"
       ]
     }
   ]

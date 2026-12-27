@@ -33,6 +33,7 @@ public sealed class CutSceneController : MonoBehaviour
 
 	private void Start()
 	{
+		ApplyCustomFaceNarration();
 		isSkippable = PlayerPrefs.GetInt(GameClearedKey, 0) == 1;
 		if (SkipUI != null) SkipUI.SetActive(isSkippable);
 		if (gaugeImage != null) gaugeImage.fillAmount = 0f;
@@ -48,6 +49,27 @@ public sealed class CutSceneController : MonoBehaviour
 				if (label.text.Contains("スキップ")) label.text = "長押しでスキップ";
 			foreach (var label in SkipUI.GetComponentsInChildren<Text>(true))
 				if (label.text.Contains("スキップ")) label.text = "長押しでスキップ";
+		}
+	}
+
+	// 任意画像を使う場合は、主人公を二人称で語る。
+	private void ApplyCustomFaceNarration()
+	{
+		var scene = SceneManager.GetActiveScene();
+		if (scene.name != "OpeningMovie" || FaceSaveData.Mode != FaceMode.CustomFace) return;
+
+		foreach (var root in scene.GetRootGameObjects())
+		{
+			foreach (var label in root.GetComponentsInChildren<TMP_Text>(true))
+			{
+				label.text = label.text.Replace("その男の頭には", "あなたの頭には")
+					.Replace("男は", "あなたは");
+			}
+			foreach (var label in root.GetComponentsInChildren<Text>(true))
+			{
+				label.text = label.text.Replace("その男の頭には", "あなたの頭には")
+					.Replace("男は", "あなたは");
+			}
 		}
 	}
 

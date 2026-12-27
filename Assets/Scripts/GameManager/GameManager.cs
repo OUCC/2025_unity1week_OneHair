@@ -158,6 +158,8 @@ public class GameManager : MonoBehaviour
 		currentState = GameState.GameOver;
 		if (FinUI != null) FinUI.SetActive(true);
 		if (gameOverUI != null) gameOverUI.SetActive(true);
+		if (FinUI != null && FinUI.TryGetComponent<GameFinPresentation>(out var presentation))
+			presentation.ShowGameOver();
 		//UnityroomApiClient.Instance.SendScore(1, score, ScoreboardWriteMode.HighScoreDesc);
 	}
 

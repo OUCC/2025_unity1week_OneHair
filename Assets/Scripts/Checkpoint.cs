@@ -21,7 +21,18 @@ public sealed class CheckPoint : MonoBehaviour
 		if (!CheckpointData.SavePoint(StageId, PointId, StageStartPoint.GetOrder(StageId), checkpointOrder, transform.position, gm.time)) return;
 		gm.CheckPointPos = transform.position;
 		if (cheackpointSource != null) cheackpointSource.Play();
-		if (CheackEffect != null) CheackEffect.SetActive(true);
+		if (CheckpointNotice.Instance != null) CheckpointNotice.Instance.Show();
+		else if (CheackEffect != null)
+		{
+			CheackEffect.SetActive(true);
+			CancelInvoke(nameof(HideLegacyEffect));
+			Invoke(nameof(HideLegacyEffect), 2f);
+		}
+	}
+
+	private void HideLegacyEffect()
+	{
+		if (CheackEffect != null) CheackEffect.SetActive(false);
 	}
 }
 

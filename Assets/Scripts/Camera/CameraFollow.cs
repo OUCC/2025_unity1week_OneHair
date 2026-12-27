@@ -17,6 +17,7 @@ public class CameraFollow : MonoBehaviour
 	private Camera cam;
 	private float defaultOrthoSize;
 	private float defaultOffsetZ;
+	private float defaultOffsetY;
 	private bool isDeathZooming = false;
 	private Coroutine zoomCoroutine;
 
@@ -28,6 +29,7 @@ public class CameraFollow : MonoBehaviour
 			defaultOrthoSize = cam.orthographicSize;
 		}
 		defaultOffsetZ = offset.z;
+		defaultOffsetY = offset.y;
 	}
 
 	void Update()
@@ -64,6 +66,7 @@ public class CameraFollow : MonoBehaviour
 	/// </summary>
 	public void StartDeathZoom(float duration, float zoomRatio)
 	{
+		offset.y = 0f;
 		if (zoomCoroutine != null)
 			StopCoroutine(zoomCoroutine);
 
@@ -116,10 +119,22 @@ public class CameraFollow : MonoBehaviour
 
 		isDeathZooming = false;
 		offset.z = defaultOffsetZ;
+		offset.y = defaultOffsetY;
 
 		if (cam != null && cam.orthographic)
 		{
 			cam.orthographicSize = defaultOrthoSize;
 		}
+	}
+
+	/// <summary>ワープ先へ追従カメラを即座に移動する。</summary>
+	public void SnapToTarget()
+	{
+		if (target == null) return;
+		currentVelocity = Vector3.zero;
+		isFirstFrame = false;
+		Vector3 position = target.position + offset;
+		position.z = isDeathZooming ? offset.z : -10f;
+		transform.position = position;
 	}
 }

@@ -4,8 +4,6 @@ Shader "Custom/FaceEmotionWarp"
     {
         _MainTex ("Face Texture", 2D) = "white" {}
         _MaskTex ("Mask Texture (Alpha)", 2D) = "white" {}
-        _MaskUVScaleOffset ("Mask UV Scale / Offset", Vector) = (1,1,0,0)
-        _HeadMaskInset ("Head Mask Inset", Range(0, 0.03)) = 0
         _EmotionTint ("Emotion Tint", Color) = (1,1,1,1)
 
         [Header(Outer Skin Color Blend)]
@@ -21,6 +19,7 @@ Shader "Custom/FaceEmotionWarp"
         _MouthPos ("Mouth UV", Vector) = (0.50, 0.30, 0, 0)
 
         [Header(Emotion Weights)]
+        _WarpPower ("Warp Strength", Range(0.5, 3.0)) = 1.6
         _Anger ("Anger", Range(0,1)) = 0
         _Surprise ("Surprise", Range(0,1)) = 0
         _Sadness ("Sadness", Range(0,1)) = 0
@@ -63,8 +62,6 @@ Shader "Custom/FaceEmotionWarp"
 
             sampler2D _MainTex;
             sampler2D _MaskTex;
-            float4 _MaskUVScaleOffset;
-            float _HeadMaskInset;
             fixed4 _EmotionTint;
 
             fixed4 _TargetSkinColor;
@@ -74,6 +71,7 @@ Shader "Custom/FaceEmotionWarp"
             float _PreserveLuminance;
 
             float4 _LeftEyePos, _RightEyePos, _MouthPos;
+            float _WarpPower;
             float _Anger, _Surprise, _Sadness;
 
             v2f vert (appdata_t v) {
@@ -88,38 +86,40 @@ Shader "Custom/FaceEmotionWarp"
                 float2 uv = i.uv;
 
                 // --- 1. マスク判定（歪み前の i.uv 使用 → 外枠固定） ---
-                float2 maskUV = i.uv * _MaskUVScaleOffset.xy + _MaskUVScaleOffset.zw;
-                float maskAlpha = tex2D(_MaskTex, maskUV).a;
-                if (_HeadMaskInset > 0)
-                {
-                    float d = _HeadMaskInset;
-                    maskAlpha = min(maskAlpha, tex2D(_MaskTex, maskUV + float2(d, 0)).a);
-                    maskAlpha = min(maskAlpha, tex2D(_MaskTex, maskUV - float2(d, 0)).a);
-                    maskAlpha = min(maskAlpha, tex2D(_MaskTex, maskUV + float2(0, d)).a);
-                    maskAlpha = min(maskAlpha, tex2D(_MaskTex, maskUV - float2(0, d)).a);
-                    maskAlpha *= step(0, maskUV.x) * step(maskUV.x, 1) * step(0, maskUV.y) * step(maskUV.y, 1);
-                }
+                float maskAlpha = tex2D(_MaskTex, i.uv).a;
                 if (maskAlpha <= 0.01) discard;
 
-                // --- 2. 局所UV歪み: 口 ---
-                float2 dm = uv - _MouthPos.xy;
-                float mouthMask = smoothstep(0.22, 0.0, length(dm));
-                uv.y += mouthMask * (_Sadness * 0.12 + _Anger * 0.06) * (abs(dm.x) * 3.0);
-                uv.y -= mouthMask * _Surprise * dm.y * 0.45;
+                float p = _WarpPower;
 
-                // --- 3. 局所UV歪み: 両目 ---
+                // --- 2. 口・顎の歪み（強化版） ---
+                float2 dm = uv - _MouthPos.xy;
+                float mouthMask = smoothstep(0.28, 0.0, length(dm * float2(0.85, 1.1)));
+
+                // 怒り: 横一文字に潰し、口角を下げる
+                uv.y += mouthMask * _Anger * (abs(dm.x) * 0.65 - 0.03) * p;
+                // 泣き: への字口
+                uv.y += mouthMask * _Sadness * (abs(dm.x) * 0.95 - 0.04) * p;
+                // 驚き: 放射状へ大きく拡大（大口）
+                uv -= dm * mouthMask * _Surprise * 0.55 * p;
+
+                // --- 3. 両目・眉間の歪み（強化版） ---
                 float2 dl = uv - _LeftEyePos.xy;
                 float2 dr = uv - _RightEyePos.xy;
-                float eyeMaskL = smoothstep(0.16, 0.0, length(dl));
-                float eyeMaskR = smoothstep(0.16, 0.0, length(dr));
+                float eyeMaskL = smoothstep(0.20, 0.0, length(dl));
+                float eyeMaskR = smoothstep(0.20, 0.0, length(dr));
 
-                uv.y += eyeMaskL * _Anger * (dl.x * 0.4);
-                uv.y += eyeMaskR * _Anger * (-dr.x * 0.4);
+                // 怒り: 吊り目＋細め
+                uv.y += eyeMaskL * _Anger * (dl.x * 0.85) * p;
+                uv.y += eyeMaskR * _Anger * (-dr.x * 0.85) * p;
+                uv.y += (eyeMaskL + eyeMaskR) * _Anger * 0.02 * p;
 
-                uv.y += eyeMaskL * _Sadness * (-dl.x * 0.35);
-                uv.y += eyeMaskR * _Sadness * (dr.x * 0.35);
+                // 泣き: 垂れ目＋縦に潰す
+                uv.y += eyeMaskL * _Sadness * (-dl.x * 0.80) * p;
+                uv.y += eyeMaskR * _Sadness * (dr.x * 0.80) * p;
+                uv.y -= (eyeMaskL + eyeMaskR) * _Sadness * (abs(dl.y) * 0.15);
 
-                uv -= (eyeMaskL * dl + eyeMaskR * dr) * _Surprise * 0.25;
+                // 驚き: 見開き拡大
+                uv -= (eyeMaskL * dl + eyeMaskR * dr) * _Surprise * 0.45 * p;
 
                 // --- 4. テクスチャサンプリング ---
                 fixed4 texCol = tex2D(_MainTex, uv);
