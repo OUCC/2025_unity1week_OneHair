@@ -14,54 +14,50 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StageVisualLibrary
   stages:
   - stageId: stage_1
-    useSceneParallax: 0
     layers:
-    - sprite: {fileID: 21300000, guid: 6cbfae3e472c34117ab3cae42935f57d, type: 3}
-      tint: {r: 1, g: 1, b: 1, a: 1}
-      centerY: 0.35
-      height: 1.08
-    - sprite: {fileID: 21300000, guid: e5685fc9112a0401da16bf45bd631fca, type: 3}
-      tint: {r: 0.8, g: 1, b: 0.85, a: 1}
-      centerY: 0.20
-      height: 0.86
-  - stageId: stage_2
-    useSceneParallax: 0
-    layers:
-    - sprite: {fileID: 21300000, guid: 12c61c4027d064f7dada195b3b73f503, type: 3}
-      tint: {r: 1, g: 0.83, b: 0.42, a: 1}
-      centerY: 0.35
-      height: 1.08
-    - sprite: {fileID: 21300000, guid: e5685fc9112a0401da16bf45bd631fca, type: 3}
-      tint: {r: 1, g: 0.82, b: 0.4, a: 1}
-      centerY: 0.20
-      height: 0.86
-  - stageId: stage_3
-    useSceneParallax: 0
-    layers:
-    - sprite: {fileID: 21300000, guid: 12c61c4027d064f7dada195b3b73f503, type: 3}
-      tint: {r: 0.65, g: 0.55, b: 0.85, a: 1}
-      centerY: 0.35
-      height: 1.08
-    - sprite: {fileID: 21300000, guid: e5685fc9112a0401da16bf45bd631fca, type: 3}
-      tint: {r: 0.48, g: 0.43, b: 0.67, a: 1}
-      centerY: 0.20
-      height: 0.86
-  - stageId: stage_4
-    useSceneParallax: 0
-    layers:
-    - sprite: {fileID: -1314404246116615025, guid: 3912ce0849ce344238d24cb888226335, type: 3}
+    - sprite: {fileID: 21300000, guid: 1b22e68f4be8a42659c36c357adb11bc, type: 3}
       tint: {r: 1, g: 1, b: 1, a: 1}
       centerY: 0.5
       height: 1
-    - sprite: {fileID: -255800667319970287, guid: 620c07e5c723f425893b9d6071f96a49, type: 3}
+      scrollSpeed: 0
+    - sprite: {fileID: 21300000, guid: 31b955a128d754eb19160aa8a4feaecf, type: 3}
       tint: {r: 1, g: 1, b: 1, a: 1}
-      centerY: 0.35
-      height: 1.08
-    - sprite: {fileID: 8469612492101649035, guid: 176986832ab3a4129a2b20079b2b175a, type: 3}
+      centerY: 0.7942149
+      height: 0.17024793
+      scrollSpeed: 0.008
+  - stageId: stage_2
+    layers:
+    - sprite: {fileID: 21300000, guid: 86e2fa519e46a4ca1aa4b82a1564aa2e, type: 3}
       tint: {r: 1, g: 1, b: 1, a: 1}
-      centerY: 0.20
-      height: 0.86
-  clouds:
-  - {fileID: 21300000, guid: dcc1724b0991a4cecb848b9655e3ab26, type: 3}
-  - {fileID: 21300000, guid: 163ef8adef43c4bcaaedf049b5169d30, type: 3}
-  - {fileID: 21300000, guid: ec5e0d50d63bf49b9be06e6c92811ec2, type: 3}
+      centerY: 0.5
+      height: 1
+      scrollSpeed: 0
+    - sprite: {fileID: 21300000, guid: 5bb3a869c329b4c08940ccd0f6159aa7, type: 3}
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      centerY: 0.8190083
+      height: 0.10082645
+      scrollSpeed: 0.008
+  - stageId: stage_3
+    layers:
+    - sprite: {fileID: 21300000, guid: c6452a835549c47f4b24409bb427c33b, type: 3}
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      centerY: 0.5
+      height: 1
+      scrollSpeed: 0
+    - sprite: {fileID: 21300000, guid: b412f5faa048141e1ae20eff4eb561ee, type: 3}
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      centerY: 0.6677686
+      height: 0.18512397
+      scrollSpeed: 0.008
+  - stageId: stage_4
+    layers:
+    - sprite: {fileID: 21300000, guid: da8b42ead9ceb4504940234afe3f323b, type: 3}
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      centerY: 0.5
+      height: 1
+      scrollSpeed: 0
+    - sprite: {fileID: 21300000, guid: 4543d1469f89240bcbc00cd60d14d1ce, type: 3}
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      centerY: 0.77768594
+      height: 0.104132235
+      scrollSpeed: 0.008

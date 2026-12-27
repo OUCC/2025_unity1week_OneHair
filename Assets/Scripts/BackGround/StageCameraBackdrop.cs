@@ -1,102 +1,101 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>カメラに合わせた背景を配置し、ステージ変更時にレイヤーを交差フェードする。</summary>
+/// <summary>空と遠景に雲を重ね、ステージ切り替え時にフェードする。</summary>
 [DefaultExecutionOrder(200)]
 public sealed class StageCameraBackdrop : MonoBehaviour
 {
 	private sealed class Layer
 	{
+		public StageVisualLibrary.Layer data;
 		public SpriteRenderer renderer;
-		public float center, height, widthFactor, startAlpha, alpha;
-		public Color tint;
+		public SpriteRenderer repeat;
+		public float offset;
+		public float startAlpha;
+		public bool outgoing;
 	}
-	private readonly List<Layer> layers = new List<Layer>();
+
+	private readonly List<Layer> layers = new();
 	private Camera targetCamera;
 	private StageVisualLibrary.StageSet current;
-	private float transition = 1f;
-	private Sprite citySprite;
+	private float transition;
 	private const float FadeSeconds = 1.5f;
 
 	public void Show(StageVisualLibrary.StageSet set)
 	{
 		if (current == set) return;
 		current = set;
-		foreach (var layer in layers) layer.startAlpha = layer.alpha;
-		transition = 0f;
-		if (set?.layers != null)
+		transition = layers.Count == 0 ? 1f : 0f;
+		foreach (var layer in layers)
 		{
-			foreach (var data in set.layers)
-			{
-				if (data == null || data.sprite == null) continue;
-				// 都市では山の代わりにビルのシルエットを使う。
-				if (set.stageId == "stage_3") continue;
-				AddLayer(data.sprite, data.tint, data.centerY, data.height);
-			}
-			if (set.stageId == "stage_3")
-			{
-				if (citySprite == null)
-				{
-					var texture = Resources.Load<Texture2D>("StageWeather/CitySilhouette");
-					if (texture != null) citySprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(.5f, .5f), 100f);
-				}
-				if (citySprite != null) AddLayer(citySprite, Color.white, .38f, .76f);
-			}
+			layer.outgoing = true;
+			layer.startAlpha = layer.renderer.color.a;
 		}
-		PositionLayers();
+		if (set?.layers == null) return;
+		foreach (var data in set.layers)
+		{
+			if (data?.sprite == null) continue;
+			var layer = new Layer { data = data, renderer = CreateRenderer(data) };
+			if (data.scrollSpeed != 0f) layer.repeat = CreateRenderer(data);
+			layers.Add(layer);
+		}
 	}
 
-	private void AddLayer(Sprite sprite, Color tint, float center, float height)
+	private SpriteRenderer CreateRenderer(StageVisualLibrary.Layer data)
 	{
-		var child = new GameObject("Backdrop Layer");
+		var child = new GameObject(data.sprite.name);
 		child.transform.SetParent(transform, false);
 		var renderer = child.AddComponent<SpriteRenderer>();
-		renderer.sprite = sprite;
-		// Sky Canvas は -100。背景は空より前、地形より後ろに描画する。
-		renderer.sortingOrder = -90 + layers.Count % 16;
-		renderer.color = new Color(tint.r, tint.g, tint.b, 0f);
-		// 山は左右の裾が画面外に続くよう拡大する。全面背景と都市には適用しない。
-		float widthFactor = height >= 1f && center == .5f ? 1.02f : current != null && current.stageId == "stage_3" ? 1.02f : 1.65f;
-		layers.Add(new Layer { renderer = renderer, tint = tint, center = center, height = height, widthFactor = widthFactor, alpha = 0f, startAlpha = -1f });
+		renderer.sprite = data.sprite;
+		renderer.enabled = false;
+		return renderer;
 	}
 
 	private void LateUpdate()
 	{
+		if (targetCamera == null) targetCamera = Camera.main;
+		if (targetCamera == null || !targetCamera.orthographic) return;
+
 		transition = Mathf.MoveTowards(transition, 1f, Time.unscaledDeltaTime / FadeSeconds);
 		float t = Mathf.SmoothStep(0f, 1f, transition);
+		float height = targetCamera.orthographicSize * 2f;
+		float width = height * targetCamera.aspect;
+		Vector3 center = targetCamera.transform.position + Vector3.forward * 10f;
 		for (int i = layers.Count - 1; i >= 0; i--)
 		{
 			var layer = layers[i];
-			bool incoming = layer.startAlpha < 0f;
-			layer.alpha = incoming ? t : Mathf.Lerp(layer.startAlpha, 0f, t);
-			var color = layer.tint;
-			color.a *= layer.alpha;
-			layer.renderer.color = color;
-			if (!incoming && transition >= 1f)
+			if (layer.outgoing && transition >= 1f)
 			{
 				Destroy(layer.renderer.gameObject);
+				if (layer.repeat != null) Destroy(layer.repeat.gameObject);
 				layers.RemoveAt(i);
+				continue;
 			}
+
+			var data = layer.data;
+			var color = data.tint;
+			// 新しい空が前面を覆うまでは直前の背景を保ち、下の空が透けるのを防ぐ。
+			if (layer.outgoing)
+				color.a = current == null ? layer.startAlpha * (1f - t) : layer.startAlpha;
+			else
+				color.a *= t;
+			var size = data.sprite.bounds.size;
+			var scale = new Vector3(width / size.x, height * data.height / size.y, 1f);
+			layer.offset = Mathf.Repeat(layer.offset + data.scrollSpeed * Time.deltaTime, 1f);
+			var pos = center + new Vector3(layer.offset * width, (data.centerY - .5f) * height, 0f);
+			// 空の Canvas (-100) と砂埃・雪 (-55 以降) の間に描画。
+			Draw(layer.renderer, pos, scale, color, -90 + i);
+			if (layer.repeat != null)
+				Draw(layer.repeat, pos - Vector3.right * width, scale, color, -90 + i);
 		}
-		PositionLayers();
 	}
 
-	private void PositionLayers()
+	private static void Draw(SpriteRenderer renderer, Vector3 position, Vector3 scale, Color color, int order)
 	{
-		if (targetCamera == null) targetCamera = Camera.main;
-		if (targetCamera == null || !targetCamera.orthographic) return;
-		float height = targetCamera.orthographicSize * 2f;
-		float width = height * targetCamera.aspect;
-		Vector3 pos = targetCamera.transform.position;
-		foreach (var layer in layers)
-		{
-			var renderer = layer.renderer;
-			var size = renderer.sprite.bounds.size;
-			if (size.x <= 0f || size.y <= 0f) continue;
-			renderer.transform.position = new Vector3(pos.x, pos.y + (layer.center - .5f) * height, pos.z + 10f);
-			renderer.transform.localScale = new Vector3(width * layer.widthFactor / size.x, height * layer.height / size.y, 1f);
-		}
+		renderer.transform.position = position;
+		renderer.transform.localScale = scale;
+		renderer.sortingOrder = order;
+		renderer.color = color;
+		renderer.enabled = true;
 	}
-
-	private void OnDestroy() { if (citySprite != null) Destroy(citySprite); }
 }

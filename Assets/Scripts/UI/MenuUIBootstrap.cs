@@ -10,10 +10,13 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 	[Header("Title")]
 	[SerializeField] private GameObject titleLabel;
 	[SerializeField] private GameObject difficultyPanel;
+	[SerializeField] private RectTransform titlePortrait;
+	[SerializeField] private float difficultyPortraitX;
 	[SerializeField] private Button continueButton;
 	[SerializeField] private Button settingsButton;
 	[SerializeField] private Button menuButton;
 	[SerializeField] private GameObject pausePanel;
+	[SerializeField] private GameObject pauseShade;
 	[SerializeField] private Button resumeButton;
 	[SerializeField] private Button pauseSettingsButton;
 	[SerializeField] private Button travelButton;
@@ -31,10 +34,12 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 	[SerializeField] private Button confirmCloseButton;
 
 	private bool isPaused;
+	private float titlePortraitX;
 	private readonly List<GameObject> generatedTravelButtons = new List<GameObject>();
 
 	private void Start()
 	{
+		if (titlePortrait != null) titlePortraitX = titlePortrait.anchoredPosition.x;
 		Bind(continueButton, ContinueGame);
 		Bind(settingsButton, OpenSettings);
 		if (titleLabel != null && continueButton != null)
@@ -51,11 +56,11 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 		}
 		Bind(pauseSettingsButton, OpenSettings);
 		Bind(travelButton, OpenTravelPanel);
-		Bind(titleButton, () => confirmPanel.SetActive(true));
+		Bind(titleButton, () => ShowSubmenu(confirmPanel, true));
 		Bind(pauseCloseButton, () => SetPaused(false));
 		Bind(settingsCloseButton, SaveSettings);
 		Bind(travelCloseButton, CloseTravelPanel);
-		Bind(confirmCloseButton, () => confirmPanel.SetActive(false));
+		Bind(confirmCloseButton, () => ShowSubmenu(confirmPanel, false));
 		Bind(confirmTitleButton, () => Navigate("Title"));
 		if (continueButton != null) continueButton.interactable = CheckpointData.Load(out _, out _);
 		AudioSettingsPanel.Setup(bgmSlider, seSlider);
@@ -76,8 +81,7 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 	private void OpenTravelPanel()
 	{
 		if (travelPanel == null) return;
-		if (pausePanel != null) pausePanel.SetActive(false);
-		travelPanel.SetActive(true);
+		ShowSubmenu(travelPanel, true);
 		if (travelStageButton == null || StageStartPoint.All.Count == 0)
 		{
 			if (StageStartPoint.All.Count == 0 && travelStageButton != null)
@@ -121,8 +125,14 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 
 	private void CloseTravelPanel()
 	{
-		if (travelPanel != null) travelPanel.SetActive(false);
-		if (pausePanel != null && isPaused) pausePanel.SetActive(true);
+		ShowSubmenu(travelPanel, false);
+	}
+
+	private void ShowSubmenu(GameObject panel, bool visible)
+	{
+		if (panel == null) return;
+		if (pausePanel != null && isPaused) pausePanel.SetActive(!visible);
+		panel.SetActive(visible);
 	}
 
 	private void CompleteFastTravel()
@@ -130,9 +140,7 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 		if (travelPanel != null) travelPanel.SetActive(false);
 		if (settingsPanel != null) settingsPanel.SetActive(false);
 		if (confirmPanel != null) confirmPanel.SetActive(false);
-		isPaused = false;
-		if (pausePanel != null) pausePanel.SetActive(false);
-		Time.timeScale = 1f;
+		SetPaused(false);
 	}
 
 	private static void Bind(Button button, UnityEngine.Events.UnityAction action)
@@ -144,6 +152,12 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 	private void LateUpdate()
 	{
 		if (titleLabel == null || difficultyPanel == null || continueButton == null) return;
+		if (titlePortrait != null)
+		{
+			var position = titlePortrait.anchoredPosition;
+			float x = difficultyPanel.activeSelf ? difficultyPortraitX : titlePortraitX;
+			if (position.x != x) titlePortrait.anchoredPosition = new Vector2(x, position.y);
+		}
 
 		bool showTitle = !difficultyPanel.activeSelf &&
 			(settingsPanel == null || !settingsPanel.activeSelf);
@@ -161,7 +175,7 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 		if (!keyboard && !gamepad) return;
 		if (settingsPanel.activeSelf) SaveSettings();
 		else if (travelPanel != null && travelPanel.activeSelf) CloseTravelPanel();
-		else if (confirmPanel.activeSelf) confirmPanel.SetActive(false);
+		else if (confirmPanel.activeSelf) ShowSubmenu(confirmPanel, false);
 		else TogglePause();
 	}
 
@@ -196,6 +210,7 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 	private void SetPaused(bool paused)
 	{
 		isPaused = paused;
+		if (pauseShade != null) pauseShade.SetActive(paused);
 		if (pausePanel != null) pausePanel.SetActive(paused);
 		Time.timeScale = paused ? 0f : 1f;
 	}
@@ -204,7 +219,7 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 	{
 		if (bgmSlider != null) bgmSlider.value = PlayerPrefs.GetFloat("BGM_Volume", 0.5f);
 		if (seSlider != null) seSlider.value = PlayerPrefs.GetFloat("SE_Volume", 0.5f);
-		settingsPanel.SetActive(true);
+		ShowSubmenu(settingsPanel, true);
 	}
 
 	private void SaveSettings()
@@ -213,7 +228,7 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 		if (seSlider != null) PlayerPrefs.SetFloat("SE_Volume", seSlider.value);
 		PlayerPrefs.Save();
 		GameAudioSettings.Refresh();
-		settingsPanel.SetActive(false);
+		ShowSubmenu(settingsPanel, false);
 	}
 
 	private void Navigate(string scene)

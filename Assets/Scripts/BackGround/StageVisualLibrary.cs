@@ -11,18 +11,18 @@ public sealed class StageVisualLibrary : ScriptableObject
 		public Color tint = Color.white;
 		[Range(0f, 1f)] public float centerY = 0.35f;
 		[Min(0.01f)] public float height = 0.6f;
+		[Tooltip("1秒あたりに移動する背景幅の割合。0で固定。")]
+		public float scrollSpeed;
 	}
 
 	[Serializable]
 	public sealed class StageSet
 	{
 		public string stageId;
-		public bool useSceneParallax;
 		public Layer[] layers;
 	}
 
 	public StageSet[] stages;
-	public Sprite[] clouds;
 
 	public StageSet Find(string stageId)
 	{

@@ -29,7 +29,7 @@ public sealed class StageEnvironmentController : MonoBehaviour
 		visuals = Resources.Load<StageVisualLibrary>("StageVisualLibrary");
 		backdrop = gameObject.AddComponent<StageCameraBackdrop>();
 		weather = gameObject.AddComponent<StageWeather>();
-		weather.Initialize(visuals != null ? visuals.clouds : null);
+		weather.Initialize();
 		bgm = CreateSource("BGM", true);
 		ambience = CreateSource("Stage Ambience", true);
 		effects = CreateSource("Stage Effects", false);

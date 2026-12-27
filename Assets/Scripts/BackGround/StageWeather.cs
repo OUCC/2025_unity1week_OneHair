@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// <summary>全ステージ共通の雲と、砂埃・降雪をカメラの表示範囲に描画する。</summary>
+/// <summary>砂埃・降雪をカメラの表示範囲に描画する。</summary>
 [DefaultExecutionOrder(210)]
 public sealed class StageWeather : MonoBehaviour
 {
@@ -9,23 +9,15 @@ public sealed class StageWeather : MonoBehaviour
 		public SpriteRenderer renderer;
 		public float x, y, speed, size, phase;
 	}
-	private readonly System.Collections.Generic.List<Particle> clouds = new();
 	private readonly System.Collections.Generic.List<Particle> dust = new();
 	private readonly System.Collections.Generic.List<Particle> snow = new();
 	private Camera cam;
-	private float dustAmount, snowAmount, lowCloud, targetDust, targetSnow, targetLow;
+	private float dustAmount, snowAmount, targetDust, targetSnow;
 	private Sprite dustSprite, snowSprite;
 
-	public void Initialize(Sprite[] cloudSprites)
+	public void Initialize()
 	{
 		var random = new System.Random(314);
-		if (cloudSprites != null && cloudSprites.Length > 0)
-			for (int i = 0; i < 9; i++)
-			{
-				var sprite = cloudSprites[i % cloudSprites.Length];
-				if (sprite == null) continue;
-				clouds.Add(Create(sprite, "Cloud", -65, random, 1.5f + (float)random.NextDouble() * 2.5f));
-			}
 		dustSprite = LoadSprite("Dust");
 		snowSprite = LoadSprite("Snow");
 		if (dustSprite != null)
@@ -55,7 +47,6 @@ public sealed class StageWeather : MonoBehaviour
 	{
 		targetDust = order == 2 ? 1f : 0f;
 		targetSnow = order == 4 ? 1f : 0f;
-		targetLow = order == 4 ? 1f : 0f;
 	}
 
 	private void LateUpdate()
@@ -65,16 +56,9 @@ public sealed class StageWeather : MonoBehaviour
 		float blend = 1f - Mathf.Exp(-2.5f * Time.unscaledDeltaTime);
 		dustAmount = Mathf.Lerp(dustAmount, targetDust, blend);
 		snowAmount = Mathf.Lerp(snowAmount, targetSnow, blend);
-		lowCloud = Mathf.Lerp(lowCloud, targetLow, blend);
 		float h = cam.orthographicSize * 2f, w = h * cam.aspect;
 		Vector3 p = cam.transform.position;
 		float time = Time.unscaledTime;
-		foreach (var c in clouds)
-		{
-			float x = Mathf.Repeat(c.x + time * .009f * c.speed - p.x * .002f, 1.5f) - .25f;
-			float y = Mathf.Lerp(.57f + c.y * .35f, .25f + c.y * .32f, lowCloud);
-			Place(c, p, w, h, x, y, c.size, c.size * .35f, new Color(1, 1, 1, .62f));
-		}
 		foreach (var c in dust)
 		{
 			float x = Mathf.Repeat(c.x + time * .065f * c.speed - p.x * .003f, 1.3f) - .15f;
