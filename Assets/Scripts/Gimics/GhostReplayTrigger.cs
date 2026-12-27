@@ -6,6 +6,7 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(Collider2D))]
 public class GhostReplayTrigger : MonoBehaviour
 {
+    public event System.Action<float> PlaybackStarted;
     [Header("Interaction")]
     [SerializeField] private string playerTag = "Player";
     [SerializeField] private float replayCooldown = 0.5f;
@@ -57,7 +58,7 @@ public class GhostReplayTrigger : MonoBehaviour
             return;
         }
 
-        if (WasReplayPressedThisFrame())
+        if ((MobilePlayerControls.Active != null && MobilePlayerControls.Active.InteractionPressed) || WasReplayPressedThisFrame())
         {
             PlayGhost();
         }
@@ -68,6 +69,7 @@ public class GhostReplayTrigger : MonoBehaviour
         if (other.CompareTag(playerTag))
         {
             playerInRange = true;
+            MobilePlayerControls.Active?.SetInteractionNearby(this, true);
         }
     }
 
@@ -76,7 +78,14 @@ public class GhostReplayTrigger : MonoBehaviour
         if (other.CompareTag(playerTag))
         {
             playerInRange = false;
+            MobilePlayerControls.Active?.SetInteractionNearby(this, false);
         }
+    }
+
+    private void OnDisable()
+    {
+        playerInRange = false;
+        MobilePlayerControls.Active?.SetInteractionNearby(this, false);
     }
 
     [ContextMenu("Reload Recording")]
@@ -113,6 +122,7 @@ public class GhostReplayTrigger : MonoBehaviour
 
         cooldownTimer = replayCooldown;
         playbackCoroutine = StartCoroutine(PlayGhostRoutine());
+        PlaybackStarted?.Invoke(Mathf.Max(0.01f, recording.duration));
     }
 
     private IEnumerator PlayGhostRoutine()

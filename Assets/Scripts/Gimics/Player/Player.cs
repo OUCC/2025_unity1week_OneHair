@@ -198,17 +198,29 @@ public class Player : MonoBehaviour
 
 		if (isPlaying && !isDead)
 		{
-			if (Mouse.current == null || Keyboard.current == null) return;
+			bool touch = MobilePlayerControls.Active != null;
+			if (!touch && (Mouse.current == null || Keyboard.current == null)) return;
 
 			if (kickCooldownTimer > 0)
 				kickCooldownTimer -= Time.deltaTime;
 
-			if (mainCam != null)
+			if (touch)
+			{
+				MobilePlayerControls.Active.SetInitialAim(transform.up);
+				Vector2 aim = MobilePlayerControls.Active.Aim;
+				if (aim.sqrMagnitude > 0.01f)
+				{
+					mousePos = (Vector2)transform.position + aim * 5f;
+					hasAimPosition = true;
+				}
+			}
+			else if (mainCam != null)
 			{
 				mousePos = mainCam.ScreenToWorldPoint(Mouse.current.position.ReadValue());
 				hasAimPosition = true;
 			}
-			HandleInput();
+			if (touch) HandleTouchInput();
+			else HandleInput();
 		}
 		else if (!isPlaying && !isDead)
 		{
@@ -311,6 +323,19 @@ public class Player : MonoBehaviour
 		isKickFlashing = true;
 		kickFlashTimer = kickFlashTime;
 		kickCooldownTimer = kickCooldown;
+	}
+
+	void HandleTouchInput()
+	{
+		var controls = MobilePlayerControls.Active;
+		if (controls.ConsumeJump()) TryKick();
+		if (controls.ConsumeHairPress())
+			currentStrainFaceIndex = Random.Range(strainFaceMin, strainFaceMax + 1);
+		if (controls.HairHeld)
+		{
+			if (kickCooldownTimer <= 0f && !isGrappling) ProcessGrappleExtension();
+		}
+		else if (isExtending || isGrappling) ResetGrapple();
 	}
 
 	void SpawnJumpEffect(Vector2 position, Vector2 direction)
