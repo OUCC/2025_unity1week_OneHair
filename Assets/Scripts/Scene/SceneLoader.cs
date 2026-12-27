@@ -6,6 +6,7 @@ using System.Collections;
 public class SceneLoader : MonoBehaviour
 {
 	public const string GameSceneName = "GameScene";
+	[SerializeField] private TitlePhotoUploader faceSelection;
 	/// <summary>
 	/// シーン名で移動
 	/// </summary>
@@ -13,9 +14,8 @@ public class SceneLoader : MonoBehaviour
 	{
 		if (SceneManager.GetActiveScene().name == "Title" && sceneName == "OpeningMovie")
 		{
-			var picker = GetComponent<TitlePhotoUploader>();
-			if (picker == null) picker = gameObject.AddComponent<TitlePhotoUploader>();
-			picker.Open(this, sceneName);
+			if (faceSelection != null) faceSelection.Open(this, sceneName);
+			else Debug.LogError("Title の FaceSelection が SceneLoader に設定されていません。", this);
 			return;
 		}
 		if (sceneName == "Stage1") sceneName = GameSceneName;

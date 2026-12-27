@@ -62,8 +62,8 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 		Bind(settingsCloseButton, SaveSettings);
 		if (settingsPanel != null)
 		{
-			saveResetPanel = settingsPanel.AddComponent<SaveResetPanel>();
-			saveResetPanel.Initialize(ResetSave);
+			saveResetPanel = settingsPanel.GetComponent<SaveResetPanel>();
+			if (saveResetPanel != null) saveResetPanel.Initialize(ResetSave);
 		}
 		Bind(travelCloseButton, CloseTravelPanel);
 		Bind(confirmCloseButton, () => ShowSubmenu(confirmPanel, false));
