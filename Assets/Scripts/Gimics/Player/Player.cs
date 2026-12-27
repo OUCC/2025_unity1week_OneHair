@@ -46,6 +46,17 @@ public class Player : MonoBehaviour
 	public int kickFaceMin = 3;
 	public int kickFaceMax = 4;
 
+	[Header("Face Mode")]
+	[SerializeField] private FaceEmotionController customFace;
+	// Index matches the existing Animator Face integer. -1 represents Normal.
+	[SerializeField] private FaceEmotion[] customEmotionByIndex = {
+		FaceEmotion.Angry, FaceEmotion.Surprised, FaceEmotion.Crying, FaceEmotion.PaleFear,
+		FaceEmotion.Angry, FaceEmotion.Surprised, FaceEmotion.Crying, FaceEmotion.PaleFear
+	};
+	private FaceMode faceMode;
+	private Texture2D loadedFacePhoto;
+	private FaceEmotion? lastCustomEmotion;
+
 	[Header("Effects")]
 	[SerializeField] private GameObject jumpEffectPrefab;
 	[SerializeField] private GameObject extendEffectPrefab;
@@ -146,6 +157,50 @@ public class Player : MonoBehaviour
 
 	[Header("Physics Limits")]
 	[SerializeField] private float maxLinearSpeed = 15f;
+
+	private void Awake()
+	{
+		if (customFace == null) customFace = GetComponentInChildren<FaceEmotionController>(true);
+		faceMode = FaceSaveData.Mode;
+		if (faceMode == FaceMode.CustomFace && customFace != null)
+		{
+			loadedFacePhoto = FaceSaveData.LoadPhoto();
+			if (loadedFacePhoto == null)
+			{
+				Debug.LogWarning("保存済みの顔画像が見つからないため、デフォルトの顔を使用します。");
+				faceMode = FaceMode.Default;
+			}
+		}
+		else faceMode = FaceMode.Default;
+
+		if (customFace != null) customFace.gameObject.SetActive(faceMode == FaceMode.CustomFace);
+		if (faceAnimator != null)
+		{
+			faceAnimator.enabled = faceMode == FaceMode.Default;
+			if (faceAnimator.gameObject != gameObject)
+				faceAnimator.gameObject.SetActive(faceMode == FaceMode.Default);
+		}
+		if (faceMode == FaceMode.CustomFace)
+		{
+			customFace.SetPhoto(loadedFacePhoto);
+			SetCustomFace(-1);
+		}
+	}
+
+	private void OnDestroy()
+	{
+		if (loadedFacePhoto != null) Destroy(loadedFacePhoto);
+	}
+
+	private void SetCustomFace(int index)
+	{
+		if (faceMode != FaceMode.CustomFace || customFace == null) return;
+		FaceEmotion emotion = index >= 0 && index < customEmotionByIndex.Length
+			? customEmotionByIndex[index] : FaceEmotion.Normal;
+		if (lastCustomEmotion == emotion) return;
+		customFace.SetEmotion(emotion);
+		lastCustomEmotion = emotion;
+	}
 
 	void Start()
 	{
@@ -557,7 +612,7 @@ public class Player : MonoBehaviour
 
 	void UpdateVisuals()
 	{
-		if (faceAnimator != null && !isDead)
+		if (!isDead)
 		{
 			int targetFace = -1;
 			if (isKickFlashing)
@@ -565,7 +620,8 @@ public class Player : MonoBehaviour
 			else if (isExtending || isGrappling)
 				targetFace = currentStrainFaceIndex;
 
-			faceAnimator.SetInteger("Face", targetFace);
+			if (faceMode == FaceMode.CustomFace) SetCustomFace(targetFace);
+			else if (faceAnimator != null) faceAnimator.SetInteger("Face", targetFace);
 		}
 
 		if (isKickFlashing)
@@ -745,7 +801,11 @@ public class Player : MonoBehaviour
 		}
 
 		// Faceアニメーション：2.25倍の長さ（速度を 1 / 2.25）にし、ランダムな髪伸ばしアニメーションを流す
-		if (faceAnimator != null)
+		if (faceMode == FaceMode.CustomFace)
+		{
+			SetCustomFace(Random.Range(strainFaceMin, strainFaceMax + 1));
+		}
+		else if (faceAnimator != null)
 		{
 			faceAnimator.speed = 1f / Mathf.Max(faceAnimSlowMultiplier, 0.01f);
 			int randomExtendFace = Random.Range(strainFaceMin, strainFaceMax + 1);
@@ -870,7 +930,8 @@ public class Player : MonoBehaviour
 		ResetGrapple();
 		UpdateHP();
 
-		if (faceAnimator != null)
+		if (faceMode == FaceMode.CustomFace) SetCustomFace(-1);
+		else if (faceAnimator != null)
 		{
 			faceAnimator.speed = 1f;
 			faceAnimator.SetInteger("Face", -1);

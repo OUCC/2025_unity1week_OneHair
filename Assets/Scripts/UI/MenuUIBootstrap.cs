@@ -33,6 +33,7 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 	[SerializeField] private Button confirmTitleButton;
 	[SerializeField] private Button confirmCloseButton;
 
+	private SaveResetPanel saveResetPanel;
 	private bool isPaused;
 	private float titlePortraitX;
 	private readonly List<GameObject> generatedTravelButtons = new List<GameObject>();
@@ -59,6 +60,11 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 		Bind(titleButton, () => ShowSubmenu(confirmPanel, true));
 		Bind(pauseCloseButton, () => SetPaused(false));
 		Bind(settingsCloseButton, SaveSettings);
+		if (settingsPanel != null)
+		{
+			saveResetPanel = settingsPanel.AddComponent<SaveResetPanel>();
+			saveResetPanel.Initialize(ResetSave);
+		}
 		Bind(travelCloseButton, CloseTravelPanel);
 		Bind(confirmCloseButton, () => ShowSubmenu(confirmPanel, false));
 		Bind(confirmTitleButton, () => Navigate("Title"));
@@ -169,11 +175,12 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 
 	private void Update()
 	{
-		if (pausePanel == null) return;
 		bool keyboard = Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
 		bool gamepad = Gamepad.current != null && Gamepad.current.startButton.wasPressedThisFrame;
 		if (!keyboard && !gamepad) return;
-		if (settingsPanel.activeSelf) SaveSettings();
+		if (saveResetPanel != null && saveResetPanel.IsConfirming) { saveResetPanel.Cancel(); return; }
+		if (pausePanel == null) return;
+		if (settingsPanel != null && settingsPanel.activeSelf) SaveSettings();
 		else if (travelPanel != null && travelPanel.activeSelf) CloseTravelPanel();
 		else if (confirmPanel.activeSelf) ShowSubmenu(confirmPanel, false);
 		else TogglePause();
@@ -220,6 +227,23 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 		if (bgmSlider != null) bgmSlider.value = PlayerPrefs.GetFloat("BGM_Volume", 0.5f);
 		if (seSlider != null) seSlider.value = PlayerPrefs.GetFloat("SE_Volume", 0.5f);
 		ShowSubmenu(settingsPanel, true);
+	}
+
+	private void ResetSave()
+	{
+		CheckpointData.Clear();
+		RunSummary.ClearSavedData();
+		FaceSaveData.ClearSavedData();
+		PlayerPrefs.DeleteKey(CutSceneController.GameClearedKey);
+		PlayerPrefs.DeleteKey("Difficulty");
+		PlayerPrefs.Save();
+		if (continueButton != null) continueButton.interactable = false;
+		ShowSubmenu(settingsPanel, false);
+		if (pausePanel != null)
+		{
+			SetPaused(false);
+			SceneTransition.Load("Title");
+		}
 	}
 
 	private void SaveSettings()

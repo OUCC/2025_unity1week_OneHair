@@ -13,10 +13,20 @@ public class SceneLoader : MonoBehaviour
 	{
 		if (SceneManager.GetActiveScene().name == "Title" && sceneName == "OpeningMovie")
 		{
-			CheckpointData.Clear();
-			RunSummary.BeginNewGame();
+			var picker = GetComponent<TitlePhotoUploader>();
+			if (picker == null) picker = gameObject.AddComponent<TitlePhotoUploader>();
+			picker.Open(this, sceneName);
+			return;
 		}
 		if (sceneName == "Stage1") sceneName = GameSceneName;
+		SceneManager.LoadScene(sceneName);
+	}
+
+	// 顔の選択と保存が完了してから新規ゲームを開始する。
+	public void BeginNewGame(string sceneName)
+	{
+		CheckpointData.Clear();
+		RunSummary.BeginNewGame();
 		SceneManager.LoadScene(sceneName);
 	}
 

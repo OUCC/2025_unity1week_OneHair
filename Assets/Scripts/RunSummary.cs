@@ -52,6 +52,20 @@ public sealed class RunSummary : MonoBehaviour
 		run.Save();
 	}
 
+	public static void ClearSavedData()
+	{
+		if (instance != null)
+		{
+			instance.running = false;
+			instance.hasRun = false;
+			instance.seconds = instance.meters = instance.saveTimer = 0f;
+			instance.difficulty = 2;
+		}
+		PlayerPrefs.DeleteKey(TimeKey);
+		PlayerPrefs.DeleteKey(HeightKey);
+		PlayerPrefs.DeleteKey(DifficultyKey);
+	}
+
 	public static void SetDifficulty(int value)
 	{
 		var run = Ensure();

@@ -4,6 +4,8 @@ Shader "Custom/FaceEmotionWarp"
     {
         _MainTex ("Face Texture", 2D) = "white" {}
         _MaskTex ("Mask Texture (Alpha)", 2D) = "white" {}
+        _MaskUVScaleOffset ("Mask UV Scale / Offset", Vector) = (1,1,0,0)
+        _HeadMaskInset ("Head Mask Inset", Range(0, 0.03)) = 0
         _EmotionTint ("Emotion Tint", Color) = (1,1,1,1)
 
         [Header(Outer Skin Color Blend)]
@@ -61,6 +63,8 @@ Shader "Custom/FaceEmotionWarp"
 
             sampler2D _MainTex;
             sampler2D _MaskTex;
+            float4 _MaskUVScaleOffset;
+            float _HeadMaskInset;
             fixed4 _EmotionTint;
 
             fixed4 _TargetSkinColor;
@@ -84,7 +88,17 @@ Shader "Custom/FaceEmotionWarp"
                 float2 uv = i.uv;
 
                 // --- 1. マスク判定（歪み前の i.uv 使用 → 外枠固定） ---
-                float maskAlpha = tex2D(_MaskTex, i.uv).a;
+                float2 maskUV = i.uv * _MaskUVScaleOffset.xy + _MaskUVScaleOffset.zw;
+                float maskAlpha = tex2D(_MaskTex, maskUV).a;
+                if (_HeadMaskInset > 0)
+                {
+                    float d = _HeadMaskInset;
+                    maskAlpha = min(maskAlpha, tex2D(_MaskTex, maskUV + float2(d, 0)).a);
+                    maskAlpha = min(maskAlpha, tex2D(_MaskTex, maskUV - float2(d, 0)).a);
+                    maskAlpha = min(maskAlpha, tex2D(_MaskTex, maskUV + float2(0, d)).a);
+                    maskAlpha = min(maskAlpha, tex2D(_MaskTex, maskUV - float2(0, d)).a);
+                    maskAlpha *= step(0, maskUV.x) * step(maskUV.x, 1) * step(0, maskUV.y) * step(maskUV.y, 1);
+                }
                 if (maskAlpha <= 0.01) discard;
 
                 // --- 2. 局所UV歪み: 口 ---

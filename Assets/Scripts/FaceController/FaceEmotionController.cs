@@ -57,6 +57,9 @@ public class FaceEmotionController : MonoBehaviour
 	private Vector3 baseScale;
 	private Vector3 baseLocalPos;
 	private Vector3 targetScale;
+	private Vector3 originalFaceScale;
+	private Vector2 originalFaceSize = Vector2.one;
+	private Sprite runtimePhotoSprite;
 
 	private float targetAnger, currentAnger;
 	private float targetSurprise, currentSurprise;
@@ -78,10 +81,23 @@ public class FaceEmotionController : MonoBehaviour
 
 	private float shakeIntensity;
 
-	private void Awake()
+	private bool initialized;
+
+	private void Awake() => Initialize();
+
+	private void Initialize()
 	{
+		if (initialized) return;
+		initialized = true;
 		if (faceTransform == null) faceTransform = transform;
-		baseScale = faceTransform.localScale;
+		originalFaceScale = faceTransform.localScale;
+		if (faceRenderer != null && faceRenderer.sprite != null)
+		{
+			// Sprite bounds are in local units and already account for import PPU.
+			Vector3 size = faceRenderer.sprite.bounds.size;
+			if (size.x > 0f && size.y > 0f) originalFaceSize = new Vector2(size.x, size.y);
+		}
+		baseScale = originalFaceScale;
 		targetScale = baseScale;
 		baseLocalPos = faceTransform.localPosition;
 
@@ -106,6 +122,12 @@ public class FaceEmotionController : MonoBehaviour
 		ApplyOverlayAlpha(surprisedOverlay, surprisedSprites, 0f);
 		ApplyOverlayAlpha(cryingOverlay, cryingSprites, 0f);
 		ApplyOverlayAlpha(paleFearOverlay, paleFearSprites, 0f);
+	}
+
+	private void OnDestroy()
+	{
+		if (runtimePhotoSprite != null) Destroy(runtimePhotoSprite);
+		if (faceMat != null) Destroy(faceMat);
 	}
 
 	private void Update()
@@ -164,8 +186,14 @@ public class FaceEmotionController : MonoBehaviour
 		}
 	}
 
+	public void SetPhoto(Texture2D photo)
+	{
+		SetPhoto(photo, leftEyeUV, rightEyeUV, mouthUV);
+	}
+
 	public void SetPhoto(Texture2D photo, Vector2 leftEye, Vector2 rightEye, Vector2 mouth)
 	{
+		Initialize();
 		leftEyeUV = leftEye;
 		rightEyeUV = rightEye;
 		mouthUV = mouth;
@@ -177,15 +205,66 @@ public class FaceEmotionController : MonoBehaviour
 			int y = (photo.height - size) / 2;
 			var rect = new Rect(x, y, size, size);
 
-			faceRenderer.sprite = Sprite.Create(photo, rect, new Vector2(0.5f, 0.5f), size);
+			// Match the imported face's local dimensions regardless of photo resolution.
+			// The saved crop is square, while the original face can be rectangular.
+			float pixelsPerUnit = size / originalFaceSize.x;
+			if (runtimePhotoSprite != null) Destroy(runtimePhotoSprite);
+			runtimePhotoSprite = Sprite.Create(photo, rect, new Vector2(0.5f, 0.5f), pixelsPerUnit);
+			faceRenderer.sprite = runtimePhotoSprite;
+			baseScale = originalFaceScale;
+			baseScale.y *= originalFaceSize.y / originalFaceSize.x;
+				faceTransform.localScale = baseScale;
+			// Align the photo to the head rather than the old, resolution-dependent
+			// face position. Preserve the local Z used for rendering order.
+			if (baseHeadRenderer != null && baseHeadRenderer.sprite != null && faceTransform.parent != null)
+			{
+				Vector3 headCenter = baseHeadRenderer.transform.TransformPoint(baseHeadRenderer.sprite.bounds.center);
+				Vector3 localCenter = faceTransform.parent.InverseTransformPoint(headCenter);
+				baseLocalPos = new Vector3(localCenter.x, localCenter.y, baseLocalPos.z);
+				faceTransform.localPosition = baseLocalPos;
+			}
+			targetScale = baseScale;
 
 			faceMat = faceRenderer.material;
 			faceMat.SetTexture(MainTexID, photo);
 			faceMat.SetColor(TintColorID, Color.white);
+			AlignHeadMask(pixelsPerUnit, size);
 
 			SyncBaseHeadColor(photo);
 		}
 		ApplyLandmarks();
+	}
+
+	// Map the photo quad into the head sprite's UV space so the photo stays
+	// inside the existing head silhouette, even when sprite PPU or scale changes.
+	private void AlignHeadMask(float photoPpu, int photoSize)
+	{
+		if (faceMat == null || !faceMat.HasProperty("_MaskUVScaleOffset") ||
+			baseHeadRenderer == null || baseHeadRenderer.sprite == null) return;
+		Sprite head = baseHeadRenderer.sprite;
+		Vector2[] uv = head.uv;
+		if (uv == null || uv.Length == 0 || head.rect.width <= 0 || head.rect.height <= 0) return;
+		Vector2 uvMin = uv[0], uvMax = uv[0];
+		foreach (Vector2 point in uv)
+		{
+			uvMin = Vector2.Min(uvMin, point);
+			uvMax = Vector2.Max(uvMax, point);
+		}
+		float half = photoSize / photoPpu * .5f;
+		Vector3 a = baseHeadRenderer.transform.InverseTransformPoint(
+			faceTransform.TransformPoint(new Vector3(-half, -half, 0)));
+		Vector3 b = baseHeadRenderer.transform.InverseTransformPoint(
+			faceTransform.TransformPoint(new Vector3(half, half, 0)));
+		Vector2 min = new Vector2((a.x * head.pixelsPerUnit + head.pivot.x) / head.rect.width,
+			(a.y * head.pixelsPerUnit + head.pivot.y) / head.rect.height);
+		Vector2 max = new Vector2((b.x * head.pixelsPerUnit + head.pivot.x) / head.rect.width,
+			(b.y * head.pixelsPerUnit + head.pivot.y) / head.rect.height);
+		Vector2 span = uvMax - uvMin;
+		Vector2 offset = uvMin + Vector2.Scale(min, span);
+		Vector2 scale = Vector2.Scale(max - min, span);
+		faceMat.SetTexture("_MaskTex", head.texture);
+		faceMat.SetVector("_MaskUVScaleOffset", new Vector4(scale.x, scale.y, offset.x, offset.y));
+		faceMat.SetFloat("_HeadMaskInset", .008f);
 	}
 
 	private void SyncBaseHeadColor(Texture2D photo)
@@ -221,6 +300,7 @@ public class FaceEmotionController : MonoBehaviour
 
 	public void SetEmotion(FaceEmotion emotion)
 	{
+		Initialize();
 		targetAnger = 0f;
 		targetSurprise = 0f;
 		targetSadness = 0f;
