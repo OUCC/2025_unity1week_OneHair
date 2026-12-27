@@ -3,6 +3,9 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using UnityEngine.Playables;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
+using TMPro;
 
 /// <summary>ゴールクリア済みの場合だけカットシーンのホールドスキップを許可する。</summary>
 public sealed class CutSceneController : MonoBehaviour
@@ -26,19 +29,33 @@ public sealed class CutSceneController : MonoBehaviour
 	private float currentHoldTime;
 	private bool isCompleted;
 	private bool skipExecuted;
+	private bool touchHeld;
 
 	private void Start()
 	{
 		isSkippable = PlayerPrefs.GetInt(GameClearedKey, 0) == 1;
 		if (SkipUI != null) SkipUI.SetActive(isSkippable);
 		if (gaugeImage != null) gaugeImage.fillAmount = 0f;
+		if (Application.platform == RuntimePlatform.Android && SkipUI != null)
+		{
+			if (EventSystem.current == null)
+				new GameObject("Movie Touch EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+			var hitArea = SkipUI.AddComponent<Image>();
+			hitArea.color = Color.clear;
+			hitArea.raycastTarget = true;
+			SkipUI.AddComponent<SkipHoldArea>().Initialize(this);
+			foreach (var label in SkipUI.GetComponentsInChildren<TMP_Text>(true))
+				if (label.text.Contains("スキップ")) label.text = "長押しでスキップ";
+			foreach (var label in SkipUI.GetComponentsInChildren<Text>(true))
+				if (label.text.Contains("スキップ")) label.text = "長押しでスキップ";
+		}
 	}
 
 	private void Update()
 	{
-		if (!isSkippable || skipExecuted || Keyboard.current == null) return;
+		if (!isSkippable || skipExecuted) return;
 
-		if (Keyboard.current.sKey.isPressed)
+		if (touchHeld || (Keyboard.current != null && Keyboard.current.sKey.isPressed))
 		{
 			if (isCompleted) return;
 			currentHoldTime += Time.unscaledDeltaTime;
@@ -58,6 +75,8 @@ public sealed class CutSceneController : MonoBehaviour
 			UpdateGaugeUI();
 		}
 	}
+
+	public void SetTouchHeld(bool held) => touchHeld = held;
 
 	private void UpdateGaugeUI()
 	{
@@ -92,6 +111,7 @@ public sealed class CutSceneController : MonoBehaviour
 	private void HideSkipUI()
 	{
 		skipExecuted = true;
+		touchHeld = false;
 		if (SkipUI != null) SkipUI.SetActive(false);
 		if (gaugeImage != null) gaugeImage.fillAmount = 0f;
 	}

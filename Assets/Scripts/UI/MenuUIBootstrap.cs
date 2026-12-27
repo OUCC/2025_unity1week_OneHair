@@ -37,6 +37,11 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 	{
 		Bind(continueButton, ContinueGame);
 		Bind(settingsButton, OpenSettings);
+		if (titleLabel != null && continueButton != null)
+		{
+			var exit = continueButton.transform.parent.Find("ExitButton");
+			if (exit != null) Bind(exit.GetComponent<Button>(), QuitGame);
+		}
 		Bind(menuButton, TogglePause);
 		Bind(resumeButton, () => SetPaused(false));
 		if (pausePanel != null)
@@ -165,12 +170,27 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 		if (CheckpointData.Load(out _, out _)) SceneTransition.Load(SceneLoader.GameSceneName);
 	}
 
+	private static void QuitGame()
+	{
+		Time.timeScale = 1f;
+#if UNITY_EDITOR
+		UnityEditor.EditorApplication.isPlaying = false;
+#else
+		Application.Quit();
+#endif
+	}
+
 	private void TogglePause()
 	{
 		if (settingsPanel != null && settingsPanel.activeSelf) return;
 		if (travelPanel != null && travelPanel.activeSelf) return;
 		if (confirmPanel != null && confirmPanel.activeSelf) return;
 		SetPaused(!isPaused);
+	}
+
+	public void PauseForMobileInterruption()
+	{
+		if (pausePanel != null && !isPaused) SetPaused(true);
 	}
 
 	private void SetPaused(bool paused)
