@@ -97,21 +97,20 @@ public sealed class StageStartPoint : MonoBehaviour
 	public void TravelHere()
 	{
 		if (!CheckpointData.IsStageUnlocked(StageId)) return;
+		var player = GameObject.FindGameObjectWithTag("Player");
+		if (player == null) return;
+		var playerController = player.GetComponent<Player>();
+		if (playerController != null) playerController.PrepareForFastTravel();
 		// 再訪時は場所名をもう一度表示できるよう、このステージだけ表示済み状態を解除。
 		displayedStageTitles.Remove(StageId);
 		EnterStage(false);
-		var player = GameObject.FindGameObjectWithTag("Player");
-		if (player != null)
-		{
-			var playerController = player.GetComponent<Player>();
-			var body = player.GetComponent<Rigidbody2D>();
-			if (body != null) { body.position = StartPosition; body.linearVelocity = Vector2.zero; }
-			player.transform.position = StartPosition;
-			if (playerController != null) playerController.MarkArrival();
-			var camera = Camera.main;
-			if (camera != null && camera.TryGetComponent<CameraFollow>(out var follow))
-				follow.SnapToTarget();
-		}
+		var body = player.GetComponent<Rigidbody2D>();
+		if (body != null) { body.position = StartPosition; body.linearVelocity = Vector2.zero; }
+		player.transform.position = StartPosition;
+		if (playerController != null) playerController.MarkArrival();
+		var camera = Camera.main;
+		if (camera != null && camera.TryGetComponent<CameraFollow>(out var follow))
+			follow.SnapToTarget();
 		ShowTitleOnce();
 	}
 

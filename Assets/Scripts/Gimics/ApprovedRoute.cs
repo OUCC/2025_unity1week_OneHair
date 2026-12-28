@@ -9,6 +9,7 @@ public sealed class ApprovedRoute : MonoBehaviour
     DistanceJoint2D pin;
     ApprovedMotion ride;
     Rigidbody2D rider;
+    int arrivalVersion = -1;
 
     void FixedUpdate()
     {
@@ -22,6 +23,14 @@ public sealed class ApprovedRoute : MonoBehaviour
         if (!player || player.isDead || (GameManager.Instance!=null && !GameManager.Instance.IsPlaying()))
         { pin=null; ride=null; return; }
 
+        // 移動ボタンを離した瞬間に、移動前の歯車の速度を加算しない。
+        if (arrivalVersion != player.ArrivalVersion)
+        {
+            arrivalVersion = player.ArrivalVersion;
+            pin = null;
+            ride = null;
+            rider = null;
+        }
         var kb=Keyboard.current;
         var mouse=Mouse.current;
         bool release=(kb!=null && kb.fKey.wasReleasedThisFrame) ||

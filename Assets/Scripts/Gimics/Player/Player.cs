@@ -788,7 +788,12 @@ public class Player : MonoBehaviour
 		currentLength = minLength;
 
 		foreach (var j in GetComponents<DistanceJoint2D>())
+		{
+			// Destroy はフレーム末まで遅延するため、移動前に拘束を外す。
+			j.enabled = false;
 			Destroy(j);
+		}
+		joint = null;
 
 		isGrappling = false;
 		hangTime = 0f;
@@ -800,6 +805,13 @@ public class Player : MonoBehaviour
 	{
 		if (grappledBreakable == target)
 			ResetGrapple();
+	}
+
+	public void PrepareForFastTravel()
+	{
+		ForceStop();
+		ResetAirWhoosh();
+		if (rb != null) rb.angularVelocity = 0f;
 	}
 
 	void ForceStop()
@@ -1261,8 +1273,6 @@ public class Player : MonoBehaviour
 	public void Die()
 	{
 		if (_isDead) return;
-		// 落下死でもこの後HPを0にするため、先に毛根切れを識別する。
-		bool depleted = currentHP <= 0f;
 		_isDead = true;
 		ResetHeadFeedback();
 		if (pullingVoiceSource != null) pullingVoiceSource.Stop();
@@ -1283,10 +1293,10 @@ public class Player : MonoBehaviour
 		bool repeat = hasDeathAtCheckpoint && (checkpoint - lastDeathCheckpoint).sqrMagnitude < 0.01f;
 		lastDeathCheckpoint = checkpoint;
 		hasDeathAtCheckpoint = true;
-		deathCoroutine = StartCoroutine(DeathAnimationRoutine(repeat ? repeatDeathDuration : deathDuration, depleted));
+		deathCoroutine = StartCoroutine(DeathAnimationRoutine(repeat ? repeatDeathDuration : deathDuration));
 	}
 
-	IEnumerator DeathAnimationRoutine(float duration, bool depleted)
+	IEnumerator DeathAnimationRoutine(float duration)
 	{
 		duration = Mathf.Max(0.1f, duration);
 		float windupDuration = duration * 0.45f;
@@ -1302,19 +1312,7 @@ public class Player : MonoBehaviour
 			rb.simulated = false;
 		}
 
-		if (depleted && faceMode == FaceMode.CustomFace)
-		{
-			lastCustomEmotion = FaceEmotion.HairDepleted;
-			customFace.SnapToEmotion(FaceEmotion.HairDepleted);
-		}
-		else if (depleted && hairDepletedFace != null && faceAnimator != null && characterSprite != null)
-		{
-			// 抜けるまで専用の一枚絵を保持し、通常の表情アニメーションによる上書きを防ぐ。
-			showingDepletedSprite = true;
-			faceAnimator.enabled = false;
-			characterSprite.sprite = hairDepletedFace;
-		}
-		else if (faceMode == FaceMode.CustomFace)
+		if (faceMode == FaceMode.CustomFace)
 		{
 			SetCustomFace(Random.Range(strainFaceMin, strainFaceMax + 1));
 		}
@@ -1405,7 +1403,7 @@ public class Player : MonoBehaviour
 		// 抜けた瞬間に真上方向へスポッと飛び出す初速を与える
 		hairPopVelocity = finalHairDir.normalized * 4.5f + Vector2.up * 2.0f;
 
-		SnapToNeutralFace();
+		ShowHairDepletedFace();
 		hasHairPopped = true;
 		isDeathAnimating = false;
 
@@ -1414,6 +1412,21 @@ public class Player : MonoBehaviour
 		if (GameManager.Instance != null)
 		{
 			GameManager.Instance.CompleteGameOver();
+		}
+	}
+
+	void ShowHairDepletedFace()
+	{
+		if (faceMode == FaceMode.CustomFace && customFace != null)
+		{
+			lastCustomEmotion = FaceEmotion.HairDepleted;
+			customFace.SnapToEmotion(FaceEmotion.HairDepleted);
+		}
+		else if (hairDepletedFace != null && faceAnimator != null && characterSprite != null)
+		{
+			showingDepletedSprite = true;
+			faceAnimator.enabled = false;
+			characterSprite.sprite = hairDepletedFace;
 		}
 	}
 
@@ -1529,6 +1542,16 @@ public class Player : MonoBehaviour
 		if (GameManager.Instance != null)
 		{
 			pos = GameManager.Instance.CheckPointPos;
+			// ステージ入場処理を通すと、保存地点が開始位置に変わる場合がある。
+			if (CheckpointData.Load(out _, out _))
+			{
+				var stage = StageStartPoint.Find(CheckpointData.SavedStageId);
+				if (stage != null)
+				{
+					CheckpointData.SetActiveStage(stage.StageId);
+					StageEnvironmentController.Apply(stage);
+				}
+			}
 		}
 
 		if (rb != null)

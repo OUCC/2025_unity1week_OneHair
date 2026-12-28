@@ -29776,7 +29776,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   remaining: {fileID: 0}
-  labelFont: {fileID: 11400000, guid: d01f24b78e0c64d338d0dba3fdfcf83c, type: 2}
+  labelFont: {fileID: 11400000, guid: eb167588961314a0c847408d3511e304, type: 2}
   needle: {fileID: 0}
   dial: {fileID: 4207742038657418404}
   switchSprite: {fileID: 21300000, guid: 02179cab01304b4e9fb352ff8fecb05f, type: 3}
@@ -29833,7 +29833,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   remaining: {fileID: 0}
-  labelFont: {fileID: 11400000, guid: d01f24b78e0c64d338d0dba3fdfcf83c, type: 2}
+  labelFont: {fileID: 11400000, guid: eb167588961314a0c847408d3511e304, type: 2}
   needle: {fileID: 0}
   dial: {fileID: 7685319506117381139}
   switchSprite: {fileID: 21300000, guid: 02179cab01304b4e9fb352ff8fecb05f, type: 3}
@@ -29866,7 +29866,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   remaining: {fileID: 0}
-  labelFont: {fileID: 11400000, guid: d01f24b78e0c64d338d0dba3fdfcf83c, type: 2}
+  labelFont: {fileID: 11400000, guid: eb167588961314a0c847408d3511e304, type: 2}
   needle: {fileID: 0}
   dial: {fileID: 6748195816671896866}
   switchSprite: {fileID: 21300000, guid: 02179cab01304b4e9fb352ff8fecb05f, type: 3}
@@ -29911,7 +29911,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   remaining: {fileID: 0}
-  labelFont: {fileID: 11400000, guid: d01f24b78e0c64d338d0dba3fdfcf83c, type: 2}
+  labelFont: {fileID: 11400000, guid: eb167588961314a0c847408d3511e304, type: 2}
   needle: {fileID: 0}
   dial: {fileID: 6940135593040427904}
   switchSprite: {fileID: 21300000, guid: 02179cab01304b4e9fb352ff8fecb05f, type: 3}

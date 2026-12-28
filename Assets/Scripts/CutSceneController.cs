@@ -53,6 +53,7 @@ public sealed class CutSceneController : MonoBehaviour
 	private bool isCompleted;
 	private bool skipExecuted;
 	private bool touchHeld;
+	private float lastSkipPress = float.NegativeInfinity;
 	private RectTransform skipRect;
 	private int screenWidth, screenHeight;
 	private EndingMovieSequence endingSequence;
@@ -77,7 +78,6 @@ public sealed class CutSceneController : MonoBehaviour
 		var font = skipFont != null ? skipFont : oldLabel != null ? oldLabel.font : null;
 		gaugeImage = CutsceneSkipStyle.Build(skipRect, font, touch);
 		PositionSkipUI(touch);
-		if (touch)
 		{
 			var events = EventSystem.current;
 			if (events == null)
@@ -150,12 +150,26 @@ public sealed class CutSceneController : MonoBehaviour
 		else
 		{
 			isCompleted = false;
-			currentHoldTime = Mathf.Max(0f, currentHoldTime - Time.unscaledDeltaTime * holdDuration * decaySpeed);
+			if (Time.unscaledTime - lastSkipPress > 0.6f)
+				currentHoldTime = Mathf.Max(0f, currentHoldTime - Time.unscaledDeltaTime * holdDuration * decaySpeed);
 			UpdateGaugeUI();
 		}
 	}
 
 	public void SetTouchHeld(bool held) => touchHeld = held;
+
+	public void AddSkipPress()
+	{
+		if (!isSkippable || skipExecuted || isCompleted) return;
+		lastSkipPress = Time.unscaledTime;
+		currentHoldTime = Mathf.Min(holdDuration, currentHoldTime + holdDuration * .125f);
+		UpdateGaugeUI();
+		if (currentHoldTime >= holdDuration)
+		{
+			isCompleted = true;
+			SkipCutScene();
+		}
+	}
 
 	private void UpdateGaugeUI()
 	{

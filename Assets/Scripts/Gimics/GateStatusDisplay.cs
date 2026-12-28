@@ -43,7 +43,7 @@ public sealed class GateStatusDisplay : MonoBehaviour
             if (labelFont) tmp.font = labelFont;
             tmp.fontSize = 2.2f;
             tmp.alignment = TextAlignmentOptions.Center;
-            tmp.color = new Color(1,.86f,.54f);
+            tmp.color = new Color32(236, 214, 164, 255);
             tmp.sortingOrder = 12;
             remaining = tmp;
         }

@@ -12,27 +12,11 @@ public sealed class GoldenHairChallenge : MonoBehaviour
     [SerializeField] CanvasGroup banner;
     [SerializeField] AudioClip milestoneSound;
 
-    // 復帰地点から少し外し、髪を伸ばせば届く範囲に置く。IDは配置順と独立。
-    static readonly (string id, float x, float y)[] spots =
-    {
-        ("intro", 4.2f, 1.2f), ("sign2", 36.6f, 1.6f), ("sign3", 52.2f, 2.1f),
-        ("stage_1_cp_01", 1.4f, 1.1f), ("stage_1_cp_02", 1, 1.6f),
-        ("stage_1_cp_03", 1.6f, 1), ("stage_1_cp_04", -1.4f, 1.4f),
-        ("stage_1_cp_05", -1.7f, 1), ("stage_1_cp_06", -1.5f, 1.2f),
-        ("stage_2_cp_01", -1.7f, 1), ("stage_2_cp_02", -1.2f, 1.6f),
-        ("stage_2_cp_03", -1.8f, .9f), ("stage_2_cp_04", -1.6f, 1.1f),
-        ("stage_3_cp_01", 1.4f, 1.2f), ("stage_3_cp_02", -1.5f, 1.2f),
-        ("stage_3_cp_03", 1.2f, 1.5f), ("stage_3_cp_04", -.9f, 1.8f),
-        ("stage_3_cp_05", -1.4f, 1.3f), ("stage_3_cp_06", 1.3f, 1.4f),
-        ("stage_3_cp_07", -1.5f, 1), ("stage_3_cp_08", 1.1f, 1.6f),
-        ("stage_3_cp_09", 1.5f, 1.2f),
-        ("stage_4_cp_02", 1.7f, .9f), ("stage_4_cp_03", .8f, 1.8f),
-        ("stage_4_cp_04", 1.3f, 1.4f), ("stage_4_cp_05", -1.6f, .9f),
-        ("stage_4_cp_06", -1.4f, 1.3f), ("stage_4_cp_07", -1.7f, 1),
-        ("stage_4_cp_08", 1.6f, 1.1f), ("stage_4_cp_09", -1, 1.6f),
-        ("stage_4_cp_10", .9f, 1.7f), ("summit", -92.2f, 704.2f)
-    };
-    public static int Total => spots.Length;
+    public static int Total { get; private set; }
+    static GoldenHairChallenge instance;
+#if UNITY_EDITOR
+    public Sprite Strand => strand;
+#endif
 
     static readonly (int height, string message)[] milestones =
     {
@@ -43,7 +27,7 @@ public sealed class GoldenHairChallenge : MonoBehaviour
         (700, "あと少し。頼む、抜けるな。")
     };
 
-    readonly List<(string id, Vector2 center, SpriteRenderer view)> remaining = new();
+    readonly List<GoldenHairPlacement> remaining = new();
     Player player;
     Collider2D body;
     int arrival = -1;
@@ -61,48 +45,22 @@ public sealed class GoldenHairChallenge : MonoBehaviour
         }
         body = player.GetComponent<Collider2D>();
         counter.text = RunSummary.HairResult;
-        var anchors = new Dictionary<string, Vector2>();
-        foreach (var cp in FindObjectsByType<CheckPoint>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-            anchors[cp.PointId] = cp.transform.position;
-
-        var root = new GameObject("Golden hairs").transform;
-        foreach (var spot in spots)
-        {
-            if (RunSummary.HasHair(spot.id)) continue;
-            Vector2 center = new Vector2(spot.x, spot.y);
-            if (spot.id.StartsWith("stage_"))
-            {
-                if (!anchors.TryGetValue(spot.id, out var origin))
-                {
-                    Debug.LogError($"黄金の髪の配置先がありません {spot.id}", this);
-                    continue;
-                }
-                center = OpenSpot(origin, center);
-            }
-            var view = new GameObject(spot.id).AddComponent<SpriteRenderer>();
-            view.transform.SetParent(root, false);
-            view.sprite = strand;
-            view.sortingOrder = 8;
-            view.transform.localScale = Vector3.one * (.94f / strand.bounds.size.y);
-            view.transform.position = center - (Vector2)strand.bounds.center * view.transform.localScale.x;
-            remaining.Add((spot.id, center, view));
-        }
+        remaining.AddRange(FindObjectsByType<GoldenHairPlacement>(FindObjectsInactive.Include, FindObjectsSortMode.None));
+        Total = remaining.Count;
+        foreach (var hair in remaining)
+            hair.SetCollected(RunSummary.HasHair(hair.Id));
+        remaining.RemoveAll(hair => RunSummary.HasHair(hair.Id));
     }
 
-    static Vector2 OpenSpot(Vector2 origin, Vector2 offset)
+    void Awake()
     {
-        // 壁のある側を避ける。育毛剤とチェックポイントのトリガーは無視する。
-        var filter = new ContactFilter2D { useTriggers = false };
-        var hits = new RaycastHit2D[8];
-        foreach (var delta in new[] {offset, new Vector2(-offset.x, offset.y), Vector2.up * 1.8f})
-        {
-            int count = Physics2D.CircleCast(origin, .3f, delta.normalized, filter, hits, delta.magnitude);
-            bool blocked = false;
-            for (int i = 0; i < count; i++)
-                if (!hits[i].collider.GetComponentInParent<Player>()) blocked = true;
-            if (!blocked) return origin + delta;
-        }
-        return origin + Vector2.up * 1.25f;
+        instance = this;
+        Total = FindObjectsByType<GoldenHairPlacement>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length;
+    }
+
+    void OnDestroy()
+    {
+        if (instance == this) instance = null;
     }
 
     void LateUpdate()
@@ -122,16 +80,14 @@ public sealed class GoldenHairChallenge : MonoBehaviour
         for (int i = remaining.Count - 1; i >= 0; i--)
         {
             var item = remaining[i];
-            Vector2 distance = item.center - pos;
+            if (!item || !item.isActiveAndEnabled) continue;
+            Vector2 center = item.Center;
+            Vector2 distance = center - pos;
             if (distance.sqrMagnitude > 625f) continue;
-            float phase = Time.time * 3f + item.center.x;
-            Vector2 point = item.center + Vector2.up * (.095f * Mathf.Sin(phase));
-            var t = item.view.transform;
-            t.rotation = Quaternion.Euler(0, 0, -15 + 9 * Mathf.Sin(phase * .65f));
-            t.position = (Vector3)point - t.TransformVector(strand.bounds.center);
-            if (distance.sqrMagnitude > 16f || !Touches(point) || !RunSummary.CollectHair(item.id)) continue;
+            Vector2 point = item.Animate();
+            if (distance.sqrMagnitude > 16f || !Touches(point) || !RunSummary.CollectHair(item.Id)) continue;
             remaining.RemoveAt(i);
-            Destroy(item.view.gameObject);
+            item.SetCollected(true);
             HairContactPulse.Spawn(point, Vector2.up);
             ButtonSE.PlayGoldenHair();
             counter.text = RunSummary.HairResult;
@@ -176,7 +132,7 @@ public sealed class GoldenHairChallenge : MonoBehaviour
         foreach (var milestone in milestones)
         {
             if (previous >= milestone.height || height < milestone.height) continue;
-            notice.text = $"<color=#FFDC83>{milestone.height}m 突破！</color>　{milestone.message}";
+            notice.text = $"<color=#ECD6A4><size=32>{milestone.height}m 突破！</size></color>\n{milestone.message}";
             RunSummary.SaveProgress();
             elapsed = 0;
             announcing = true;
@@ -186,7 +142,8 @@ public sealed class GoldenHairChallenge : MonoBehaviour
     void AnimateBanner()
     {
         banner.alpha = 0;
-        if (!announcing || GameOverlayPriority.HasTutorial) return;
+        if (!announcing || GameOverlayPriority.HasTutorial ||
+            (CheckpointNotice.Instance && CheckpointNotice.Instance.IsShowing)) return;
         if (elapsed == 0 && player.sfxSource && milestoneSound)
             player.sfxSource.PlayOneShot(milestoneSound, .45f);
         elapsed += Time.deltaTime;

@@ -224,15 +224,22 @@ public class FaceEmotionController : MonoBehaviour
 			faceRenderer.sprite = runtimePhotoSprite;
 			baseScale = originalFaceScale;
 			baseScale.y *= originalFaceSize.y / originalFaceSize.x;
-				faceTransform.localScale = baseScale;
-			// Align the photo to the head rather than the old, resolution-dependent
-			// face position. Preserve the local Z used for rendering order.
+			faceTransform.localScale = baseScale;
+			// 写真の表示範囲を頭の実際の描画サイズに合わせる。
 			if (baseHeadRenderer != null && baseHeadRenderer.sprite != null && faceTransform.parent != null)
 			{
-				Vector3 headCenter = baseHeadRenderer.transform.TransformPoint(baseHeadRenderer.sprite.bounds.center);
-				Vector3 localCenter = faceTransform.parent.InverseTransformPoint(headCenter);
-				baseLocalPos = new Vector3(localCenter.x, localCenter.y, baseLocalPos.z);
-				faceTransform.localPosition = baseLocalPos;
+				Bounds headBounds = baseHeadRenderer.bounds;
+				Bounds faceBounds = faceRenderer.bounds;
+				if (faceBounds.size.x > 0.0001f && faceBounds.size.y > 0.0001f)
+				{
+					baseScale.x *= headBounds.size.x / faceBounds.size.x;
+					baseScale.y *= headBounds.size.y / faceBounds.size.y;
+					faceTransform.localScale = baseScale;
+					Vector3 shift = headBounds.center - faceRenderer.bounds.center;
+					shift.z = 0f;
+					faceTransform.position += shift;
+					baseLocalPos = faceTransform.localPosition;
+				}
 			}
 			targetScale = baseScale;
 

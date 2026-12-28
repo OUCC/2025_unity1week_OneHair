@@ -22,7 +22,7 @@ public static class CutsceneSkipStyle
         var hit = root.GetComponent<Image>();
         if (hit == null) hit = root.gameObject.AddComponent<Image>();
         hit.color = Color.clear;
-        hit.raycastTarget = touch;
+        hit.raycastTarget = true;
 
         var size = root.sizeDelta;
         var center = size / 2;

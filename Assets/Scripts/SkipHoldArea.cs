@@ -12,7 +12,11 @@ public sealed class SkipHoldArea : MonoBehaviour, IPointerDownHandler, IPointerU
 	{
 		if (pointer != int.MinValue) return;
 		pointer = e.pointerId;
-		if (controller != null) controller.SetTouchHeld(true);
+		if (controller != null)
+		{
+			controller.SetTouchHeld(true);
+			controller.AddSkipPress();
+		}
 	}
 
 	public void OnPointerUp(PointerEventData e)

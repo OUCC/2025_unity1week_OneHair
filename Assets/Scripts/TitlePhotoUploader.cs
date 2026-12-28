@@ -13,7 +13,7 @@ public class TitlePhotoUploader : MonoBehaviour
     [SerializeField] private RectTransform cropRect, photoRect;
     [SerializeField] private RawImage photoImage;
     [SerializeField] private Slider zoomSlider;
-    [SerializeField] private Button defaultButton, customButton, modeBackButton, cropBackButton, pickButton, confirmButton;
+    [SerializeField] private Button deleteButton, defaultButton, customButton, modeBackButton, cropBackButton, pickButton, confirmButton;
     [SerializeField] private TMP_Text modeStatus, cropStatus;
     [SerializeField] private Font selectionFontSource;
     private TMP_FontAsset selectionSdfFont;
@@ -24,11 +24,13 @@ public class TitlePhotoUploader : MonoBehaviour
     private float zoom = 1f, previousPinch;
     private Vector2 pan, lastMouse, lastTouch;
     private bool picking, mouseDragging;
+    private float deleteUntil;
     private int touchId = -1;
 
     private void Awake()
     {
         ConfigureSelectionTypography();
+        deleteButton.onClick.AddListener(DeleteSavedPhoto);
         defaultButton.onClick.AddListener(StartDefault);
         customButton.onClick.AddListener(Pick);
         modeBackButton.onClick.AddListener(Close);
@@ -75,6 +77,8 @@ public class TitlePhotoUploader : MonoBehaviour
 
     private void ShowMode()
     {
+        ReleasePhoto();
+        deleteUntil = 0;
         page = Page.Mode;
         message = "";
         modePage.SetActive(true);
@@ -97,8 +101,8 @@ public class TitlePhotoUploader : MonoBehaviour
 
     private void StartDefault()
     {
-        if (loader == null) return;
-        FaceSaveData.SaveDefault();
+        if (picking || loader == null) return;
+        if (!FaceSaveData.SaveDefault()) { message = "写真を消せませんでした。もう一度お試しください。"; return; }
         var target = loader;
         string scene = destination;
         Close();
@@ -109,10 +113,28 @@ public class TitlePhotoUploader : MonoBehaviour
     {
         page = Page.Closed;
         mouseDragging = false;
+        ReleasePhoto();
+        gameObject.SetActive(false);
+    }
+
+    private void DeleteSavedPhoto()
+    {
+        if (picking || page != Page.Mode) return;
+        if (deleteUntil <= Time.unscaledTime)
+        {
+            deleteUntil = Time.unscaledTime + 5f;
+            message = "もう一度押すとゲーム内の写真だけを消します。";
+            return;
+        }
+        deleteUntil = 0;
+        message = FaceSaveData.ClearSavedData() ? "ゲーム内の写真を消しました。" : "消せませんでした。もう一度お試しください。";
+    }
+
+    private void ReleasePhoto()
+    {
         if (photoImage != null) photoImage.texture = null;
         if (photo != null) Destroy(photo);
         photo = null;
-        gameObject.SetActive(false);
     }
 
     private void OnDestroy()
@@ -143,9 +165,10 @@ public class TitlePhotoUploader : MonoBehaviour
         zoomSlider.SetValueWithoutNotify(zoom);
     }
 
+    private readonly Vector3[] corners = new Vector3[4];
+
     private float ScreenCropWidth()
     {
-        var corners = new Vector3[4];
         cropRect.GetWorldCorners(corners);
         return Mathf.Max(1f, Vector2.Distance(RectTransformUtility.WorldToScreenPoint(null, corners[0]),
             RectTransformUtility.WorldToScreenPoint(null, corners[3])));
@@ -154,66 +177,105 @@ public class TitlePhotoUploader : MonoBehaviour
     private void Pick()
     {
         if (picking) return;
+        deleteUntil = 0;
         message = "";
+        picking = true;
+        try
+        {
 #if UNITY_STANDALONE_WIN || UNITY_STANDALONE_OSX || UNITY_EDITOR
-        picking = true;
-        try
-        {
-            SFB.StandaloneFileBrowser.OpenFilePanelAsync("画像を選択", "", new[] {
-                new SFB.ExtensionFilter("Images", "png", "jpg", "jpeg") }, false, paths =>
-            {
-                picking = false;
-                if (this == null || page == Page.Closed || paths == null || paths.Length == 0 ||
-                    string.IsNullOrEmpty(paths[0])) return;
-                try { ReceiveBytes(File.ReadAllBytes(paths[0])); }
-                catch (Exception e) { message = "画像を読み込めませんでした。 " + e.Message; }
-            });
-        }
-        catch (Exception e) { picking = false; message = e.Message; }
+            SFB.StandaloneFileBrowser.OpenFilePanelAsync("写真を選ぶ", "", new[] {
+                new SFB.ExtensionFilter("Images", "png", "jpg", "jpeg") }, false,
+                paths => ReceivePath(paths != null && paths.Length > 0 ? paths[0] : null));
 #elif UNITY_IOS || UNITY_ANDROID
-        picking = true;
-        try
-        {
-            NativeGallery.GetImageFromGallery(path =>
-            {
-                picking = false;
-                if (this == null || page == Page.Closed || string.IsNullOrEmpty(path)) return;
-                try
-                {
-                    var texture = NativeGallery.LoadImageAtPath(path, 2048, markTextureNonReadable: false,
-                        generateMipmaps: false);
-                    if (texture == null) { message = "画像を読み込めませんでした。"; return; }
-                    AcceptPhoto(texture);
-                }
-                catch (Exception e) { message = "画像を読み込めませんでした。 " + e.Message; }
-            }, "画像を選択", "image/*");
-        }
-        catch (Exception e) { picking = false; message = e.Message; }
-#else
-        message = "このプラットフォームでは画像選択を利用できません。";
+#if UNITY_ANDROID
+            using (var gallery = new AndroidJavaClass("com.yasirkula.unity.NativeGallery"))
+                gallery.SetStatic("PermissionFreeMode", true);
 #endif
+            NativeGallery.GetImageFromGallery(ReceivePath, "写真を選ぶ", "image/*");
+#else
+            picking = false;
+            message = "この端末では写真を選べません。";
+#endif
+        }
+        catch (Exception) { picking = false; message = "写真を選べませんでした。"; }
     }
 
-    private void ReceiveBytes(byte[] bytes)
+    private void ReceivePath(string path)
     {
-        var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-        if (!texture.LoadImage(bytes, markNonReadable: false))
+        picking = false;
+        Texture2D texture = null;
+        try
         {
-            Destroy(texture);
-            message = "画像を読み込めませんでした。";
-            return;
+            if (this == null || !isActiveAndEnabled || page == Page.Closed) return;
+            if (string.IsNullOrEmpty(path)) { message = "写真は選ばれていません。"; return; }
+#if (UNITY_IOS || UNITY_ANDROID) && !UNITY_EDITOR
+            if (new FileInfo(path).Length > PhotoInput.MaxBytes) throw new InvalidDataException();
+            var size = NativeGallery.GetImageProperties(path);
+            if (size.width <= 0 || size.height <= 0 || (long)size.width * size.height > 50000000 ||
+                size.width > 16384 || size.height > 16384) throw new InvalidDataException();
+            texture = NativeGallery.LoadImageAtPath(path, 2048, markTextureNonReadable: false, generateMipmaps: false);
+#else
+            byte[] bytes = PhotoInput.Read(path, false, out int orientation);
+            texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            if (!texture.LoadImage(bytes)) throw new InvalidDataException();
+            ResizeAndOrient(ref texture, orientation);
+#endif
+            if (texture == null || !texture.isReadable) throw new InvalidDataException();
+            texture.wrapMode = TextureWrapMode.Clamp;
+            AcceptPhoto(texture);
+            texture = null;
         }
-        AcceptPhoto(texture);
+        catch (Exception) { message = "小さめのJPEGかPNGを選んでください。"; }
+        finally
+        {
+            if (texture != null) Destroy(texture);
+            if (!FaceSaveData.ClearPickerCache()) message = "一時画像を消せませんでした。";
+        }
+    }
+
+    private static void ResizeAndOrient(ref Texture2D source, int orientation)
+    {
+        float factor = Mathf.Min(1f, 2048f / Mathf.Max(source.width, source.height));
+        if (factor == 1f && orientation == 1) return;
+        int w = Mathf.Max(1, Mathf.RoundToInt(source.width * factor));
+        int h = Mathf.Max(1, Mathf.RoundToInt(source.height * factor));
+        var previous = RenderTexture.active;
+        var rt = RenderTexture.GetTemporary(w, h, 0, RenderTextureFormat.ARGB32);
+        Texture2D resized = null, upright = null;
+        try
+        {
+            Graphics.Blit(source, rt);
+            RenderTexture.active = rt;
+            resized = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            resized.ReadPixels(new Rect(0, 0, w, h), 0, 0, false);
+            if (orientation != 1)
+            {
+                upright = new Texture2D(orientation >= 5 ? h : w, orientation >= 5 ? w : h, TextureFormat.RGBA32, false);
+                var src = resized.GetPixelData<Color32>(0);
+                var dst = upright.GetPixelData<Color32>(0);
+                for (int y = 0; y < h; y++)
+                    for (int x = 0; x < w; x++)
+                        dst[PhotoInput.Destination(x, y, w, h, orientation)] = src[y * w + x];
+                Destroy(resized);
+                resized = upright;
+                upright = null;
+            }
+            resized.Apply(false);
+            Destroy(source);
+            source = resized;
+            resized = null;
+        }
+        finally
+        {
+            RenderTexture.active = previous;
+            RenderTexture.ReleaseTemporary(rt);
+            if (resized != null) Destroy(resized);
+            if (upright != null) Destroy(upright);
+        }
     }
 
     private void AcceptPhoto(Texture2D texture)
     {
-        if (!texture.isReadable)
-        {
-            Destroy(texture);
-            message = "画像の Read/Write が無効です。";
-            return;
-        }
         if (photo != null) Destroy(photo);
         photo = texture;
         zoom = 1f;
@@ -237,11 +299,25 @@ public class TitlePhotoUploader : MonoBehaviour
         return cropRect != null && RectTransformUtility.RectangleContainsScreenPoint(cropRect, position);
     }
 
+    private void FitPanel(RectTransform panel)
+    {
+        Rect safe = Screen.safeArea;
+        var parent = (RectTransform)transform;
+        if (safe.width <= 0 || safe.height <= 0) return;
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, safe.min, null, out var min);
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, safe.max, null, out var max);
+        panel.anchoredPosition = (min + max) * .5f - parent.rect.center;
+        panel.localScale = Vector3.one * Mathf.Min(1f, Mathf.Min((max.x - min.x) / (panel.rect.width + 24),
+            (max.y - min.y) / (panel.rect.height + 24)));
+    }
+
     private void Update()
     {
+        if (deleteUntil > 0 && Time.unscaledTime >= deleteUntil) { deleteUntil = 0; message = ""; }
+        if (page != Page.Closed) FitPanel((RectTransform)(page == Page.Mode ? modePage : cropPage).transform);
         if (modeStatus != null) modeStatus.text = message ?? "";
         if (cropStatus != null) cropStatus.text = message ?? "";
-        if (page != Page.Crop) return;
+        if (page != Page.Crop || picking) return;
         if (Mouse.current != null)
         {
             Vector2 mouse = Mouse.current.position.ReadValue();
@@ -304,21 +380,23 @@ public class TitlePhotoUploader : MonoBehaviour
                                      0.5f - scale.y * (0.5f - pan.y));
         var rt = RenderTexture.GetTemporary(512, 512, 0, RenderTextureFormat.ARGB32);
         var previous = RenderTexture.active;
+        Texture2D result = null;
         try
         {
             Graphics.Blit(photo, rt, scale, offset);
             RenderTexture.active = rt;
-            var result = new Texture2D(512, 512, TextureFormat.RGBA32, false);
+            result = new Texture2D(512, 512, TextureFormat.RGBA32, false);
             result.ReadPixels(new Rect(0, 0, 512, 512), 0, 0);
             result.Apply();
             return result;
         }
+        catch { if (result != null) Destroy(result); throw; }
         finally { RenderTexture.active = previous; RenderTexture.ReleaseTemporary(rt); }
     }
 
     private void Confirm()
     {
-        if (photo == null || loader == null) return;
+        if (picking || photo == null || loader == null) return;
         Texture2D result = null;
         try
         {
@@ -329,7 +407,7 @@ public class TitlePhotoUploader : MonoBehaviour
             Close();
             target.BeginNewGame(scene);
         }
-        catch (Exception e) { message = e.Message; }
+        catch (Exception) { message = "決定できませんでした。"; }
         finally { if (result != null) Destroy(result); }
     }
 

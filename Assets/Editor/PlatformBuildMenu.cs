@@ -68,3 +68,17 @@ public static class PlatformBuildMenu
         }
     }
 }
+
+// Check the actual build scenes, including disabled objects and nested prefabs.
+internal sealed class OfflineSceneCheck : IProcessSceneWithReport
+{
+    public int callbackOrder => 0;
+
+    public void OnProcessScene(UnityEngine.SceneManagement.Scene scene, BuildReport report)
+    {
+        if (report == null) return;
+        foreach (var root in scene.GetRootGameObjects())
+            if (root.GetComponentInChildren<unityroom.Api.UnityroomApiClient>(true) != null)
+                throw new BuildFailedException($"{scene.path} に UnityroomApiClient が残っています。配布前に外してください。");
+    }
+}

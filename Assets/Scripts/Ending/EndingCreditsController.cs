@@ -22,7 +22,7 @@ public sealed class EndingCreditsController : MonoBehaviour
     private bool completed;
     private RectTransform panel;
     private CanvasGroup panelGroup;
-    private TextMeshProUGUI timeValue, difficultyValue, heightValue, hairValue;
+    private TextMeshProUGUI timeValue, difficultyValue, hairValue;
     private Coroutine reveal;
     private const float DesignScale = 1.92f;
     private static readonly Color Gold = Rgb(0xecd6a4);
@@ -88,7 +88,6 @@ public sealed class EndingCreditsController : MonoBehaviour
         if (panel == null) return;
         timeValue.text = RunSummary.FormatTime(RunSummary.TotalSeconds);
         difficultyValue.text = RunSummary.DifficultyName;
-        heightValue.text = "100%";
         hairValue.text = RunSummary.HairResult;
         panel.gameObject.SetActive(true);
         if (reveal != null) StopCoroutine(reveal);
@@ -101,19 +100,19 @@ public sealed class EndingCreditsController : MonoBehaviour
         if (panel != null || endLabel == null || endLabel.transform.parent == null) return;
         var template = creditsContent != null ? creditsContent.GetComponentInChildren<TextMeshProUGUI>(true) : null;
         var font = serifFont != null ? serifFont : (template != null ? template.font : null);
-        panel = Rect("Clear results", endLabel.transform.parent, new Vector2(430, 408) * DesignScale, Vector2.zero);
+        panel = Rect("Clear results", endLabel.transform.parent, new Vector2(430, 374) * DesignScale, Vector2.zero);
         panel.anchorMin = panel.anchorMax = new Vector2(.763f, .496f);
         panelGroup = panel.gameObject.AddComponent<CanvasGroup>();
 
         // 素材画像の縁に含まれる白いマットを避け、単色の透過形状で描画する。
-        Rounded("Shadow outer", panel, -5, -1, 440, 419, new Color32(10, 16, 12, 45));
-        Rounded("Shadow inner", panel, -2, 1, 434, 414, new Color32(10, 16, 12, 100));
-        Rounded("Surface rim", panel, 0, 0, 430, 408, Rim);
-        Rounded("Surface", panel, 2, 2, 426, 404, Rgb(0x202d26));
-        Rounded("Inner rim", panel, 8, 8, 414, 392, MutedRim);
-        Rounded("Inner surface", panel, 9, 9, 412, 390, Rgb(0x202d26));
+        Rounded("Shadow outer", panel, -5, -1, 440, 385, new Color32(10, 16, 12, 45));
+        Rounded("Shadow inner", panel, -2, 1, 434, 380, new Color32(10, 16, 12, 100));
+        Rounded("Surface rim", panel, 0, 0, 430, 374, Rim);
+        Rounded("Surface", panel, 2, 2, 426, 370, Rgb(0x202d26));
+        Rounded("Inner rim", panel, 8, 8, 414, 358, MutedRim);
+        Rounded("Inner surface", panel, 9, 9, 412, 356, Rgb(0x202d26));
         foreach (var x in new[] { 16f, 408f })
-        foreach (var y in new[] { 16f, 386f })
+        foreach (var y in new[] { 16f, 352f })
             Rounded("Corner stud", panel, x, y, 6, 6, Rim);
 
         DesignText("Chapter", panel, "GAME CLEAR", 13, Gold, 45, 37, 340, 22, font, TextAlignmentOptions.Center, 3);
@@ -124,18 +123,17 @@ public sealed class EndingCreditsController : MonoBehaviour
         Fill(DesignRect("Divider right", panel, 225, 125, 58, 1), Rim);
         Diamond("Divider jewel", panel, 211, 122, 8, Rim);
 
-        Rounded("Results rim", panel, 48, 148, 334, 138, MutedRim);
-        Rounded("Results surface", panel, 49, 149, 332, 136, Rgb(0x16221b));
+        Rounded("Results rim", panel, 48, 148, 334, 104, MutedRim);
+        Rounded("Results surface", panel, 49, 149, 332, 102, Rgb(0x16221b));
         timeValue = Row("総プレイ時間", 0, font);
         difficultyValue = Row("難易度", 1, font);
-        heightValue = Row("進捗", 2, font);
-        hairValue = Row("黄金の髪", 3, font);
+        hairValue = Row("黄金の髪", 2, font);
 
         if (returnToTitleButton != null)
         {
             var buttonRect = (RectTransform)returnToTitleButton.transform;
             buttonRect.SetParent(panel, false);
-            SetDesignRect(buttonRect, 89, 304, 252, 60);
+            SetDesignRect(buttonRect, 89, 270, 252, 60);
             var image = returnToTitleButton.GetComponent<Image>();
             if (image != null)
             {
@@ -166,7 +164,7 @@ public sealed class EndingCreditsController : MonoBehaviour
         float y = 149 + 34 * index;
         DesignText(caption, panel, caption, 16, Gold, 65, y, 155, 34, font, TextAlignmentOptions.Left);
         var value = DesignText(caption + " value", panel, "", 19, Pale, 218, y, 147, 34, font, TextAlignmentOptions.Right);
-        if (index < 3) Fill(DesignRect("Row rule", panel, 61, y + 33, 308, 1), Rgb(0x5d5944));
+        if (index < 2) Fill(DesignRect("Row rule", panel, 61, y + 33, 308, 1), Rgb(0x5d5944));
         return value;
     }
 

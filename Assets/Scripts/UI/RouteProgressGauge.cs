@@ -17,8 +17,8 @@ public sealed class RouteProgressGauge : MonoBehaviour
     [SerializeField] RectTransform[] stageMarkers;
     [SerializeField] RectTransform goalMarker;
     [SerializeField] Stop[] stops;
-    [SerializeField] Color pending = new Color(.56f,.66f,.68f);
-    [SerializeField] Color reached = new Color(1f,.86f,.5f);
+    [SerializeField] Color pending = new Color32(157, 148, 121, 255);
+    [SerializeField] Color reached = new Color32(255, 240, 203, 255);
 
     public float Progress { get; private set; }
 

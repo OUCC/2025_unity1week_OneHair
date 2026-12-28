@@ -1,7 +1,6 @@
 using UnityEngine;
 using TMPro;
 using UnityEngine.InputSystem;
-using unityroom.Api;
 using System.Data.Common;
 using System.Collections;
 
@@ -187,7 +186,6 @@ public class GameManager : MonoBehaviour
 		if (clearUI != null) clearUI.SetActive(true);
 		score = 100;
 		CheckpointData.MarkStageCleared(CheckpointData.ActiveStageId);
-		UnityroomApiClient.Instance.SendScore(1, score, ScoreboardWriteMode.HighScoreDesc);
 	}
 
 	public void GameOver()
@@ -209,7 +207,6 @@ public class GameManager : MonoBehaviour
 		if (gameOverUI != null) gameOverUI.SetActive(true);
 		if (FinUI != null && FinUI.TryGetComponent<GameFinPresentation>(out var presentation))
 			presentation.ShowGameOver();
-		//UnityroomApiClient.Instance.SendScore(1, score, ScoreboardWriteMode.HighScoreDesc);
 	}
 
 	public bool TryReturnToCheckpoint()

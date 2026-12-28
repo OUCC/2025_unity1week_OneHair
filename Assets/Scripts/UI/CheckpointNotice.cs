@@ -8,6 +8,7 @@ public sealed class CheckpointNotice : MonoBehaviour
 	public static CheckpointNotice Instance { get; private set; }
 	private CanvasGroup group;
 	private Coroutine animationRoutine;
+	public bool IsShowing => animationRoutine != null;
 
 	private void OnEnable()
 	{
