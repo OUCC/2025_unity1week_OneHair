@@ -93,6 +93,13 @@ public sealed class StageEnvironmentController : MonoBehaviour
 			controller.effects.PlayOneShot(controller.library.iceBreak, controller.library.iceBreakVolume);
 	}
 
+	public static void PlayCheckpoint()
+	{
+		var controller = Ensure();
+		if (controller.library != null && controller.library.checkpoint != null)
+			controller.effects.PlayOneShot(controller.library.checkpoint, controller.library.checkpointVolume);
+	}
+
 	public void RefreshVolumes()
 	{
 		if (bgm != null) bgm.SetBaseVolume(library != null ? library.bgmVolume : 0.5f);

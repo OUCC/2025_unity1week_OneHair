@@ -9,7 +9,7 @@ public sealed class EndingCreditsController : MonoBehaviour
 {
     [SerializeField] private RectTransform creditsContent;
     [SerializeField] private RectTransform viewport;
-    [SerializeField] private float scrollSpeed = 65f;
+    [SerializeField] private float scrollSpeed = 190f;
     [SerializeField] private GameObject endLabel;
     [SerializeField] private Button returnToTitleButton;
     [SerializeField] private string titleSceneName = "Title";

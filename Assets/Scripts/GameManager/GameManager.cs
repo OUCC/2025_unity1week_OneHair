@@ -179,4 +179,7 @@ public class GameManager : MonoBehaviour
 	{
 		return currentState == GameState.Playing;
 	}
+
+	public bool CanOpenPauseMenu => currentState == GameState.Playing &&
+		(player == null || !player.isDead);
 }

@@ -16,7 +16,6 @@ public class Ikumozai : MonoBehaviour, IItem
 		if (player.currentHP > previousHp)
 			HealBurst.Spawn(player.transform.position + Vector3.up * 0.4f);
 		GetComponent<SpriteRenderer>().enabled = false;
-		GetComponent<Collider2D>().enabled = false;
-		Destroy(gameObject);
+		// チェックポイントの復帰位置とトリガーは取得後も保持する。
 	}
 }

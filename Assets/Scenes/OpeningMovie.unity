@@ -406,6 +406,7 @@ MonoBehaviour:
   endingCreditsController: {fileID: 0}
   gaugeImage: {fileID: 107355621}
   SkipUI: {fileID: 1740185568}
+  skipFont: {fileID: 11400000, guid: eb167588961314a0c847408d3511e304, type: 2}
 --- !u!4 &274132575
 Transform:
   m_ObjectHideFlags: 0

@@ -24,12 +24,15 @@ public sealed class CutSceneController : MonoBehaviour
 	[Header("UI参照")]
 	[SerializeField] private Image gaugeImage;
 	[SerializeField] private GameObject SkipUI;
+	[SerializeField] private TMP_FontAsset skipFont;
 
 	private bool isSkippable;
 	private float currentHoldTime;
 	private bool isCompleted;
 	private bool skipExecuted;
 	private bool touchHeld;
+	private RectTransform skipRect;
+	private int screenWidth, screenHeight;
 	private EndingMovieSequence endingSequence;
 
 	private void Start()
@@ -39,19 +42,43 @@ public sealed class CutSceneController : MonoBehaviour
 		isSkippable = endingSequence != null || PlayerPrefs.GetInt(GameClearedKey, 0) == 1;
 		if (SkipUI != null) SkipUI.SetActive(isSkippable);
 		if (gaugeImage != null) gaugeImage.fillAmount = 0f;
-		if (Application.platform == RuntimePlatform.Android && SkipUI != null)
+		if (SkipUI == null) return;
+		bool touch = Application.platform == RuntimePlatform.Android ||
+		             Application.platform == RuntimePlatform.IPhonePlayer;
+		skipRect = SkipUI.GetComponent<RectTransform>();
+		if (skipRect == null) return;
+		var oldLabel = SkipUI.GetComponentInChildren<TMP_Text>(true);
+		var font = skipFont != null ? skipFont : oldLabel != null ? oldLabel.font : null;
+		gaugeImage = CutsceneSkipStyle.Build(skipRect, font, touch);
+		PositionSkipUI(touch);
+		if (touch)
 		{
-			if (EventSystem.current == null)
-				new GameObject("Movie Touch EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
-			var hitArea = SkipUI.AddComponent<Image>();
-			hitArea.color = Color.clear;
-			hitArea.raycastTarget = true;
-			SkipUI.AddComponent<SkipHoldArea>().Initialize(this);
-			foreach (var label in SkipUI.GetComponentsInChildren<TMP_Text>(true))
-				if (label.text.Contains("スキップ")) label.text = "長押しでスキップ";
-			foreach (var label in SkipUI.GetComponentsInChildren<Text>(true))
-				if (label.text.Contains("スキップ")) label.text = "長押しでスキップ";
+			var events = EventSystem.current;
+			if (events == null)
+				events = new GameObject("Movie Touch EventSystem", typeof(EventSystem)).GetComponent<EventSystem>();
+			var input = events.GetComponent<InputSystemUIInputModule>();
+			if (input == null) input = events.gameObject.AddComponent<InputSystemUIInputModule>();
+			if (input.actionsAsset == null) input.AssignDefaultActions();
+			var legacy = events.GetComponent<StandaloneInputModule>();
+			if (legacy != null) legacy.enabled = false;
+			var canvas = skipRect.GetComponentInParent<Canvas>();
+			if (canvas != null && canvas.GetComponent<GraphicRaycaster>() == null)
+				canvas.gameObject.AddComponent<GraphicRaycaster>();
+			var area = SkipUI.GetComponent<SkipHoldArea>();
+			if (area == null) area = SkipUI.AddComponent<SkipHoldArea>();
+			area.Initialize(this);
 		}
+	}
+
+	private void PositionSkipUI(bool touch)
+	{
+		if (skipRect == null) return;
+		var canvas = skipRect.GetComponentInParent<Canvas>();
+		float scale = canvas != null ? Mathf.Max(.01f, canvas.scaleFactor) : 1f;
+		Rect safe = touch ? Screen.safeArea : new Rect(0, 0, Screen.width, Screen.height);
+		skipRect.anchoredPosition = new Vector2(32 + safe.xMin / scale, 24 + safe.yMin / scale);
+		screenWidth = Screen.width;
+		screenHeight = Screen.height;
 	}
 
 	// 任意画像を使う場合は、主人公を二人称で語る。
@@ -77,6 +104,8 @@ public sealed class CutSceneController : MonoBehaviour
 
 	private void Update()
 	{
+		if (skipRect != null && (screenWidth != Screen.width || screenHeight != Screen.height))
+			PositionSkipUI(Application.platform == RuntimePlatform.Android || Application.platform == RuntimePlatform.IPhonePlayer);
 		if (!isSkippable || skipExecuted) return;
 
 		if (touchHeld || (Keyboard.current != null && Keyboard.current.sKey.isPressed))

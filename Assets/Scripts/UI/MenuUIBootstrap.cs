@@ -175,6 +175,23 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 
 	private void Update()
 	{
+		if (pausePanel != null && GameManager.Instance != null)
+		{
+			bool canPause = GameManager.Instance.CanOpenPauseMenu;
+			if (menuButton != null && menuButton.gameObject.activeSelf != canPause)
+				menuButton.gameObject.SetActive(canPause);
+			if (!canPause)
+			{
+				if (isPaused)
+				{
+					if (settingsPanel != null) settingsPanel.SetActive(false);
+					if (travelPanel != null) travelPanel.SetActive(false);
+					if (confirmPanel != null) confirmPanel.SetActive(false);
+					SetPaused(false);
+				}
+				return;
+			}
+		}
 		bool keyboard = Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
 		bool gamepad = Gamepad.current != null && Gamepad.current.startButton.wasPressedThisFrame;
 		if (!keyboard && !gamepad) return;
@@ -203,6 +220,7 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 
 	private void TogglePause()
 	{
+		if (GameManager.Instance != null && !GameManager.Instance.CanOpenPauseMenu) return;
 		if (settingsPanel != null && settingsPanel.activeSelf) return;
 		if (travelPanel != null && travelPanel.activeSelf) return;
 		if (confirmPanel != null && confirmPanel.activeSelf) return;
@@ -211,6 +229,7 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 
 	public void PauseForMobileInterruption()
 	{
+		if (GameManager.Instance != null && !GameManager.Instance.CanOpenPauseMenu) return;
 		if (pausePanel != null && !isPaused) SetPaused(true);
 	}
 

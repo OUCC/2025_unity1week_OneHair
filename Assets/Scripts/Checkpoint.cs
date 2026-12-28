@@ -13,14 +13,22 @@ public sealed class CheckPoint : MonoBehaviour
 	public string PointId => string.IsNullOrWhiteSpace(checkpointId) ? gameObject.name : checkpointId.Trim();
 	public int Order => checkpointOrder;
 
+	private void Awake()
+	{
+		if (cheackpointSource != null)
+			GameAudioSettings.Register(cheackpointSource, GameAudioChannel.Effects);
+	}
+
 	private void OnTriggerEnter2D(Collider2D other)
 	{
-		if (other.GetComponentInParent<Player>() == null) return;
+		var player = other.GetComponentInParent<Player>();
+		if (player == null || player.isDead) return;
 		var gm = GameManager.Instance;
 		if (gm == null) return;
 		if (!CheckpointData.SavePoint(StageId, PointId, StageStartPoint.GetOrder(StageId), checkpointOrder, transform.position, gm.time)) return;
 		gm.CheckPointPos = transform.position;
-		if (cheackpointSource != null) cheackpointSource.Play();
+		if (cheackpointSource != null && cheackpointSource.clip != null) cheackpointSource.Play();
+		else StageEnvironmentController.PlayCheckpoint();
 		if (CheckpointNotice.Instance != null) CheckpointNotice.Instance.Show();
 		else if (CheackEffect != null)
 		{

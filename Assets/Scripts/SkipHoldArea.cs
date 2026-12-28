@@ -23,6 +23,16 @@ public sealed class SkipHoldArea : MonoBehaviour, IPointerDownHandler, IPointerU
 
 	private void OnDisable() => Release();
 
+	private void OnApplicationFocus(bool focused)
+	{
+		if (!focused) Release();
+	}
+
+	private void OnApplicationPause(bool paused)
+	{
+		if (paused) Release();
+	}
+
 	private void Release()
 	{
 		pointer = int.MinValue;

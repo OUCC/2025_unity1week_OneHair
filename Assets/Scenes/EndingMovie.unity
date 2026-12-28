@@ -460,6 +460,7 @@ MonoBehaviour:
   endingCreditsController: {fileID: 0}
   gaugeImage: {fileID: 107355621}
   SkipUI: {fileID: 1740185568}
+  skipFont: {fileID: 11400000, guid: eb167588961314a0c847408d3511e304, type: 2}
 --- !u!4 &274132575
 Transform:
   m_ObjectHideFlags: 0
@@ -501,9 +502,10 @@ MonoBehaviour:
   loopZoom: 1.1
   loopHairOffsetX: -0.14
   loopHairOffsetY: 0
-  crossfadeSeconds: 1.5
+  crossfadeSeconds: 0.65
   letterboxHeight: 0.095
-  stillHoldSeconds: 2
+  stillHoldSeconds: 0.25
+  creditsAdvanceSeconds: 3
   movieVolume: 1
 --- !u!328 &274132577
 VideoPlayer:
@@ -2046,7 +2048,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EndingCreditsController
   creditsContent: {fileID: 635708837}
   viewport: {fileID: 1561143076}
-  scrollSpeed: 100
+  scrollSpeed: 190
   endLabel: {fileID: 577790747}
   returnToTitleButton: {fileID: 725218360}
   titleSceneName: Title

@@ -20,9 +20,10 @@ public sealed class EndingMovieSequence : MonoBehaviour
     [SerializeField, Range(1f, 1.6f)] private float loopZoom = 1.1f;
     [SerializeField, Range(-.25f, .25f)] private float loopHairOffsetX = -.14f;
     [SerializeField, Range(-.15f, .15f)] private float loopHairOffsetY = 0f;
-    [SerializeField, Min(.1f)] private float crossfadeSeconds = 1.5f;
+    [SerializeField, Min(.1f)] private float crossfadeSeconds = .65f;
     [SerializeField, Range(0f, .2f)] private float letterboxHeight = .095f;
-    [SerializeField, Min(0f)] private float stillHoldSeconds = 2f;
+    [SerializeField, Min(0f)] private float stillHoldSeconds = .25f;
+    [SerializeField, Min(0f)] private float creditsAdvanceSeconds = 3f;
     [SerializeField, Range(0f, 1f)] private float movieVolume = 1f;
 
     private VideoPlayer loopPlayer;
@@ -32,7 +33,7 @@ public sealed class EndingMovieSequence : MonoBehaviour
     private AudioSource movieAudio;
     private AudioSource bgmAudio;
     private Coroutine routine;
-    private bool finished, mainEnded;
+    private bool finished, mainEnded, creditsStarted;
     private string mainError;
     private RectTransform topMatte, bottomMatte;
     private int matteWidth, matteHeight;
@@ -266,9 +267,6 @@ public sealed class EndingMovieSequence : MonoBehaviour
         player.renderMode = VideoRenderMode.RenderTexture;
         player.targetTexture = target;
         CreateMainLayer();
-        var faceOverlay = GetComponent<EndingMovieFaceOverlay>();
-        if (faceOverlay == null) faceOverlay = gameObject.AddComponent<EndingMovieFaceOverlay>();
-        faceOverlay.Initialize(player, mainImage);
         ConfigureMainAudio();
         PrepareLoop();
         CreateLetterbox();
@@ -289,8 +287,10 @@ public sealed class EndingMovieSequence : MonoBehaviour
         player.Play();
         double length = player.length;
         deadline = Time.unscaledTime + (float)length + 15f;
+        double creditsStart = System.Math.Max(0, length + crossfadeSeconds + stillHoldSeconds - creditsAdvanceSeconds);
         while (!finished && !mainEnded && mainError == null && Time.unscaledTime < deadline)
         {
+            if (player.time >= creditsStart) BeginCredits();
             // 終端直前にも保存し、デコーダーが停止時にテクスチャを消す場合に備える。
             if (player.time >= length - 2.0 / System.Math.Max(1.0, player.frameRate))
                 FreezeMain();
@@ -384,7 +384,9 @@ public sealed class EndingMovieSequence : MonoBehaviour
 
     private void BeginCredits()
     {
-        if (!finished && credits != null) credits.StartCredits();
+        if (finished || creditsStarted || credits == null) return;
+        creditsStarted = true;
+        credits.StartCredits();
     }
 
     public void SkipToEnd()

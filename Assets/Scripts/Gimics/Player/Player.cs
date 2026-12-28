@@ -61,6 +61,14 @@ public class Player : MonoBehaviour
 	[SerializeField] private GameObject jumpEffectPrefab;
 	[SerializeField] private GameObject extendEffectPrefab;
 	[SerializeField] private GameObject grappleHitEffectPrefab;
+	[Header("Hair Feedback")]
+	[SerializeField] private AudioClip grappleClickClip;
+	[SerializeField, Range(0f, 1f)] private float grappleClickVolume = 0.65f;
+	[SerializeField, Min(0.01f)] private float releaseSettleTime = 0.16f;
+	[SerializeField, Min(0f)] private float speedBend = 0.055f;
+	private float attachVisualTime;
+	private float releaseVisualTime;
+	private Vector2 releaseOffset;
 
 	// =====================
 	// 内部
@@ -204,6 +212,8 @@ public class Player : MonoBehaviour
 
 	void Start()
 	{
+		if (grappleClickClip == null)
+			grappleClickClip = Resources.Load<AudioClip>("FeelAudio/GrappleClick");
 		GameAudioSettings.Register(sfxSource, GameAudioChannel.Effects);
 		GameAudioSettings.Register(grappleLoopSource, GameAudioChannel.Effects);
 		GameAudioSettings.SetSourceGain(grappleLoopSource, grappleVolume * grappleBoost);
@@ -485,6 +495,11 @@ public class Player : MonoBehaviour
 		isGrappling = true;
 		isExtending = false;
 		grapplePoint = point;
+		attachVisualTime = 0f;
+		releaseVisualTime = 0f;
+		if (sfxSource != null && grappleClickClip != null)
+			sfxSource.PlayOneShot(grappleClickClip, grappleClickVolume);
+		HairContactPulse.Spawn(point, (point - GetRootPos()).normalized);
 		grappleTarget = hitObject.transform;
 		grappleLocalPoint = grappleTarget.InverseTransformPoint(point);
 		grappledBreakable = hitObject.GetComponentInParent<BreakableDamageObject>();
@@ -557,6 +572,13 @@ public class Player : MonoBehaviour
 
 	void ResetGrapple()
 	{
+		if (isGrappling && !isDead && grappleTarget != null)
+		{
+			Vector2 tip = grappleTarget.TransformPoint(grappleLocalPoint);
+			Vector2 restTip = GetRootPos() + (Vector2)transform.up * minLength;
+			releaseOffset = Vector2.ClampMagnitude(tip - restTip, maxLength);
+			releaseVisualTime = releaseSettleTime;
+		}
 		grappledBreakable?.SetHairStuck(this, false);
 		grappledBreakable = null;
 		if (grappleLoopSource != null && grappleLoopSource.isPlaying)
@@ -649,9 +671,11 @@ public class Player : MonoBehaviour
 			else
 			{
 				grapplePoint = grappleTarget.TransformPoint(grappleLocalPoint);
-				hairRenderer.positionCount = 2;
-				hairRenderer.SetPosition(0, root);
-				hairRenderer.SetPosition(1, grapplePoint);
+				// 接触直後は直線を張り、残りのたわみだけを減衰させる。
+				attachVisualTime += Time.deltaTime;
+				float taut = Mathf.Clamp01(attachVisualTime / 0.075f);
+				float slack = (1f - taut) * (1f - taut) * 0.09f;
+				DrawHairCurve(root, grapplePoint, Vector2.down * slack);
 				return;
 			}
 		}
@@ -672,9 +696,36 @@ public class Player : MonoBehaviour
 		}
 		else
 		{
-			hairRenderer.positionCount = 2;
-			hairRenderer.SetPosition(0, root);
-			hairRenderer.SetPosition(1, defaultTip);
+			Vector2 tip = defaultTip;
+			if (!isDead && releaseVisualTime > 0f)
+			{
+				float t = Mathf.Clamp01(releaseVisualTime / Mathf.Max(0.01f, releaseSettleTime));
+				tip += releaseOffset * (t * t);
+				releaseVisualTime = Mathf.Max(0f, releaseVisualTime - Time.deltaTime);
+			}
+			Vector2 bend = Vector2.zero;
+			if (!isDead && rb != null)
+			{
+				Vector2 velocity = rb.linearVelocity;
+				// 先端自体を進行方向の後ろへ流し、根元は頭に固定する。
+				Vector2 tipDrift = Vector2.ClampMagnitude(-velocity * speedBend * 2f, 0.7f);
+				tip += tipDrift;
+				bend = -tipDrift * 0.2f;
+			}
+			DrawHairCurve(root, tip, bend);
+		}
+	}
+
+	// 描画だけを曲げる。ジョイントの接続点と物理判定は変更しない。
+	void DrawHairCurve(Vector2 root, Vector2 tip, Vector2 bend)
+	{
+		const int points = 9;
+		hairRenderer.positionCount = points;
+		for (int i = 0; i < points; i++)
+		{
+			float t = i / (float)(points - 1);
+			Vector2 p = Vector2.Lerp(root, tip, t) + bend * (4f * t * (1f - t));
+			hairRenderer.SetPosition(i, p);
 		}
 	}
 
@@ -917,6 +968,7 @@ public class Player : MonoBehaviour
 
 	public void Respawn()
 	{
+		releaseVisualTime = 0f;
 		if (deathCoroutine != null)
 		{
 			StopCoroutine(deathCoroutine);

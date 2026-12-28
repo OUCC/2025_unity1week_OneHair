@@ -32,6 +32,8 @@ public sealed class StageAudioLibrary : ScriptableObject
 
 	public AudioClip globalBgm;
 	public AudioClip iceBreak;
+	public AudioClip checkpoint;
+	[Range(0f, 1f)] public float checkpointVolume = 0.5f;
 	public StageAmbience[] stageAmbiences;
 	[Range(0f, 1f)] public float bgmVolume = 0.5f;
 	[Range(0f, 1f)] public float iceBreakVolume = 0.7f;
