@@ -13,6 +13,7 @@ public sealed class SwitchPulse : MonoBehaviour
     {
         pressed = value;
         EnsureLens();
+        ApplyColor(1);
     }
 
     void EnsureLens()

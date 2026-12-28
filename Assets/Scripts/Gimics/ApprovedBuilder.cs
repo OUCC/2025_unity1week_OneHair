@@ -42,7 +42,12 @@ public static class ApprovedBuilder
     static Rigidbody2D Body(Transform t,bool moving){var b=t.gameObject.AddComponent<Rigidbody2D>();b.bodyType=moving?RigidbodyType2D.Kinematic:RigidbodyType2D.Static;if(moving)b.interpolation=RigidbodyInterpolation2D.Interpolate;return b;}
     static Rigidbody2D Box(string n,float x,float y,float w,float h,string art,Color color,out SpriteRenderer lamp){var t=Child(parent,n,x,y);var c=t.gameObject.AddComponent<BoxCollider2D>();c.size=new Vector2(w,h);lamp=Paint(t,art,w,h,color);return Body(t,false);}
     static Rigidbody2D Door(float x,float y,float w){return Box("Gate",x,y,w,1.3f,"shutter",new Color(1,.75f,.4f),out _);}
-    static Rigidbody2D Button(float x,float y,out SpriteRenderer lamp){return Box("Button",x,y,1.2f,1.2f,"button",Color.white,out lamp);}
+    static Rigidbody2D Button(float x,float y,out SpriteRenderer lamp){
+        var t=Child(parent,"Button",x,y);
+        t.gameObject.AddComponent<CircleCollider2D>().radius=.6f;
+        lamp=Paint(t,"button",1.2f,1.2f,Color.white);
+        return Body(t,false);
+    }
     static void Belt(float x,float y,float w,float angle,float speed){var t=Child(parent,"Conveyor",x,y);t.localRotation=Quaternion.Euler(0,0,angle);var c=t.gameObject.AddComponent<BoxCollider2D>();c.size=new Vector2(w,1);Body(t,false);Paint(t,"belt",w,1,Color.white);var m=t.gameObject.AddComponent<ApprovedMotion>();m.kind=ApprovedMotion.Kind.Belt;m.speed=speed;m.beltLength=w;m.markings=new Transform[Mathf.Max(2,Mathf.RoundToInt(w))];for(int i=0;i<m.markings.Length;i++)m.markings[i]=Paint(t,"arrow",.45f,.27f,Color.white).transform;}
     static Rigidbody2D Gear(float x,float y,float d,float speed)
     {

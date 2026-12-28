@@ -2850,8 +2850,8 @@ Transform:
   - {fileID: 7791608680759459444}
   m_Father: {fileID: 3640067235584881530}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!61 &3279407953130871959
-BoxCollider2D:
+--- !u!58 &3279407953130871959
+CircleCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -2885,17 +2885,7 @@ BoxCollider2D:
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
-  m_SpriteTilingProperty:
-    border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0, y: 0}
-    oldSize: {x: 0, y: 0}
-    newSize: {x: 0, y: 0}
-    adaptiveTilingThreshold: 0
-    drawMode: 0
-    adaptiveTiling: 0
-  m_AutoTiling: 0
-  m_Size: {x: 1.2, y: 1.2}
-  m_EdgeRadius: 0
+  m_Radius: 0.6
 --- !u!50 &58498809773897213
 Rigidbody2D:
   serializedVersion: 5
@@ -3959,8 +3949,8 @@ Transform:
   - {fileID: 1295971441813161331}
   m_Father: {fileID: 1173757067258074609}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!61 &4619281842548989487
-BoxCollider2D:
+--- !u!58 &4619281842548989487
+CircleCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -3994,17 +3984,7 @@ BoxCollider2D:
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
-  m_SpriteTilingProperty:
-    border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0, y: 0}
-    oldSize: {x: 0, y: 0}
-    newSize: {x: 0, y: 0}
-    adaptiveTilingThreshold: 0
-    drawMode: 0
-    adaptiveTiling: 0
-  m_AutoTiling: 0
-  m_Size: {x: 1.2, y: 1.2}
-  m_EdgeRadius: 0
+  m_Radius: 0.6
 --- !u!50 &1844610133043092110
 Rigidbody2D:
   serializedVersion: 5
@@ -9920,8 +9900,8 @@ Transform:
   - {fileID: 5633464960657089385}
   m_Father: {fileID: 1173757067258074609}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!61 &404658089334344670
-BoxCollider2D:
+--- !u!58 &404658089334344670
+CircleCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -9955,17 +9935,7 @@ BoxCollider2D:
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
-  m_SpriteTilingProperty:
-    border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0, y: 0}
-    oldSize: {x: 0, y: 0}
-    newSize: {x: 0, y: 0}
-    adaptiveTilingThreshold: 0
-    drawMode: 0
-    adaptiveTiling: 0
-  m_AutoTiling: 0
-  m_Size: {x: 1.2, y: 1.2}
-  m_EdgeRadius: 0
+  m_Radius: 0.6
 --- !u!50 &4552632486224612705
 Rigidbody2D:
   serializedVersion: 5
@@ -14550,8 +14520,8 @@ Transform:
   - {fileID: 1816774273829706079}
   m_Father: {fileID: 3640067235584881530}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!61 &4680281799124729668
-BoxCollider2D:
+--- !u!58 &4680281799124729668
+CircleCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -14585,17 +14555,7 @@ BoxCollider2D:
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
-  m_SpriteTilingProperty:
-    border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0, y: 0}
-    oldSize: {x: 0, y: 0}
-    newSize: {x: 0, y: 0}
-    adaptiveTilingThreshold: 0
-    drawMode: 0
-    adaptiveTiling: 0
-  m_AutoTiling: 0
-  m_Size: {x: 1.2, y: 1.2}
-  m_EdgeRadius: 0
+  m_Radius: 0.6
 --- !u!50 &2316827623907376025
 Rigidbody2D:
   serializedVersion: 5
@@ -17310,8 +17270,8 @@ Transform:
   - {fileID: 5929763350876129702}
   m_Father: {fileID: 2967159341004230346}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!61 &5954508888302014596
-BoxCollider2D:
+--- !u!58 &5954508888302014596
+CircleCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -17345,17 +17305,7 @@ BoxCollider2D:
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
-  m_SpriteTilingProperty:
-    border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0, y: 0}
-    oldSize: {x: 0, y: 0}
-    newSize: {x: 0, y: 0}
-    adaptiveTilingThreshold: 0
-    drawMode: 0
-    adaptiveTiling: 0
-  m_AutoTiling: 0
-  m_Size: {x: 1.2, y: 1.2}
-  m_EdgeRadius: 0
+  m_Radius: 0.6
 --- !u!50 &3114821805561828036
 Rigidbody2D:
   serializedVersion: 5
@@ -22666,8 +22616,8 @@ Transform:
   - {fileID: 7914640850324470184}
   m_Father: {fileID: 2967159341004230346}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!61 &694385350976647509
-BoxCollider2D:
+--- !u!58 &694385350976647509
+CircleCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -22701,17 +22651,7 @@ BoxCollider2D:
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
-  m_SpriteTilingProperty:
-    border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0, y: 0}
-    oldSize: {x: 0, y: 0}
-    newSize: {x: 0, y: 0}
-    adaptiveTilingThreshold: 0
-    drawMode: 0
-    adaptiveTiling: 0
-  m_AutoTiling: 0
-  m_Size: {x: 1.2, y: 1.2}
-  m_EdgeRadius: 0
+  m_Radius: 0.6
 --- !u!50 &3966504817539784351
 Rigidbody2D:
   serializedVersion: 5
@@ -25945,8 +25885,8 @@ Transform:
   - {fileID: 797401923084010247}
   m_Father: {fileID: 2060867792849256418}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!61 &1703939458465073242
-BoxCollider2D:
+--- !u!58 &1703939458465073242
+CircleCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -25980,17 +25920,7 @@ BoxCollider2D:
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
-  m_SpriteTilingProperty:
-    border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0, y: 0}
-    oldSize: {x: 0, y: 0}
-    newSize: {x: 0, y: 0}
-    adaptiveTilingThreshold: 0
-    drawMode: 0
-    adaptiveTiling: 0
-  m_AutoTiling: 0
-  m_Size: {x: 1.2, y: 1.2}
-  m_EdgeRadius: 0
+  m_Radius: 0.6
 --- !u!50 &3213340614953563053
 Rigidbody2D:
   serializedVersion: 5

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>ニューゲームからの累積時間と最高到達高度を保持する。</summary>
+/// <summary>ニューゲームからのプレイ記録を保持する。</summary>
 public sealed class RunSummary : MonoBehaviour
 {
 	private const string HairKey = "Run.GoldHair";
@@ -20,10 +20,14 @@ public sealed class RunSummary : MonoBehaviour
 		return true;
 	}
 
+	private const string LostHairsKey = "Run.LostHairs";
+	private const string GrapplesKey = "Run.Grapples";
 	private const string TimeKey = "Run.TotalSeconds";
 	private const string HeightKey = "Run.MaxMeters";
 	private const string DifficultyKey = "Run.Difficulty";
 	private static RunSummary instance;
+	private int lostHairs;
+	private int grapples;
 	private float seconds;
 	private float meters;
 	private int difficulty = 2;
@@ -31,6 +35,8 @@ public sealed class RunSummary : MonoBehaviour
 	private bool running;
 	private bool hasRun;
 
+	public static int LostHairs => Ensure().lostHairs;
+	public static int Grapples => Ensure().grapples;
 	public static float TotalSeconds => instance != null ? instance.seconds : PlayerPrefs.GetFloat(TimeKey);
 	public static float MaxMeters => instance != null ? instance.meters : PlayerPrefs.GetFloat(HeightKey);
 	public static int Difficulty => instance != null ? instance.difficulty : PlayerPrefs.GetInt(DifficultyKey, 2);
@@ -52,6 +58,8 @@ public sealed class RunSummary : MonoBehaviour
 		hasRun = PlayerPrefs.HasKey(TimeKey);
 		foreach (string id in PlayerPrefs.GetString(HairKey).Split(','))
 			if (id.Length > 0) collected.Add(id);
+		lostHairs = PlayerPrefs.GetInt(LostHairsKey);
+		grapples = PlayerPrefs.GetInt(GrapplesKey);
 		seconds = PlayerPrefs.GetFloat(TimeKey);
 		meters = PlayerPrefs.GetFloat(HeightKey);
 		difficulty = PlayerPrefs.GetInt(DifficultyKey, PlayerPrefs.GetInt("Difficulty", 2));
@@ -62,6 +70,7 @@ public sealed class RunSummary : MonoBehaviour
 	{
 		var run = Ensure();
 		run.collected.Clear();
+		run.lostHairs = run.grapples = 0;
 		PlayerPrefs.DeleteKey(HairKey);
 		run.seconds = 0f;
 		run.hasRun = true;
@@ -77,12 +86,15 @@ public sealed class RunSummary : MonoBehaviour
 		if (instance != null)
 		{
 			instance.collected.Clear();
+			instance.lostHairs = instance.grapples = 0;
 			instance.running = false;
 			instance.hasRun = false;
 			instance.seconds = instance.meters = instance.saveTimer = 0f;
 			instance.difficulty = 2;
 		}
 		PlayerPrefs.DeleteKey(HairKey);
+		PlayerPrefs.DeleteKey(LostHairsKey);
+		PlayerPrefs.DeleteKey(GrapplesKey);
 		PlayerPrefs.DeleteKey(TimeKey);
 		PlayerPrefs.DeleteKey(HeightKey);
 		PlayerPrefs.DeleteKey(DifficultyKey);
@@ -105,6 +117,18 @@ public sealed class RunSummary : MonoBehaviour
 	}
 
 	public static void SaveProgress() => Ensure().Save();
+
+	public static void RecordHairLoss()
+	{
+		if (instance == null || !instance.running) return;
+		instance.lostHairs++;
+		instance.Save();
+	}
+
+	public static void RecordGrapple()
+	{
+		if (instance != null && instance.running) instance.grapples++;
+	}
 
 	public static void RecordHeight(float height)
 	{
@@ -147,6 +171,8 @@ public sealed class RunSummary : MonoBehaviour
 	private void Save()
 	{
 		if (!hasRun) return;
+		PlayerPrefs.SetInt(LostHairsKey, lostHairs);
+		PlayerPrefs.SetInt(GrapplesKey, grapples);
 		PlayerPrefs.SetFloat(TimeKey, seconds);
 		PlayerPrefs.SetFloat(HeightKey, meters);
 		PlayerPrefs.SetInt(DifficultyKey, difficulty);

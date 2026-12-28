@@ -93,6 +93,15 @@ public sealed class GateStatusDisplay : MonoBehaviour
     public void Click() { if (audioSource && switchSound) audioSource.PlayOneShot(switchSound); }
     public void OpenSound() { if (audioSource && gateSound) audioSource.PlayOneShot(gateSound); }
 
+    public void ResetDisplay(int count, float seconds)
+    {
+        // Both door pairs can be retracting at the same time.
+        StopAllCoroutines();
+        if (audioSource) audioSource.Stop();
+        if (tickSource) tickSource.Stop();
+        Show(count, seconds, 1f, false, false);
+    }
+
     public void OpenDoors(Rigidbody2D[] doors)
     {
         if (doors != null && doors.Length > 0) StartCoroutine(Retract(doors));

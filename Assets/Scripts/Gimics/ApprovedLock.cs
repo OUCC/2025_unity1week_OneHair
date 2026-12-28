@@ -18,13 +18,21 @@ public sealed class ApprovedLock : MonoBehaviour
     int mask;
     double end;
     Vector3 meterSize;
+    bool meterActive;
+    readonly System.Collections.Generic.List<(Transform door, Vector3 position, Vector3 scale, bool active)> closedDoors = new();
     GateStatusDisplay display;
     bool DoubleGate => finalDoors!=null && finalDoors.Length>0;
 
     void Awake()
     {
         display=GetComponent<GateStatusDisplay>();
-        if(meter) meterSize=meter.localScale;
+        if(meter)
+        {
+            meterSize=meter.localScale;
+            meterActive=meter.gameObject.activeSelf;
+        }
+        RememberDoors(firstDoors);
+        RememberDoors(finalDoors);
         if(buttons==null || buttons.Length==0 || buttons.Length>30 ||
            lamps==null || lamps.Length!=buttons.Length || firstCount<1 || firstCount>buttons.Length)
         {
@@ -47,6 +55,45 @@ public sealed class ApprovedLock : MonoBehaviour
                 if(gear && lamps[i]!=gear && lamps[i].sortingLayerID==gear.sortingLayerID)
                     lamps[i].sortingOrder=Mathf.Max(lamps[i].sortingOrder,gear.sortingOrder+1);
             }
+        }
+        Refresh();
+    }
+
+    void RememberDoors(Rigidbody2D[] doors)
+    {
+        if(doors==null) return;
+        foreach(var body in doors)
+        {
+            if(!body) continue;
+            var door=body.transform;
+            closedDoors.Add((door,door.localPosition,door.localScale,door.gameObject.activeSelf));
+        }
+    }
+
+    public static void ResetAll()
+    {
+        foreach(var puzzle in FindObjectsByType<ApprovedLock>(FindObjectsSortMode.None))
+            if(puzzle.isActiveAndEnabled) puzzle.ResetPuzzle();
+    }
+
+    void ResetPuzzle()
+    {
+        if(display) display.ResetDisplay(buttons.Length,seconds);
+        mask=0;
+        end=0;
+        FirstOpened=false;
+        Completed=false;
+        foreach(var state in closedDoors)
+        {
+            if(!state.door) continue;
+            state.door.localPosition=state.position;
+            state.door.localScale=state.scale;
+            state.door.gameObject.SetActive(state.active);
+        }
+        if(meter)
+        {
+            meter.localScale=meterSize;
+            meter.gameObject.SetActive(meterActive);
         }
         Refresh();
     }

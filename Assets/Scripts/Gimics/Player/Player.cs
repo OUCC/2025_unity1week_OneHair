@@ -657,6 +657,7 @@ public class Player : MonoBehaviour
 	void StartGrapple(Vector2 point, GameObject hitObject)
 	{
 		isGrappling = true;
+		RunSummary.RecordGrapple();
 		isExtending = false;
 		UpdatePullingVoice(true);
 		grapplePoint = point;
@@ -1274,6 +1275,7 @@ public class Player : MonoBehaviour
 	{
 		if (_isDead) return;
 		_isDead = true;
+		RunSummary.RecordHairLoss();
 		ResetHeadFeedback();
 		if (pullingVoiceSource != null) pullingVoiceSource.Stop();
 
@@ -1526,6 +1528,7 @@ public class Player : MonoBehaviour
 		currentHP = maxHP;
 		ResetGrapple();
 		BreakableDamageObject.ResetAll();
+		ApprovedLock.ResetAll();
 		UpdateHP();
 
 		SnapToNeutralFace();

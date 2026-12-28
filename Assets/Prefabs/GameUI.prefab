@@ -4643,6 +4643,7 @@ MonoBehaviour:
   strand: {fileID: -4570423331026339994, guid: da2083538270a4acda12edae582010e5, type: 3}
   counter: {fileID: 8530100000000000043}
   notice: {fileID: 8530100000000000063}
+  noticeFontSource: {fileID: 12800000, guid: e87ec9efd6b844764aa4763cf45caca4, type: 3}
   banner: {fileID: 8530100000000000054}
   milestoneSound: {fileID: 8300000, guid: e65925f27f8b494397afdcfcacf4b72d, type: 3}
 --- !u!1 &8530100000000000010

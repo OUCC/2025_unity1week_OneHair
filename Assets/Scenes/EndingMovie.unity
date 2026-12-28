@@ -777,7 +777,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4288993004
-  m_fontColor: {r: 0.9254902, g: 0.83921569, b: 0.64313725, a: 1}
+  m_fontColor: {r: 0.9254902, g: 0.8392157, b: 0.6431373, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -1001,7 +1001,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4291555583
-  m_fontColor: {r: 1, g: 0.94117647, b: 0.79607843, a: 1}
+  m_fontColor: {r: 1, g: 0.9411765, b: 0.79607844, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -1297,7 +1297,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cee75ae9c338f48f29aca832a650f320, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ButtonSE
-  clip: {fileID: 8300000, guid: edf5b443ba4d3458aac15284325ce896, type: 3}
   volume: 0.13
 --- !u!1 &902171359
 GameObject:
@@ -1441,7 +1440,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4280692000
-  m_fontColor: {r: 0.1254902, g: 0.17647059, b: 0.14901961, a: 1}
+  m_fontColor: {r: 0.1254902, g: 0.1764706, b: 0.14901961, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -2196,7 +2195,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4288993004
-  m_fontColor: {r: 0.9254902, g: 0.83921569, b: 0.64313725, a: 1}
+  m_fontColor: {r: 0.9254902, g: 0.8392157, b: 0.6431373, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:

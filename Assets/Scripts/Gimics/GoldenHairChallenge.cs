@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.TextCore.LowLevel;
 
 // Player.LateUpdate が描画した曲線をそのまま取得判定に使う。
 [DefaultExecutionOrder(100)]
@@ -9,6 +10,8 @@ public sealed class GoldenHairChallenge : MonoBehaviour
     [SerializeField] Sprite strand;
     [SerializeField] TextMeshProUGUI counter;
     [SerializeField] TextMeshProUGUI notice;
+    [SerializeField] Font noticeFontSource;
+    TMP_FontAsset noticeFont;
     [SerializeField] CanvasGroup banner;
     [SerializeField] AudioClip milestoneSound;
 
@@ -44,12 +47,28 @@ public sealed class GoldenHairChallenge : MonoBehaviour
             return;
         }
         body = player.GetComponent<Collider2D>();
+        PrepareNoticeFont();
         counter.text = RunSummary.HairResult;
         remaining.AddRange(FindObjectsByType<GoldenHairPlacement>(FindObjectsInactive.Include, FindObjectsSortMode.None));
         Total = remaining.Count;
         foreach (var hair in remaining)
             hair.SetCollected(RunSummary.HasHair(hair.Id));
         remaining.RemoveAll(hair => RunSummary.HasHair(hair.Id));
+    }
+
+    void PrepareNoticeFont()
+    {
+        if (!noticeFontSource) return;
+        // 共有アトラスは文字間の余白がないため、通知用に余白付きのSDFを作る。
+        noticeFont = TMP_FontAsset.CreateFontAsset(noticeFontSource, 64, 7,
+            GlyphRenderMode.SDFAA, 1024, 1024, AtlasPopulationMode.Dynamic, false);
+        if (!noticeFont) return;
+
+        var characters = new System.Text.StringBuilder("0123456789m 突破！");
+        foreach (var milestone in milestones) characters.Append(milestone.message);
+        if (!noticeFont.TryAddCharacters(characters.ToString(), out _)) return;
+        notice.font = noticeFont;
+        notice.fontSharedMaterial = noticeFont.material;
     }
 
     void Awake()
@@ -61,6 +80,11 @@ public sealed class GoldenHairChallenge : MonoBehaviour
     void OnDestroy()
     {
         if (instance == this) instance = null;
+        if (!noticeFont) return;
+        Destroy(noticeFont.material);
+        foreach (var atlas in noticeFont.atlasTextures)
+            if (atlas) Destroy(atlas);
+        Destroy(noticeFont);
     }
 
     void LateUpdate()
