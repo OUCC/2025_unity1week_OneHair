@@ -5,11 +5,10 @@ public sealed class StageEnvironmentController : MonoBehaviour
 {
 	private static StageEnvironmentController instance;
 	private StageAudioLibrary library;
-	private AudioSource bgm;
+	private StageBgmPlayer bgm;
 	private AudioSource ambience;
 	private AudioSource effects;
 	private float ambienceVolume;
-	private float bgmBaseVolume;
 	private StageVisualLibrary visuals;
 	private StageCameraBackdrop backdrop;
 	private StageWeather weather;
@@ -30,15 +29,12 @@ public sealed class StageEnvironmentController : MonoBehaviour
 		backdrop = gameObject.AddComponent<StageCameraBackdrop>();
 		weather = gameObject.AddComponent<StageWeather>();
 		weather.Initialize();
-		bgm = CreateSource("BGM", true);
+		bgm = gameObject.AddComponent<StageBgmPlayer>();
+		bgm.Initialize(library != null ? library.bgmVolume : 0.5f);
 		ambience = CreateSource("Stage Ambience", true);
 		effects = CreateSource("Stage Effects", false);
-		if (library != null && library.globalBgm != null)
-		{
-			bgm.clip = library.globalBgm;
-		}
 		RefreshVolumes();
-		if (bgm.clip != null) bgm.Play();
+		if (library != null) bgm.SwitchTo(library.globalBgm, 0f, true);
 	}
 
 	private AudioSource CreateSource(string sourceName, bool loop)
@@ -65,6 +61,9 @@ public sealed class StageEnvironmentController : MonoBehaviour
 				point.BackgroundSet.SetActive(point == stage);
 		foreach (var sky in FindObjectsByType<BackGround>(FindObjectsSortMode.None))
 			sky.ApplyStageColors(stage);
+		var music = controller.library != null ? controller.library.FindBgm(stage.StageId) : null;
+		controller.bgm.SwitchTo(music != null && music.clip != null ? music.clip : controller.library != null ? controller.library.globalBgm : null,
+			music != null ? music.loopPeriod : 0f);
 		var entry = controller.library != null ? controller.library.FindAmbience(stage.StageId) : null;
 		var clip = stage.Ambience != null ? stage.Ambience : entry?.clip;
 		controller.ambienceVolume = stage.Ambience != null ? stage.AmbienceVolume : entry != null ? entry.volume : 0f;
@@ -96,8 +95,7 @@ public sealed class StageEnvironmentController : MonoBehaviour
 
 	public void RefreshVolumes()
 	{
-		bgmBaseVolume = library != null ? library.bgmVolume : 0.5f;
-		GameAudioSettings.Register(bgm, GameAudioChannel.Music, bgmBaseVolume);
+		if (bgm != null) bgm.SetBaseVolume(library != null ? library.bgmVolume : 0.5f);
 		GameAudioSettings.Register(ambience, GameAudioChannel.Effects, ambienceVolume);
 		GameAudioSettings.Register(effects, GameAudioChannel.Effects, 1f);
 	}

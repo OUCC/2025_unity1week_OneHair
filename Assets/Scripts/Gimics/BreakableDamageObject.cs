@@ -5,7 +5,6 @@ using UnityEngine;
 /// <summary>Damage accrues while a player is touching OR has their hair attached.</summary>
 public sealed class BreakableDamageObject : MonoBehaviour
 {
-	[SerializeField] private bool playIceBreakSound = true;
 	[Header("Durability")]
 	[SerializeField, Min(1)] private int maxDurability = 4;
 	[SerializeField, Min(1)] private int jumpDamage = 1;
@@ -91,7 +90,7 @@ public sealed class BreakableDamageObject : MonoBehaviour
 	private IEnumerator BreakAndRegrow()
 	{
 		broken = true;
-		if (playIceBreakSound) StageEnvironmentController.PlayIceBreak();
+		StageEnvironmentController.PlayIceBreak();
 		var playersToRelease = new List<Player>(latchedPlayers);
 		latchedPlayers.Clear();
 		foreach (var player in playersToRelease)

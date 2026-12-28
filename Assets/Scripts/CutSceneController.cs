@@ -30,11 +30,13 @@ public sealed class CutSceneController : MonoBehaviour
 	private bool isCompleted;
 	private bool skipExecuted;
 	private bool touchHeld;
+	private EndingMovieSequence endingSequence;
 
 	private void Start()
 	{
+		endingSequence = GetComponent<EndingMovieSequence>();
 		ApplyCustomFaceNarration();
-		isSkippable = PlayerPrefs.GetInt(GameClearedKey, 0) == 1;
+		isSkippable = endingSequence != null || PlayerPrefs.GetInt(GameClearedKey, 0) == 1;
 		if (SkipUI != null) SkipUI.SetActive(isSkippable);
 		if (gaugeImage != null) gaugeImage.fillAmount = 0f;
 		if (Application.platform == RuntimePlatform.Android && SkipUI != null)
@@ -107,6 +109,14 @@ public sealed class CutSceneController : MonoBehaviour
 
 	private void SkipCutScene()
 	{
+		if (endingSequence != null)
+		{
+			DismissSkipUI();
+			Time.timeScale = 1f;
+			endingSequence.SkipToEnd();
+			return;
+		}
+
 		if (skipToSpaceEnd)
 		{
 			if (endingDirector == null || endingHairController == null || endingCreditsController == null)
@@ -129,6 +139,8 @@ public sealed class CutSceneController : MonoBehaviour
 		Time.timeScale = 1f;
 		SceneManager.LoadScene(skipSceneName == "Stage1" ? "GameScene" : skipSceneName);
 	}
+
+	public void DismissSkipUI() => HideSkipUI();
 
 	private void HideSkipUI()
 	{

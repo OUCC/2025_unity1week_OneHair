@@ -11,6 +11,25 @@ public sealed class StageAudioLibrary : ScriptableObject
 		[Range(0f, 1f)] public float volume = 0.5f;
 	}
 
+	[System.Serializable]
+	public sealed class StageBgm
+	{
+		public string stageId;
+		public AudioClip clip;
+		[Tooltip("Seconds from the start to the next loop start. Zero uses the full clip.")]
+		[Min(0f)] public float loopPeriod;
+	}
+
+	public StageBgm[] stageBgms;
+
+	public StageBgm FindBgm(string stageId)
+	{
+		if (stageBgms != null)
+			foreach (var item in stageBgms)
+				if (item != null && item.stageId == stageId) return item;
+		return null;
+	}
+
 	public AudioClip globalBgm;
 	public AudioClip iceBreak;
 	public StageAmbience[] stageAmbiences;
