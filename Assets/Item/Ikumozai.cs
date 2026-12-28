@@ -12,7 +12,7 @@ public class Ikumozai : MonoBehaviour, IItem
 		if (player == null || player.isDead || !player.HasArrivalInitialized ||
 		    player.IsArrivalItemIgnored(GetComponent<Collider2D>())) return;
 		consumed = true;
-		player.PlayHealPickupSound();
+		player.PlayHairPickupFeedback();
 		float previousHp = player.currentHP;
 		player.Heal(healAmount);
 		if (player.currentHP > previousHp)

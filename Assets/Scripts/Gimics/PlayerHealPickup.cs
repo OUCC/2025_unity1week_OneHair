@@ -30,7 +30,7 @@ public sealed class PlayerHealPickup : MonoBehaviour
 		// 到着地点に重なっている間は取得せず、離れてから再接触できる。
 		if (arrivalContacts.Contains(other)) return;
 		consumed = true;
-		player.PlayHealPickupSound();
+		player.PlayHairPickupFeedback();
 		if (player.currentHP > 0f && player.currentHP < player.maxHP)
 			player.Heal(healToFull ? player.maxHP : healAmount);
 		else

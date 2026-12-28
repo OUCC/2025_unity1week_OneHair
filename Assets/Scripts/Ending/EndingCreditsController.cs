@@ -88,7 +88,7 @@ public sealed class EndingCreditsController : MonoBehaviour
         if (panel == null) return;
         timeValue.text = RunSummary.FormatTime(RunSummary.TotalSeconds);
         difficultyValue.text = RunSummary.DifficultyName;
-        heightValue.text = $"{RunSummary.MaxMeters:F1} m";
+        heightValue.text = "100%";
         panel.gameObject.SetActive(true);
         if (reveal != null) StopCoroutine(reveal);
         reveal = StartCoroutine(Reveal());
@@ -127,7 +127,7 @@ public sealed class EndingCreditsController : MonoBehaviour
         Rounded("Results surface", panel, 49, 149, 332, 136, Rgb(0x16221b));
         timeValue = Row("総プレイ時間", 0, font);
         difficultyValue = Row("難易度", 1, font);
-        heightValue = Row("到達高度", 2, font);
+        heightValue = Row("進捗", 2, font);
 
         if (returnToTitleButton != null)
         {

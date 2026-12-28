@@ -40,6 +40,14 @@ public class GameManager : MonoBehaviour
 	private const float HeightOriginCorrection = 0.88f;
 
 	private Transform playerTransform;
+	private RouteProgressGauge route;
+	public float RouteProgress => route ? route.Progress : 0f;
+
+	public void RefreshRoute()
+	{
+		if (route) route.Refresh(currentState == GameState.Clear);
+	}
+
 	private Coroutine readySound;
 
 	private void Awake()
@@ -56,7 +64,11 @@ public class GameManager : MonoBehaviour
 
 	private void Start()
 	{
+		if (heightText != null) heightText.gameObject.SetActive(false);
+		if (scoreText != null) scoreText.gameObject.SetActive(false);
 		InitializeCheckpoint();
+		route = FindFirstObjectByType<RouteProgressGauge>(FindObjectsInactive.Include);
+		RefreshRoute();
 		QueuePlayerReadySound();
 	}
 
@@ -138,8 +150,7 @@ public class GameManager : MonoBehaviour
 			float worldHeight = playerTransform.position.y + heightOffset;
 			float currentHeight = worldHeight + HeightOriginCorrection;
 			playerHeight = currentHeight;
-			RunSummary.RecordHeight(currentHeight);
-			score = Mathf.FloorToInt(currentHeight);
+			score = Mathf.RoundToInt(RouteProgress * 100f);
 			if (score > currentscore)
 			{
 				currentscore = score;
@@ -150,18 +161,12 @@ public class GameManager : MonoBehaviour
 				else GameOver();
 			}
 
-			if (currentHeight > maxHeight)
-				score = Mathf.FloorToInt(maxHeight);
 
-			if (heightText != null)
-				heightText.text = "高さ：" + currentHeight.ToString("F2") + " m";
 		}
 
 		if (timeText != null)
 			timeText.text = "時間：" + time.ToString("F2") + " 秒";
 
-		if (scoreText != null)
-			scoreText.text = "スコア：" + currentscore + "m";
 
 	}
 
@@ -176,10 +181,11 @@ public class GameManager : MonoBehaviour
 	{
 		if (currentState != GameState.Playing) return;
 		currentState = GameState.Clear;
+		RefreshRoute();
 		RunSummary.Finish();
 		if (FinUI != null) FinUI.SetActive(true);
 		if (clearUI != null) clearUI.SetActive(true);
-		score += (int)player.currentHP;
+		score = 100;
 		CheckpointData.MarkStageCleared(CheckpointData.ActiveStageId);
 		UnityroomApiClient.Instance.SendScore(1, score, ScoreboardWriteMode.HighScoreDesc);
 	}

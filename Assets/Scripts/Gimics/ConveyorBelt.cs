@@ -1,12 +1,18 @@
 using UnityEngine;
 
-[RequireComponent(typeof(BoxCollider2D))]
+[RequireComponent(typeof(BoxCollider2D), typeof(BeltMotorSound))]
 public class ConveyorBelt : MonoBehaviour
 {
     [SerializeField] float speed = 3f;
     [SerializeField, Min(0)] float acceleration = 20f;
     [SerializeField] bool running = true;
     [SerializeField] LayerMask carriedLayers = ~0;
+
+    public bool IsRunning => running;
+    void Awake()
+    {
+        if (!GetComponent<BeltMotorSound>()) gameObject.AddComponent<BeltMotorSound>();
+    }
 
     public void StartBelt() => running = true;
     public void StopBelt() => running = false;

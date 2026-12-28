@@ -79,6 +79,7 @@ public class Player : MonoBehaviour
 	private float attachVisualTime;
 	private float releaseVisualTime;
 	private Vector2 releaseOffset;
+	private Vector2 extensionTip;
 
 	// =====================
 	// 内部
@@ -192,6 +193,8 @@ public class Player : MonoBehaviour
 		}
 	}
 
+	private Sprite hairDepletedFace;
+	private bool showingDepletedSprite;
 	private bool isDeathAnimating = false;
 	private bool hasHairPopped = false;
 	private Vector2 hairFallRoot;
@@ -235,6 +238,7 @@ public class Player : MonoBehaviour
 	private void OnDestroy()
 	{
 		if (loadedFacePhoto != null) Destroy(loadedFacePhoto);
+		headEffects?.Dispose();
 		if (hairMaterial != null) Destroy(hairMaterial);
 	}
 
@@ -242,9 +246,8 @@ public class Player : MonoBehaviour
 	{
 		ResetAirWhoosh();
 		if (pullingVoiceSource != null) pullingVoiceSource.Stop();
-		if (hairGlow != null) hairGlow.enabled = false;
+		ResetHeadFeedback();
 		if (hairRenderer != null) ApplyHairColor();
-		hairFlash = null;
 	}
 
 	private void SetCustomFace(int index)
@@ -340,6 +343,10 @@ public class Player : MonoBehaviour
 			hairRenderer.sortingOrder = characterSprite.sortingOrder;
 		}
 
+		if (faceMode == FaceMode.Default)
+			hairDepletedFace = Resources.Load<Sprite>("HairDepletedFace");
+		goal = FindFirstObjectByType<Goal>();
+		headEffects = new HeadEffects(transform, hairRenderer);
 		currentLength = minLength;
 		UpdateHP();
 		ApplyHairColor();
@@ -397,6 +404,7 @@ public class Player : MonoBehaviour
 	{
 		if (Time.timeScale <= 0f) return;
 		UpdateVisuals();
+		UpdateHeadFeedback();
 		UpdateAngrySmoke();
 	}
 
@@ -498,7 +506,7 @@ public class Player : MonoBehaviour
 		if (!kickTrigger.HasTarget)
 			return;
 
-		if (isGrappling)
+		if (isGrappling || isExtending)
 			ResetGrapple();
 		if (pullingVoiceSource != null) pullingVoiceSource.Stop();
 
@@ -556,6 +564,7 @@ public class Player : MonoBehaviour
 	// =====================
 	void ProcessGrappleExtension()
 	{
+		releaseVisualTime = 0f;
 		isExtending = true;
 
 		if (!isMaxExtended)
@@ -585,6 +594,7 @@ public class Player : MonoBehaviour
 		Vector2 root = GetRootPos();
 		Vector2 dir = transform.up;
 
+		extensionTip = root + dir * currentLength;
 		RaycastHit2D[] hits = Physics2D.RaycastAll(root, dir, currentLength);
 		if (hits.Length == 0)
 		{
@@ -639,6 +649,7 @@ public class Player : MonoBehaviour
 		if (!validHit.HasValue)
 			return;
 
+		extensionTip = validHit.Value.point;
 		if (isMaxExtended && !isGrappling)
 			StartGrapple(validHit.Value.point, validHit.Value.collider.gameObject);
 	}
@@ -780,6 +791,7 @@ public class Player : MonoBehaviour
 			Destroy(j);
 
 		isGrappling = false;
+		hangTime = 0f;
 		grappleTarget = null;
 		GrappleDamageCount = 0f;
 	}
@@ -793,6 +805,7 @@ public class Player : MonoBehaviour
 	void ForceStop()
 	{
 		ResetGrapple();
+		releaseVisualTime = 0f;
 		if (grappleLoopSource != null && grappleLoopSource.isPlaying)
 		{
 			grappleLoopSource.Stop();
@@ -820,6 +833,57 @@ public class Player : MonoBehaviour
 		return (Vector2)transform.position + (Vector2)transform.up * rootOffset;
 	}
 
+	int fallStage;
+
+	void UpdateActionFace(int action)
+	{
+		float speed = airborneTime > 0f && !isGrappling && !isExtending && !isKickFlashing
+			? -rb.linearVelocity.y : 0f;
+		int stage = speed >= 12f ? 3 : speed >= 8f ? 2 : speed >= 4f ? 1 : 0;
+		if (stage > 0)
+		{
+			if (stage == fallStage) return;
+			fallStage = stage;
+			if (faceMode == FaceMode.CustomFace)
+				SetCustomFace(stage == 1 ? 1 : stage == 2 ? 2 : 3);
+			else if (faceAnimator != null)
+			{
+				// Face 3 の焦り、蒼白、絶望のコマを落下速度で選ぶ。
+				faceAnimator.SetInteger("Face", 3);
+				faceAnimator.speed = 0f;
+				faceAnimator.Play("Base Layer.Face 3", 0, stage == 1 ? 0.2f : stage == 2 ? 0.55f : 0.85f);
+				faceAnimator.Update(0f);
+			}
+			return;
+		}
+
+		if (fallStage != 0) SnapToNeutralFace();
+		if (faceMode == FaceMode.CustomFace) SetCustomFace(action);
+		else if (faceAnimator != null) faceAnimator.SetInteger("Face", action);
+	}
+
+	void SnapToNeutralFace()
+	{
+		fallStage = 0;
+		if (showingDepletedSprite)
+		{
+			showingDepletedSprite = false;
+			faceAnimator.enabled = true;
+		}
+		if (faceMode == FaceMode.CustomFace)
+		{
+			customFace.SnapToEmotion(FaceEmotion.Normal);
+			lastCustomEmotion = FaceEmotion.Normal;
+		}
+		else if (faceAnimator != null && faceAnimator.isActiveAndEnabled)
+		{
+			faceAnimator.speed = 1f;
+			faceAnimator.SetInteger("Face", -1);
+			faceAnimator.Play("Base Layer.normal", 0, 0f);
+			faceAnimator.Update(0f);
+		}
+	}
+
 	void UpdateVisuals()
 	{
 		if (!isDead)
@@ -832,8 +896,7 @@ public class Player : MonoBehaviour
 			else if (isExtending || isGrappling)
 				targetFace = currentStrainFaceIndex;
 
-			if (faceMode == FaceMode.CustomFace) SetCustomFace(targetFace);
-			else if (faceAnimator != null) faceAnimator.SetInteger("Face", targetFace);
+			UpdateActionFace(targetFace);
 		}
 
 		if (isKickFlashing)
@@ -865,7 +928,11 @@ public class Player : MonoBehaviour
 				attachVisualTime += Time.deltaTime;
 				float taut = Mathf.Clamp01(attachVisualTime / 0.075f);
 				float slack = (1f - taut) * (1f - taut) * 0.09f;
-				DrawHairCurve(root, grapplePoint, Vector2.down * slack);
+				Vector2 axis = grapplePoint - root;
+				Vector2 normal = Vector2.Perpendicular(axis.normalized);
+				float snap = Mathf.Sin(taut * Mathf.PI * 2f) * (1f - taut) * 0.08f;
+				float tremor = HairTremor() * taut;
+				DrawHairCurve(root, grapplePoint, Vector2.down * slack + normal * (snap + tremor));
 				return;
 			}
 		}
@@ -888,18 +955,26 @@ public class Player : MonoBehaviour
 			return;
 		}
 
-		if (kickTrigger != null && kickTrigger.HasTarget && !isExtending)
+		// 伸長中は速度や直前の反動を加えず、判定した位置に先端を合わせる。
+		if (isExtending)
 		{
+			DrawHairCurve(root, extensionTip, Vector2.zero);
+			return;
+		}
+
+		if (kickTrigger != null && kickTrigger.HasTarget)
+		{
+			releaseVisualTime = 0f;
 			float shortenedLength = currentLength * 0.3f;
 			DrawWavyHair(root, transform.up, shortenedLength);
 		}
 		else
 		{
 			Vector2 tip = defaultTip;
-			if (!isDead && releaseVisualTime > 0f)
+			float release = Mathf.Clamp01(releaseVisualTime / Mathf.Max(0.01f, releaseSettleTime));
+			if (!isDead && release > 0f)
 			{
-				float t = Mathf.Clamp01(releaseVisualTime / Mathf.Max(0.01f, releaseSettleTime));
-				tip += releaseOffset * (t * t);
+				tip += releaseOffset * (release * release);
 				releaseVisualTime = Mathf.Max(0f, releaseVisualTime - Time.deltaTime);
 			}
 			Vector2 bend = Vector2.zero;
@@ -908,11 +983,24 @@ public class Player : MonoBehaviour
 				Vector2 velocity = rb.linearVelocity;
 				// 先端自体を進行方向の後ろへ流し、根元は頭に固定する。
 				Vector2 tipDrift = Vector2.ClampMagnitude(-velocity * speedBend * 2f, 0.7f);
-				tip += tipDrift;
+				tipDrift *= 1f - release;
+				tip += tipDrift + (Vector2)transform.right * HairTremor();
 				bend = -tipDrift * 0.2f;
 			}
 			DrawHairCurve(root, tip, bend);
 		}
+	}
+
+	// 毛根が残り25%を切ると、短い震えを断続的に見せる。
+	float HairTremor()
+	{
+		if (maxHP <= 0f || currentHP >= maxHP * 0.25f || currentDifficulty == DifficultyLevel.Easy)
+			return 0f;
+
+		float danger = 1f - Mathf.Clamp01(currentHP / (maxHP * 0.25f));
+		float phase = Mathf.Repeat(Time.time, 0.65f) / 0.24f;
+		if (phase >= 1f) return 0f;
+		return 0.055f * danger * Mathf.Sin(phase * Mathf.PI) * Mathf.Sin(phase * Mathf.PI * 4f);
 	}
 
 	// 描画だけを曲げる。ジョイントの接続点と物理判定は変更しない。
@@ -1068,60 +1156,71 @@ public class Player : MonoBehaviour
 
 	private Material hairMaterial;
 	private LineRenderer hairGlow;
-	private Coroutine hairFlash;
+	private HeadEffects headEffects;
+	private Goal goal;
+	private float healUntil, growthUntil, hangTime, shineClock;
+	[SerializeField, Min(0.1f)] private float sweatDelay = 2f;
+	[SerializeField, Min(0.1f)] private float goalGlowDistance = 6f;
 
 	public void FlashHairGreen()
 	{
-		if (hairRenderer == null) return;
-		if (hairFlash != null) StopCoroutine(hairFlash);
+		if (!isDead) healUntil = Time.time + 0.45f;
+	}
+
+	void ResetHeadFeedback()
+	{
+		healUntil = growthUntil = hangTime = shineClock = 0f;
+		headEffects?.Hide();
+		if (hairGlow != null) hairGlow.enabled = false;
+		if (fallStage != 0) SnapToNeutralFace();
+	}
+
+	void UpdateHeadFeedback()
+	{
+		if (isDead) return;
+		hangTime = isGrappling && grapplePoint.y > transform.position.y ? hangTime + Time.deltaTime : 0f;
+		shineClock = Mathf.Repeat(shineClock + Time.deltaTime, 4.5f);
+		float proximity = goal != null && goal.isActiveAndEnabled
+			? Mathf.InverseLerp(goalGlowDistance, Mathf.Min(1f, goalGlowDistance * 0.5f), Vector2.Distance(transform.position, goal.transform.position)) : 0f;
+		float heal = Mathf.Clamp01((healUntil - Time.time) / 0.45f);
+		ApplyHairColor(proximity, heal);
+		headEffects.Draw(growthUntil - Time.time, hangTime - sweatDelay, shineClock, proximity, currentHairColor);
+	}
+
+	void ApplyHairColor(float proximity = 0f, float heal = 0f)
+	{
+		float white = currentDifficulty == DifficultyLevel.Easy || maxHP <= 0f ? 0f :
+			Mathf.InverseLerp(0.60f, 0.25f, currentHP / maxHP);
+		Color strand = Color.Lerp(currentHairColor, Color.white, white);
+		Color gold = new Color(1f, 0.76f, 0.16f);
+		Color green = new Color(0.25f, 1f, 0.12f);
+		strand = Color.Lerp(strand, new Color(1f, 0.95f, 0.63f), proximity);
+		hairRenderer.startColor = hairRenderer.endColor = Color.Lerp(strand, green, heal);
+		if (heal <= 0f && proximity <= 0f)
+		{
+			if (hairGlow != null) hairGlow.enabled = false;
+			return;
+		}
 		if (hairGlow == null)
 		{
-			var glow = new GameObject("Hair recovery glow");
+			var glow = new GameObject("Hair glow");
 			glow.transform.SetParent(transform, false);
 			hairGlow = glow.AddComponent<LineRenderer>();
 			hairGlow.useWorldSpace = hairRenderer.useWorldSpace;
-			hairGlow.sharedMaterial = hairMaterial != null ? hairMaterial : hairRenderer.sharedMaterial;
+			hairGlow.sharedMaterial = hairRenderer.sharedMaterial;
 			hairGlow.widthCurve = hairRenderer.widthCurve;
 			hairGlow.sortingLayerID = hairRenderer.sortingLayerID;
 			hairGlow.sortingOrder = hairRenderer.sortingOrder - 1;
 			hairGlow.numCapVertices = 4;
 		}
-		hairFlash = StartCoroutine(HairGreenFlash());
-	}
-
-	private System.Collections.IEnumerator HairGreenFlash()
-	{
-		const float duration = 0.45f;
-		float elapsed = 0f;
-		Color green = new Color(0.25f, 1f, 0.12f);
-		while (elapsed < duration && hairRenderer != null)
-		{
-			float strength = 1f - elapsed / duration;
-			Color color = Color.Lerp(currentHairColor, green, strength);
-			hairRenderer.startColor = color;
-			hairRenderer.endColor = color;
-			if (hairGlow != null)
-			{
-				hairGlow.enabled = true;
-				hairGlow.positionCount = hairRenderer.positionCount;
-				for (int i = 0; i < hairRenderer.positionCount; i++)
-					hairGlow.SetPosition(i, hairRenderer.GetPosition(i));
-				hairGlow.widthMultiplier = hairRenderer.widthMultiplier * 3f;
-				Color halo = new Color(0.2f, 1f, 0.08f, 0.35f * strength);
-				hairGlow.startColor = hairGlow.endColor = halo;
-			}
-			elapsed += Time.deltaTime;
-			yield return null;
-		}
-		if (hairRenderer != null) ApplyHairColor();
-		if (hairGlow != null) hairGlow.enabled = false;
-		hairFlash = null;
-	}
-
-	void ApplyHairColor()
-	{
-		hairRenderer.startColor = currentHairColor;
-		hairRenderer.endColor = currentHairColor;
+		hairGlow.enabled = true;
+		hairGlow.positionCount = hairRenderer.positionCount;
+		for (int i = 0; i < hairRenderer.positionCount; i++)
+			hairGlow.SetPosition(i, hairRenderer.GetPosition(i));
+		hairGlow.widthMultiplier = hairRenderer.widthMultiplier * (3f + proximity * (1f + Mathf.Sin(Time.time * 6f)));
+		Color halo = Color.Lerp(gold, green, heal);
+		halo.a = Mathf.Max(0.45f * proximity, 0.35f * heal);
+		hairGlow.startColor = hairGlow.endColor = halo;
 	}
 
 	void UpdateHP()
@@ -1143,7 +1242,7 @@ public class Player : MonoBehaviour
 		if (hpSlider != null)
 		{
 			hpSlider.gameObject.SetActive(visible);
-			var icon = hpSlider.transform.parent != null ? hpSlider.transform.parent.Find("HairSoul") : null;
+			var icon = hpSlider.transform.parent != null ? hpSlider.transform.parent.Find("Hair HP label") : null;
 			if (icon != null) icon.gameObject.SetActive(visible);
 		}
 		if (hpDecorations != null)
@@ -1162,10 +1261,14 @@ public class Player : MonoBehaviour
 	public void Die()
 	{
 		if (_isDead) return;
+		// 落下死でもこの後HPを0にするため、先に毛根切れを識別する。
+		bool depleted = currentHP <= 0f;
 		_isDead = true;
+		ResetHeadFeedback();
 		if (pullingVoiceSource != null) pullingVoiceSource.Stop();
 
 		currentHP = 0f;
+		ApplyHairColor();
 		if (hpSlider != null)
 		{
 			hpSlider.value = 0f;
@@ -1180,10 +1283,10 @@ public class Player : MonoBehaviour
 		bool repeat = hasDeathAtCheckpoint && (checkpoint - lastDeathCheckpoint).sqrMagnitude < 0.01f;
 		lastDeathCheckpoint = checkpoint;
 		hasDeathAtCheckpoint = true;
-		deathCoroutine = StartCoroutine(DeathAnimationRoutine(repeat ? repeatDeathDuration : deathDuration));
+		deathCoroutine = StartCoroutine(DeathAnimationRoutine(repeat ? repeatDeathDuration : deathDuration, depleted));
 	}
 
-	IEnumerator DeathAnimationRoutine(float duration)
+	IEnumerator DeathAnimationRoutine(float duration, bool depleted)
 	{
 		duration = Mathf.Max(0.1f, duration);
 		float windupDuration = duration * 0.45f;
@@ -1199,16 +1302,26 @@ public class Player : MonoBehaviour
 			rb.simulated = false;
 		}
 
-		// Faceアニメーション：2.25倍の長さ（速度を 1 / 2.25）にし、ランダムな髪伸ばしアニメーションを流す
-		if (faceMode == FaceMode.CustomFace)
+		if (depleted && faceMode == FaceMode.CustomFace)
+		{
+			lastCustomEmotion = FaceEmotion.HairDepleted;
+			customFace.SnapToEmotion(FaceEmotion.HairDepleted);
+		}
+		else if (depleted && hairDepletedFace != null && faceAnimator != null && characterSprite != null)
+		{
+			// 抜けるまで専用の一枚絵を保持し、通常の表情アニメーションによる上書きを防ぐ。
+			showingDepletedSprite = true;
+			faceAnimator.enabled = false;
+			characterSprite.sprite = hairDepletedFace;
+		}
+		else if (faceMode == FaceMode.CustomFace)
 		{
 			SetCustomFace(Random.Range(strainFaceMin, strainFaceMax + 1));
 		}
 		else if (faceAnimator != null)
 		{
 			faceAnimator.speed = 1f / Mathf.Max(faceAnimSlowMultiplier, 0.01f);
-			int randomExtendFace = Random.Range(strainFaceMin, strainFaceMax + 1);
-			faceAnimator.SetInteger("Face", randomExtendFace);
+			faceAnimator.SetInteger("Face", Random.Range(strainFaceMin, strainFaceMax + 1));
 		}
 
 		// カメラズーム開始（死亡アニメーションと同じ 1.0s で接近）
@@ -1265,24 +1378,18 @@ public class Player : MonoBehaviour
 		transform.position = basePos;
 		transform.rotation = Quaternion.identity;
 
-		// 抜ける直前の短い間。
+		// 頭を止め、一本だけがしなってから直立したまま一拍置く。
+		Vector2 heldRoot = GetRootPos();
 		float waitTimer = 0f;
 		while (waitTimer < holdDuration)
 		{
 			waitTimer += Time.deltaTime;
-
-			Vector2 microShake = Random.insideUnitCircle * (deathShakeIntensity * 0.25f);
-			transform.position = new Vector3(basePos.x + microShake.x, basePos.y + microShake.y, basePos.z);
-
-			Vector2 root = GetRootPos();
-			hairRenderer.positionCount = 2;
-			hairRenderer.SetPosition(0, root);
-			hairRenderer.SetPosition(1, root + (Vector2)transform.up * currentLength);
-
+			float t = Mathf.Clamp01(waitTimer / (holdDuration * 0.6f));
+			float flex = Mathf.Sin(t * Mathf.PI * 2f) * (1f - t) * currentLength;
+			DrawHairCurve(heldRoot, heldRoot + Vector2.up * currentLength + Vector2.right * (flex * 0.18f),
+				Vector2.left * (flex * 0.12f));
 			yield return null;
 		}
-
-		transform.position = basePos;
 
 		// 「スポッ」という音と共に髪の毛が抜ける
 		if (sfxSource != null && hairPopClip != null)
@@ -1298,6 +1405,7 @@ public class Player : MonoBehaviour
 		// 抜けた瞬間に真上方向へスポッと飛び出す初速を与える
 		hairPopVelocity = finalHairDir.normalized * 4.5f + Vector2.up * 2.0f;
 
+		SnapToNeutralFace();
 		hasHairPopped = true;
 		isDeathAnimating = false;
 
@@ -1307,6 +1415,13 @@ public class Player : MonoBehaviour
 		{
 			GameManager.Instance.CompleteGameOver();
 		}
+	}
+
+	public void PlayHairPickupFeedback()
+	{
+		if (isDead) return;
+		growthUntil = Time.time + 0.55f;
+		PlayHealPickupSound();
 	}
 
 	public void PlayHealPickupSound()
@@ -1341,6 +1456,7 @@ public class Player : MonoBehaviour
 
 	public void MarkArrival()
 	{
+		ResetHeadFeedback();
 		foreach (var mark in arrivalMarks)
 			if (mark.pickup != null) mark.pickup.ForgetArrivalContact(mark.collider);
 		arrivalMarks.Clear();
@@ -1396,12 +1512,8 @@ public class Player : MonoBehaviour
 		BreakableDamageObject.ResetAll();
 		UpdateHP();
 
-		if (faceMode == FaceMode.CustomFace) SetCustomFace(-1);
-		else if (faceAnimator != null)
-		{
-			faceAnimator.speed = 1f;
-			faceAnimator.SetInteger("Face", -1);
-		}
+		SnapToNeutralFace();
+		ApplyHairColor();
 
 		CameraFollow camFollow = mainCam != null ? mainCam.GetComponent<CameraFollow>() : null;
 		if (camFollow != null)

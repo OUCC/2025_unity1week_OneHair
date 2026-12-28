@@ -7,7 +7,8 @@ public enum FaceEmotion
 	Angry,      // 怒り (H)
 	Surprised,  // 驚き (J)
 	Crying,     // 泣き (K)
-	PaleFear    // 恐怖で青ざめる (L)
+	PaleFear,   // 恐怖で青ざめる (L)
+	HairDepleted
 }
 
 public class FaceEmotionController : MonoBehaviour
@@ -142,7 +143,17 @@ public class FaceEmotionController : MonoBehaviour
 			if (kb.gKey.wasPressedThisFrame) SetEmotion(FaceEmotion.Normal);
 		}
 
-		float dt = Time.deltaTime * lerpSpeed;
+		ApplyEmotion(Time.deltaTime * lerpSpeed);
+	}
+
+	public void SnapToEmotion(FaceEmotion emotion)
+	{
+		SetEmotion(emotion);
+		ApplyEmotion(1f);
+	}
+
+	private void ApplyEmotion(float dt)
+	{
 
 		currentAnger = Mathf.Lerp(currentAnger, targetAnger, dt);
 		currentSurprise = Mathf.Lerp(currentSurprise, targetSurprise, dt);
@@ -337,6 +348,14 @@ public class FaceEmotionController : MonoBehaviour
 				targetTint = new Color(0.85f, 0.92f, 1f, 1f);
 				targetScale = new Vector3(baseScale.x * 1.05f, baseScale.y * 0.90f, baseScale.z);
 				targetCryingAlpha = cryingMaxAlpha;
+				break;
+
+			case FaceEmotion.HairDepleted:
+				targetSurprise = 1f;
+				targetSadness = 0.65f;
+				targetTint = new Color(0.68f, 0.79f, 1f, 1f);
+				targetPaleFearAlpha = paleFearMaxAlpha;
+				targetSurprisedAlpha = surprisedMaxAlpha * 0.6f;
 				break;
 
 			case FaceEmotion.PaleFear:

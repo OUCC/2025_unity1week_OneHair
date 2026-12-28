@@ -10,7 +10,12 @@ public sealed class ApprovedMotion : MonoBehaviour
     public float beltLength;
     public Transform[] markings;
     Rigidbody2D body;
-    void Awake() { body=GetComponent<Rigidbody2D>(); }
+    void Awake()
+    {
+        body=GetComponent<Rigidbody2D>();
+        if (kind == Kind.Belt && !GetComponent<BeltMotorSound>())
+            gameObject.AddComponent<BeltMotorSound>();
+    }
 
     void FixedUpdate()
     {

@@ -94,6 +94,7 @@ public static class CheckpointData
 		PlayerPrefs.SetFloat(PositionZ, position.z);
 		PlayerPrefs.SetFloat(TimeKey, time);
 		PlayerPrefs.Save();
+		if (GameManager.Instance) GameManager.Instance.RefreshRoute();
 		return true;
 	}
 

@@ -18,10 +18,12 @@ public sealed class ApprovedLock : MonoBehaviour
     int mask;
     double end;
     Vector3 meterSize;
+    GateStatusDisplay display;
     bool DoubleGate => finalDoors!=null && finalDoors.Length>0;
 
     void Awake()
     {
+        display=GetComponent<GateStatusDisplay>();
         if(meter) meterSize=meter.localScale;
         if(buttons==null || buttons.Length==0 || buttons.Length>30 ||
            lamps==null || lamps.Length!=buttons.Length || firstCount<1 || firstCount>buttons.Length)
@@ -65,7 +67,13 @@ public sealed class ApprovedLock : MonoBehaviour
     void Refresh()
     {
         for(int i=0;i<lamps.Length;i++)
-            if(lamps[i]) lamps[i].color=(mask&(1<<i))!=0 ? Color.green : new Color(1,.35f,.35f);
+        {
+            if(!lamps[i]) continue;
+            bool pressed=(mask&(1<<i))!=0;
+            lamps[i].color=Color.white;
+            var indicator=lamps[i].GetComponent<SwitchPulse>();
+            if(indicator) indicator.SetPressed(pressed);
+        }
     }
 
     void Expire()
@@ -81,10 +89,13 @@ public sealed class ApprovedLock : MonoBehaviour
     void Update()
     {
         Expire();
+        if(display) display.Show(buttons.Length-CountPressed(), mask==0 ? seconds : Mathf.Max(0,(float)(end-Time.timeAsDouble)), mask==0 ? 1 : Mathf.Clamp01((float)(end-Time.timeAsDouble)/Mathf.Max(.1f,seconds)), mask!=0 && !Completed, Completed);
         if(!Completed && mask!=0 && meter)
             meter.localScale=Vector3.Scale(meterSize,new Vector3(
                 Mathf.Clamp01((float)(end-Time.timeAsDouble)/Mathf.Max(.1f,seconds)),1,1));
     }
+
+    int CountPressed() { int count=0; for(int i=0;i<buttons.Length;i++) if((mask&(1<<i))!=0) count++; return count; }
 
     public void Hit(Rigidbody2D body,Vector2 anchor)
     {
@@ -98,6 +109,7 @@ public sealed class ApprovedLock : MonoBehaviour
             if((mask&(1<<i))!=0) return;
             if(mask==0) end=Time.timeAsDouble+Mathf.Max(.1f,seconds);
             mask|=1<<i;
+            if(display) display.Click();
             Refresh();
             if(logHits) Debug.Log($"{name} ボタン{i+1} ON 残り{end-Time.timeAsDouble:F1}秒",this);
             int needed=(1<<firstCount)-1;
@@ -117,8 +129,10 @@ public sealed class ApprovedLock : MonoBehaviour
         if(logHits) Debug.Log($"{name} ボタン外への接続 {body.name} {anchor}",this);
     }
 
-    static void Open(Rigidbody2D[] doors)
+    void Open(Rigidbody2D[] doors)
     {
+        if(doors==null || doors.Length==0) return;
+        if(display) { display.OpenSound(); display.OpenDoors(doors); return; }
         if(doors==null) return;
         foreach(var d in doors) if(d) d.gameObject.SetActive(false);
     }
