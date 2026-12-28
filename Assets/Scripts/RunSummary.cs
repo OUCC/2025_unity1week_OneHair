@@ -1,9 +1,25 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>ニューゲームからの累積時間と最高到達高度を保持する。</summary>
 public sealed class RunSummary : MonoBehaviour
 {
+	private const string HairKey = "Run.GoldHair";
+	private readonly HashSet<string> collected = new HashSet<string>();
+	public static string HairResult => $"{Ensure().collected.Count} / {GoldenHairChallenge.Total}";
+
+	public static bool HasHair(string id) => Ensure().collected.Contains(id);
+
+	public static bool CollectHair(string id)
+	{
+		var run = Ensure();
+		if (!run.running || !run.collected.Add(id)) return false;
+		PlayerPrefs.SetString(HairKey, string.Join(",", run.collected));
+		run.Save();
+		return true;
+	}
+
 	private const string TimeKey = "Run.TotalSeconds";
 	private const string HeightKey = "Run.MaxMeters";
 	private const string DifficultyKey = "Run.Difficulty";
@@ -34,6 +50,8 @@ public sealed class RunSummary : MonoBehaviour
 	private void Awake()
 	{
 		hasRun = PlayerPrefs.HasKey(TimeKey);
+		foreach (string id in PlayerPrefs.GetString(HairKey).Split(','))
+			if (id.Length > 0) collected.Add(id);
 		seconds = PlayerPrefs.GetFloat(TimeKey);
 		meters = PlayerPrefs.GetFloat(HeightKey);
 		difficulty = PlayerPrefs.GetInt(DifficultyKey, PlayerPrefs.GetInt("Difficulty", 2));
@@ -43,6 +61,8 @@ public sealed class RunSummary : MonoBehaviour
 	public static void BeginNewGame()
 	{
 		var run = Ensure();
+		run.collected.Clear();
+		PlayerPrefs.DeleteKey(HairKey);
 		run.seconds = 0f;
 		run.hasRun = true;
 		run.meters = 0f;
@@ -56,11 +76,13 @@ public sealed class RunSummary : MonoBehaviour
 	{
 		if (instance != null)
 		{
+			instance.collected.Clear();
 			instance.running = false;
 			instance.hasRun = false;
 			instance.seconds = instance.meters = instance.saveTimer = 0f;
 			instance.difficulty = 2;
 		}
+		PlayerPrefs.DeleteKey(HairKey);
 		PlayerPrefs.DeleteKey(TimeKey);
 		PlayerPrefs.DeleteKey(HeightKey);
 		PlayerPrefs.DeleteKey(DifficultyKey);
@@ -81,6 +103,8 @@ public sealed class RunSummary : MonoBehaviour
 		run.seconds = Mathf.Max(0f, savedTime);
 		run.Save();
 	}
+
+	public static void SaveProgress() => Ensure().Save();
 
 	public static void RecordHeight(float height)
 	{

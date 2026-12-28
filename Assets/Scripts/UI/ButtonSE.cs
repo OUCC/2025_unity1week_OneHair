@@ -77,6 +77,8 @@ public sealed class ButtonSE : MonoBehaviour
 		}
 	}
 
+	public static void PlayGoldenHair() => PlayClip(Clips?.pi, 0.42f);
+
 	public static void PlayGameStart() => PlayClip(Clips?.gameStart, 0.55f);
 
 	public static void PlayTutorialClick()

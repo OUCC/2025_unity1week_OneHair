@@ -22,7 +22,7 @@ public sealed class EndingCreditsController : MonoBehaviour
     private bool completed;
     private RectTransform panel;
     private CanvasGroup panelGroup;
-    private TextMeshProUGUI timeValue, difficultyValue, heightValue;
+    private TextMeshProUGUI timeValue, difficultyValue, heightValue, hairValue;
     private Coroutine reveal;
     private const float DesignScale = 1.92f;
     private static readonly Color Gold = Rgb(0xecd6a4);
@@ -89,6 +89,7 @@ public sealed class EndingCreditsController : MonoBehaviour
         timeValue.text = RunSummary.FormatTime(RunSummary.TotalSeconds);
         difficultyValue.text = RunSummary.DifficultyName;
         heightValue.text = "100%";
+        hairValue.text = RunSummary.HairResult;
         panel.gameObject.SetActive(true);
         if (reveal != null) StopCoroutine(reveal);
         reveal = StartCoroutine(Reveal());
@@ -128,6 +129,7 @@ public sealed class EndingCreditsController : MonoBehaviour
         timeValue = Row("総プレイ時間", 0, font);
         difficultyValue = Row("難易度", 1, font);
         heightValue = Row("進捗", 2, font);
+        hairValue = Row("黄金の髪", 3, font);
 
         if (returnToTitleButton != null)
         {
@@ -161,10 +163,10 @@ public sealed class EndingCreditsController : MonoBehaviour
 
     private TextMeshProUGUI Row(string caption, int index, TMP_FontAsset font)
     {
-        float y = 148 + 46 * index;
-        DesignText(caption, panel, caption, 16, Gold, 65, y, 155, 46, font, TextAlignmentOptions.Left);
-        var value = DesignText(caption + " value", panel, "", 19, Pale, 218, y, 147, 46, font, TextAlignmentOptions.Right);
-        if (index < 2) Fill(DesignRect("Row rule", panel, 61, y + 45, 308, 1), Rgb(0x5d5944));
+        float y = 149 + 34 * index;
+        DesignText(caption, panel, caption, 16, Gold, 65, y, 155, 34, font, TextAlignmentOptions.Left);
+        var value = DesignText(caption + " value", panel, "", 19, Pale, 218, y, 147, 34, font, TextAlignmentOptions.Right);
+        if (index < 3) Fill(DesignRect("Row rule", panel, 61, y + 33, 308, 1), Rgb(0x5d5944));
         return value;
     }
 

@@ -1454,8 +1454,11 @@ public class Player : MonoBehaviour
 			!item.enabled || bodyCollider.Distance(item).distance > 0.55f);
 	}
 
+	public int ArrivalVersion { get; private set; }
+
 	public void MarkArrival()
 	{
+		ArrivalVersion++;
 		ResetHeadFeedback();
 		foreach (var mark in arrivalMarks)
 			if (mark.pickup != null) mark.pickup.ForgetArrivalContact(mark.collider);
