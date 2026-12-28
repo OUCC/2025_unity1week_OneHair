@@ -129,20 +129,29 @@ public class Player : MonoBehaviour
 	public AudioSource grappleLoopSource;      // 掴んでる間ループ
 	public AudioClip kickClip;
 	public AudioClip grappleLoopClip;
+	[SerializeField] private bool enableLegacyGrappleVoice = false;
 	[SerializeField, Range(0f, 1f)] private float kickVolume = 0.7f;
 	[SerializeField, Range(0f, 1f)] private float grappleVolume = 1f;
 	[SerializeField, Range(0f, 4f)] private float grappleBoost = 2f;
 	public AudioClip hairPopClip;              // 髪が「スポッ」と抜ける音
 	[Header("Air Whoosh")]
 	[SerializeField, Min(0.1f)] private float airWhooshDelay = 1.5f;
-	[SerializeField, Range(0f, 1f)] private float airWhooshVolume = 0.55f;
+	[SerializeField, Range(0f, 1f)] private float airWhooshVolume = 0.2f;
 	private AudioClip airWhooshClip;
 	private float airborneTime;
-	private bool airWhooshPlayed;
+	private AudioSource airWhooshSource;
+	private AudioSource pullingVoiceSource;
+	private AudioClip[] pullingVoices;
+	[Tooltip("StageAudioLibrary の音声順に対応する Face 番号。0=怒り、1=驚き、2=泣き、3=青ざめ")]
+	[SerializeField] private int[] pullingVoiceFaceIndices = { 1, 2, 0, 3 };
+	private int pullingVoiceFace = -1;
+	private AudioClip healPickupClip;
+	private int lastPullingVoice = -1;
+	private float nextPullingVoiceTime;
 	private readonly ContactPoint2D[] groundContacts = new ContactPoint2D[32];
 
 	[Header("Damage Settings")]
-	[SerializeField] private float GrappleDamageAmount = 1.0f;
+	[SerializeField] private float GrappleDamageAmount = 2.0f;
 	[SerializeField] private float GrappleDamageInterval = 0.5f;
 	[SerializeField] private float kickDamageAmount = 5f;
 
@@ -226,6 +235,16 @@ public class Player : MonoBehaviour
 	private void OnDestroy()
 	{
 		if (loadedFacePhoto != null) Destroy(loadedFacePhoto);
+		if (hairMaterial != null) Destroy(hairMaterial);
+	}
+
+	private void OnDisable()
+	{
+		ResetAirWhoosh();
+		if (pullingVoiceSource != null) pullingVoiceSource.Stop();
+		if (hairGlow != null) hairGlow.enabled = false;
+		if (hairRenderer != null) ApplyHairColor();
+		hairFlash = null;
 	}
 
 	private void SetCustomFace(int index)
@@ -240,7 +259,18 @@ public class Player : MonoBehaviour
 
 	void Start()
 	{
-		airWhooshClip = Resources.Load<AudioClip>("FeelAudio/AirWhoosh");
+		MarkArrival();
+		airWhooshClip = Resources.Load<AudioClip>("FeelAudio/WindBlow1");
+		healPickupClip = Resources.Load<AudioClip>("FeelAudio/HealPickup");
+		if (hairRenderer != null)
+		{
+			var shader = Shader.Find("Sprites/Default");
+			if (shader != null)
+			{
+				hairMaterial = new Material(shader);
+				hairRenderer.material = hairMaterial;
+			}
+		}
 		if (sfxSource == null)
 		{
 			sfxSource = gameObject.AddComponent<AudioSource>();
@@ -254,8 +284,28 @@ public class Player : MonoBehaviour
 		if (kickThumpClip == null)
 			kickThumpClip = Resources.Load<AudioClip>("FeelAudio/KickThump");
 		GameAudioSettings.Register(sfxSource, GameAudioChannel.Effects);
+		var audioLibrary = Resources.Load<StageAudioLibrary>("StageAudioLibrary");
+		if (audioLibrary != null)
+		{
+			pullingVoices = audioLibrary.pullingVoices;
+			pullingVoiceSource = gameObject.AddComponent<AudioSource>();
+			pullingVoiceSource.playOnAwake = false;
+			pullingVoiceSource.spatialBlend = 0f;
+			GameAudioSettings.Register(pullingVoiceSource, GameAudioChannel.Effects, audioLibrary.pullingVoiceVolume);
+		}
+		airWhooshSource = gameObject.AddComponent<AudioSource>();
+		airWhooshSource.playOnAwake = false;
+		airWhooshSource.spatialBlend = 0f;
+		airWhooshSource.loop = true;
+		airWhooshSource.clip = airWhooshClip;
+		GameAudioSettings.Register(airWhooshSource, GameAudioChannel.Effects, airWhooshVolume);
 		GameAudioSettings.Register(grappleLoopSource, GameAudioChannel.Effects);
 		GameAudioSettings.SetSourceGain(grappleLoopSource, grappleVolume * grappleBoost);
+		if (!enableLegacyGrappleVoice && grappleLoopSource != null)
+		{
+			grappleLoopSource.playOnAwake = false;
+			grappleLoopSource.Stop();
+		}
 		switch (PlayerPrefs.GetInt("Difficulty", 2))
 		{
 			case 1:
@@ -297,8 +347,13 @@ public class Player : MonoBehaviour
 
 	void Update()
 	{
-		if (Time.timeScale <= 0f) return;
+		if (Time.timeScale <= 0f)
+		{
+			ResetAirWhoosh();
+			return;
+		}
 		bool isPlaying = GameManager.Instance == null || GameManager.Instance.IsPlaying();
+		if (!isPlaying || isDead) ResetAirWhoosh();
 
 		if (isPlaying && !isDead)
 		{
@@ -342,6 +397,7 @@ public class Player : MonoBehaviour
 	{
 		if (Time.timeScale <= 0f) return;
 		UpdateVisuals();
+		UpdateAngrySmoke();
 	}
 
 	void FixedUpdate()
@@ -352,6 +408,7 @@ public class Player : MonoBehaviour
 			return;
 		}
 		UpdateAirWhoosh();
+		ReleaseDistantArrivalItems();
 		if (hasAimPosition)
 			HandleRotation();
 
@@ -363,7 +420,11 @@ public class Player : MonoBehaviour
 
 	private void UpdateAirWhoosh()
 	{
-		if (rb == null) return;
+		if (rb == null || isGrappling)
+		{
+			ResetAirWhoosh();
+			return;
+		}
 		int count = rb.GetContacts(groundContacts);
 		for (int i = 0; i < count; i++)
 		{
@@ -374,27 +435,31 @@ public class Player : MonoBehaviour
 			}
 		}
 		airborneTime += Time.fixedDeltaTime;
-		if (airWhooshPlayed || airborneTime < airWhooshDelay) return;
-		airWhooshPlayed = true;
-		if (sfxSource != null && airWhooshClip != null)
-			sfxSource.PlayOneShot(airWhooshClip, airWhooshVolume);
+		if (airborneTime >= airWhooshDelay && airWhooshSource != null &&
+			airWhooshClip != null && !airWhooshSource.isPlaying)
+			airWhooshSource.Play();
 	}
 
 	private void ResetAirWhoosh()
 	{
 		airborneTime = 0f;
-		airWhooshPlayed = false;
+		if (airWhooshSource != null && airWhooshSource.isPlaying)
+			airWhooshSource.Stop();
 	}
 
 	void OnTriggerEnter2D(Collider2D collision)
 	{
 		if (isDead) return;
+		if (!HasArrivalInitialized || ignoredArrivalItems.Contains(collision)) return;
 		IItem item = collision.GetComponent<IItem>();
 		if (item != null)
 		{
 			item.OnPickup(gameObject);
 		}
 	}
+
+	private void OnTriggerExit2D(Collider2D collision) => ignoredArrivalItems.Remove(collision);
+	public bool IsArrivalItemIgnored(Collider2D item) => item != null && ignoredArrivalItems.Contains(item);
 
 	// =====================
 	// 入力
@@ -435,6 +500,7 @@ public class Player : MonoBehaviour
 
 		if (isGrappling)
 			ResetGrapple();
+		if (pullingVoiceSource != null) pullingVoiceSource.Stop();
 
 		GameObject target = kickTrigger.GetAnyTarget();
 		if (target != null)
@@ -581,6 +647,7 @@ public class Player : MonoBehaviour
 	{
 		isGrappling = true;
 		isExtending = false;
+		UpdatePullingVoice(true);
 		grapplePoint = point;
 		attachVisualTime = 0f;
 		releaseVisualTime = 0f;
@@ -613,12 +680,16 @@ public class Player : MonoBehaviour
 		joint.distance = Vector2.Distance(GetRootPos(), point);
 		joint.enableCollision = true;
 
-		if (grappleLoopSource != null && grappleLoopClip != null)
+		if (enableLegacyGrappleVoice && grappleLoopSource != null && grappleLoopClip != null)
 		{
 			if (grappleLoopSource.clip != grappleLoopClip)
 				grappleLoopSource.clip = grappleLoopClip;
 			if (!grappleLoopSource.isPlaying)
+			{
+				float[] pitches = { 0.93f, 1f, 1.06f };
+				grappleLoopSource.pitch = pitches[Random.Range(0, pitches.Length)];
 				grappleLoopSource.Play();
+			}
 		}
 	}
 
@@ -636,6 +707,8 @@ public class Player : MonoBehaviour
 			return;
 		}
 
+		UpdatePullingVoice();
+
 		if (joint != null && joint.connectedBody == null)
 		{
 			joint.connectedAnchor = grappleTarget.TransformPoint(grappleLocalPoint);
@@ -651,10 +724,36 @@ public class Player : MonoBehaviour
 			Damage(GrappleDamageAmount);
 		}
 		GrappleDamageCount += Time.deltaTime;
-		GrappleDamageCount += Time.deltaTime;
 
 		Vector2 dir = (mousePos - (Vector2)transform.position).normalized;
 		rb.AddForce(dir * swingForce);
+	}
+
+	private void UpdatePullingVoice(bool newGrapple = false)
+	{
+		if (pullingVoiceSource == null || pullingVoices == null || pullingVoices.Length == 0) return;
+		if (!newGrapple && (pullingVoiceSource.isPlaying || Time.time < nextPullingVoiceTime)) return;
+
+		// 有効な音声から選び、直前の音声の連続再生を避ける。
+		int selected = -1;
+		int count = 0;
+		for (int i = 0; i < pullingVoices.Length; i++)
+		{
+			if (i == lastPullingVoice || pullingVoices[i] == null) continue;
+			if (Random.Range(0, ++count) == 0) selected = i;
+		}
+		if (selected < 0 && lastPullingVoice >= 0 && lastPullingVoice < pullingVoices.Length)
+			selected = lastPullingVoice;
+		if (selected < 0 || pullingVoices[selected] == null) return;
+
+		lastPullingVoice = selected;
+		pullingVoiceFace = pullingVoiceFaceIndices != null && selected < pullingVoiceFaceIndices.Length
+			? pullingVoiceFaceIndices[selected] : currentStrainFaceIndex;
+		currentStrainFaceIndex = pullingVoiceFace;
+		pullingVoiceSource.Stop();
+		pullingVoiceSource.clip = pullingVoices[selected];
+		pullingVoiceSource.Play();
+		nextPullingVoiceTime = Time.time + Random.Range(2f, 3f);
 	}
 
 	void ResetGrapple()
@@ -728,6 +827,8 @@ public class Player : MonoBehaviour
 			int targetFace = -1;
 			if (isKickFlashing)
 				targetFace = currentKickFaceIndex;
+			else if (pullingVoiceSource != null && pullingVoiceSource.isPlaying)
+				targetFace = pullingVoiceFace;
 			else if (isExtending || isGrappling)
 				targetFace = currentStrainFaceIndex;
 
@@ -877,6 +978,146 @@ public class Player : MonoBehaviour
 		}
 	}
 
+	[Header("Angry Smoke")]
+	[SerializeField] private Sprite smokeLeft;
+	[SerializeField] private Sprite smokeRight;
+	private float customAngryTime;
+	[SerializeField, Min(0.1f)] private float angrySmokeInterval = 0.5f;
+	private float nextAngrySmokeTime;
+
+	private void UpdateAngrySmoke()
+	{
+		SpriteRenderer face;
+		if (faceMode == FaceMode.CustomFace)
+		{
+			if (lastCustomEmotion != FaceEmotion.Angry)
+			{
+				customAngryTime = 0f;
+				nextAngrySmokeTime = 0f;
+				return;
+			}
+			customAngryTime += Time.deltaTime;
+			if (customAngryTime < 0.68f) return;
+			face = customFace != null ? customFace.GetComponentInChildren<SpriteRenderer>() : null;
+		}
+		else
+		{
+			if (faceAnimator == null || !faceAnimator.isActiveAndEnabled)
+			{
+				nextAngrySmokeTime = 0f;
+				return;
+			}
+			var state = faceAnimator.GetCurrentAnimatorStateInfo(0);
+			if (!state.IsName("Face") || faceAnimator.IsInTransition(0))
+			{
+				nextAngrySmokeTime = 0f;
+				return;
+			}
+			if (state.normalizedTime < 0.96f) return;
+			face = faceAnimator.GetComponent<SpriteRenderer>();
+		}
+		if (Time.time < nextAngrySmokeTime) return;
+		EmitAngrySmoke(face);
+		nextAngrySmokeTime = Time.time + angrySmokeInterval;
+	}
+
+	private void EmitAngrySmoke(SpriteRenderer face)
+	{
+		if (face == null) face = characterSprite;
+		if (face == null) return;
+		float width = face.sprite != null
+			? face.sprite.bounds.extents.x * Mathf.Abs(face.transform.lossyScale.x)
+			: face.bounds.extents.x;
+		float height = face.sprite != null
+			? face.sprite.bounds.extents.y * Mathf.Abs(face.transform.lossyScale.y)
+			: face.bounds.extents.y;
+		Vector3 right = face.transform.right;
+		Vector3 up = face.transform.up;
+		StartCoroutine(SmokePuff(smokeLeft, -1f, face.bounds.center, right, up, width, height));
+		StartCoroutine(SmokePuff(smokeRight, 1f, face.bounds.center, right, up, width, height));
+	}
+
+	private System.Collections.IEnumerator SmokePuff(Sprite sprite, float side, Vector3 center,
+		Vector3 right, Vector3 up, float headWidth, float headHeight)
+	{
+		if (sprite == null) yield break;
+		var puff = new GameObject("Angry ear smoke");
+		var renderer = puff.AddComponent<SpriteRenderer>();
+		renderer.sprite = sprite;
+		renderer.sortingLayerID = characterSprite != null ? characterSprite.sortingLayerID : 0;
+		renderer.sortingOrder = 12;
+		float width = Mathf.Max(0.1f, headWidth);
+		Vector3 direction = right * side;
+		Vector3 origin = center + direction * width * 0.85f + up * headHeight * 0.08f + Vector3.back * 0.1f;
+		puff.transform.rotation = Quaternion.FromToRotation(Vector3.right, right);
+		float elapsed = 0f;
+		const float duration = 0.6f;
+		while (elapsed < duration && puff != null)
+		{
+			float t = elapsed / duration;
+			float spread = 1f - (1f - t) * (1f - t);
+			puff.transform.position = origin + direction * width * 1.5f * spread + up * width * 0.12f * t;
+			float scale = 0.6f * width * Mathf.Lerp(0.35f, 1.45f, spread) / Mathf.Max(0.01f, sprite.bounds.size.x);
+			puff.transform.localScale = Vector3.one * scale;
+			renderer.color = new Color(1f, 1f, 1f, 1f - t * t);
+			elapsed += Time.deltaTime;
+			yield return null;
+		}
+		if (puff != null) Destroy(puff);
+	}
+
+	private Material hairMaterial;
+	private LineRenderer hairGlow;
+	private Coroutine hairFlash;
+
+	public void FlashHairGreen()
+	{
+		if (hairRenderer == null) return;
+		if (hairFlash != null) StopCoroutine(hairFlash);
+		if (hairGlow == null)
+		{
+			var glow = new GameObject("Hair recovery glow");
+			glow.transform.SetParent(transform, false);
+			hairGlow = glow.AddComponent<LineRenderer>();
+			hairGlow.useWorldSpace = hairRenderer.useWorldSpace;
+			hairGlow.sharedMaterial = hairMaterial != null ? hairMaterial : hairRenderer.sharedMaterial;
+			hairGlow.widthCurve = hairRenderer.widthCurve;
+			hairGlow.sortingLayerID = hairRenderer.sortingLayerID;
+			hairGlow.sortingOrder = hairRenderer.sortingOrder - 1;
+			hairGlow.numCapVertices = 4;
+		}
+		hairFlash = StartCoroutine(HairGreenFlash());
+	}
+
+	private System.Collections.IEnumerator HairGreenFlash()
+	{
+		const float duration = 0.45f;
+		float elapsed = 0f;
+		Color green = new Color(0.25f, 1f, 0.12f);
+		while (elapsed < duration && hairRenderer != null)
+		{
+			float strength = 1f - elapsed / duration;
+			Color color = Color.Lerp(currentHairColor, green, strength);
+			hairRenderer.startColor = color;
+			hairRenderer.endColor = color;
+			if (hairGlow != null)
+			{
+				hairGlow.enabled = true;
+				hairGlow.positionCount = hairRenderer.positionCount;
+				for (int i = 0; i < hairRenderer.positionCount; i++)
+					hairGlow.SetPosition(i, hairRenderer.GetPosition(i));
+				hairGlow.widthMultiplier = hairRenderer.widthMultiplier * 3f;
+				Color halo = new Color(0.2f, 1f, 0.08f, 0.35f * strength);
+				hairGlow.startColor = hairGlow.endColor = halo;
+			}
+			elapsed += Time.deltaTime;
+			yield return null;
+		}
+		if (hairRenderer != null) ApplyHairColor();
+		if (hairGlow != null) hairGlow.enabled = false;
+		hairFlash = null;
+	}
+
 	void ApplyHairColor()
 	{
 		hairRenderer.startColor = currentHairColor;
@@ -922,6 +1163,7 @@ public class Player : MonoBehaviour
 	{
 		if (_isDead) return;
 		_isDead = true;
+		if (pullingVoiceSource != null) pullingVoiceSource.Stop();
 
 		currentHP = 0f;
 		if (hpSlider != null)
@@ -1067,11 +1309,73 @@ public class Player : MonoBehaviour
 		}
 	}
 
+	public void PlayHealPickupSound()
+	{
+		if (sfxSource != null && healPickupClip != null)
+			sfxSource.PlayOneShot(healPickupClip, 0.65f);
+	}
+
 	public void Heal(float amount)
 	{
 		if (amount <= 0 || isDead) return;
 		currentHP = Mathf.Min(maxHP, currentHP + amount);
 		UpdateHP();
+		FlashHairGreen();
+	}
+
+	// シーン開始・転送・リスポーン時の重なりを取得扱いにしない。
+	public bool HasArrivalInitialized { get; private set; }
+	private readonly System.Collections.Generic.HashSet<Collider2D> ignoredArrivalItems =
+		new System.Collections.Generic.HashSet<Collider2D>();
+	private readonly System.Collections.Generic.List<(PlayerHealPickup pickup, Collider2D collider)> arrivalMarks =
+		new System.Collections.Generic.List<(PlayerHealPickup, Collider2D)>();
+
+	private void ReleaseDistantArrivalItems()
+	{
+		if (ignoredArrivalItems.Count == 0) return;
+		var bodyCollider = GetComponent<Collider2D>();
+		if (bodyCollider == null) return;
+		ignoredArrivalItems.RemoveWhere(item => item == null ||
+			!item.enabled || bodyCollider.Distance(item).distance > 0.55f);
+	}
+
+	public void MarkArrival()
+	{
+		foreach (var mark in arrivalMarks)
+			if (mark.pickup != null) mark.pickup.ForgetArrivalContact(mark.collider);
+		arrivalMarks.Clear();
+		ignoredArrivalItems.Clear();
+		HasArrivalInitialized = true;
+		Physics2D.SyncTransforms();
+		var filter = new ContactFilter2D { useTriggers = true };
+		var overlaps = new System.Collections.Generic.List<Collider2D>();
+		// 接地時に初めて触れる育毛剤も、開始位置の近傍として登録する。
+		var bodyCollider = GetComponent<Collider2D>();
+		if (bodyCollider != null && bodyCollider.enabled)
+		{
+			Bounds bounds = bodyCollider.bounds;
+			var nearby = Physics2D.OverlapBoxAll(bounds.center,
+				(Vector2)bounds.size + Vector2.one * 0.8f, 0f);
+			foreach (var hit in nearby)
+				if (hit.GetComponentInParent<Ikumozai>() != null) ignoredArrivalItems.Add(hit);
+		}
+		foreach (var own in GetComponentsInChildren<Collider2D>())
+		{
+			if (!own.enabled) continue;
+			overlaps.Clear();
+			own.Overlap(filter, overlaps);
+			foreach (var hit in overlaps)
+			{
+				if (hit.GetComponentInParent<Ikumozai>() != null)
+					ignoredArrivalItems.Add(hit);
+				var pickup = hit.GetComponentInParent<PlayerHealPickup>();
+				if (pickup != null)
+				{
+					pickup.IgnoreArrivalContact(own);
+					arrivalMarks.Add((pickup, own));
+				}
+			}
+		}
 	}
 
 	public void Respawn()
@@ -1124,6 +1428,7 @@ public class Player : MonoBehaviour
 		{
 			transform.position = pos;
 		}
+		MarkArrival();
 		if (GameManager.Instance != null) GameManager.Instance.QueuePlayerReadySound();
 	}
 }

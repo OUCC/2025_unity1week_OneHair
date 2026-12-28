@@ -15,29 +15,38 @@ MonoBehaviour:
   stageBgms:
   - stageId: stage_2
     clip: {fileID: 8300000, guid: 403574466a9bf4ab7926be9335878cbf, type: 3}
+    volume: 0.06921786
     loopPeriod: 58.2857
   - stageId: stage_3
     clip: {fileID: 8300000, guid: 11c1bcf31e9e34e0483254783b9bae0e, type: 3}
+    volume: 0.04
     loopPeriod: 0
   - stageId: stage_4
     clip: {fileID: 8300000, guid: f05d36a5212494e44b018a5a4ba53963, type: 3}
+    volume: 0.04
     loopPeriod: 0
   globalBgm: {fileID: 8300000, guid: 3d4ed369385e44485890e618a940e73c, type: 3}
   iceBreak: {fileID: 8300000, guid: 6fdf121e15c6043c28795392cffaa27c, type: 3}
   checkpoint: {fileID: 8300000, guid: f7444facb2dc046068fb6c4975410260, type: 3}
   checkpointVolume: 0.5
+  pullingVoices:
+  - {fileID: 8300000, guid: f7690b618a7c14c6292d950d091bba55, type: 3}
+  - {fileID: 8300000, guid: 294fb7b7ce7dc453b99fbc861800c50f, type: 3}
+  - {fileID: 8300000, guid: 520e9e074766345d68967c5f3586a746, type: 3}
+  - {fileID: 8300000, guid: 6cc9f179af0b44e51be64cfa2dd9d659, type: 3}
+  pullingVoiceVolume: 0.65
   stageAmbiences:
   - stageId: stage_1
     clip: {fileID: 0}
     volume: 0.5
   - stageId: stage_2
     clip: {fileID: 8300000, guid: 641b0e6f19016474bacf8f322e02a984, type: 3}
-    volume: 0.45
+    volume: 0.18
   - stageId: stage_3
     clip: {fileID: 0}
     volume: 0.5
   - stageId: stage_4
     clip: {fileID: 8300000, guid: 641b0e6f19016474bacf8f322e02a984, type: 3}
     volume: 0.25
-  bgmVolume: 0.5
+  bgmVolume: 0.01910608
   iceBreakVolume: 0.7

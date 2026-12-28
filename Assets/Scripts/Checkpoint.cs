@@ -73,11 +73,16 @@ public static class CheckpointData
 	{
 		MigrateLegacy();
 		if (string.IsNullOrWhiteSpace(stageId) || string.IsNullOrWhiteSpace(pointId)) return false;
-		if (PlayerPrefs.GetInt(Has, 0) != 0)
+		if (PlayerPrefs.GetInt(Has, 0) != 0 && SavedStageId == stageId)
 		{
-			int oldStage = PlayerPrefs.GetInt(StageOrder);
 			int oldPoint = PlayerPrefs.GetInt(PointOrder);
-			if (stageOrder < oldStage || (stageOrder == oldStage && pointOrder <= oldPoint)) return false;
+			if (pointOrder <= oldPoint) return false;
+		}
+		// 保存先を前のステージへ戻す場合も、旧セーブから推定したクリア状態を保持する。
+		if (PlayerPrefs.GetInt(Has, 0) != 0 && stageOrder < PlayerPrefs.GetInt(StageOrder))
+		{
+			foreach (var stage in StageStartPoint.All)
+				if (stage != null && IsStageCleared(stage.StageId)) MarkStageCleared(stage.StageId);
 		}
 		PlayerPrefs.SetInt(Has, 1);
 		PlayerPrefs.SetString(Stage, stageId);

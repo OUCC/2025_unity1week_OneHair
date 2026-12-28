@@ -1091,6 +1091,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 91332b5326b1e430eaa22eed01722544, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Player
+  smokeLeft: {fileID: -7556901448974363228, guid: 0713a9c19dcfb40f69b35ba32b5102b0, type: 3}
+  smokeRight: {fileID: 5565349578928989351, guid: 0713a9c19dcfb40f69b35ba32b5102b0, type: 3}
 --- !u!4 &541550212 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6464074382008644625, guid: 4a3d0603384930340aa6ecd6e04bd2d4, type: 3}

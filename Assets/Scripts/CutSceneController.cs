@@ -11,6 +11,7 @@ using TMPro;
 public sealed class CutSceneController : MonoBehaviour
 {
 	public const string GameClearedKey = "GameCleared";
+	public const string OpeningSeenKey = "OpeningSeen";
 
 	[Header("設定")]
 	[SerializeField, Min(0.1f)] private float holdDuration = 2f;
@@ -26,6 +27,27 @@ public sealed class CutSceneController : MonoBehaviour
 	[SerializeField] private GameObject SkipUI;
 	[SerializeField] private TMP_FontAsset skipFont;
 
+	private static bool openingInProgress;
+
+	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+	private static void InstallOpeningHistory()
+	{
+		openingInProgress = false;
+		SceneManager.sceneLoaded -= RecordOpeningCompletion;
+		SceneManager.sceneLoaded += RecordOpeningCompletion;
+	}
+
+	private static void RecordOpeningCompletion(Scene scene, LoadSceneMode mode)
+	{
+		if (mode != LoadSceneMode.Single) return;
+		if (openingInProgress && scene.name == "GameScene")
+		{
+			PlayerPrefs.SetInt(OpeningSeenKey, 1);
+			PlayerPrefs.Save();
+		}
+		openingInProgress = false;
+	}
+
 	private bool isSkippable;
 	private float currentHoldTime;
 	private bool isCompleted;
@@ -39,7 +61,11 @@ public sealed class CutSceneController : MonoBehaviour
 	{
 		endingSequence = GetComponent<EndingMovieSequence>();
 		ApplyCustomFaceNarration();
-		isSkippable = endingSequence != null || PlayerPrefs.GetInt(GameClearedKey, 0) == 1;
+		bool isOpening = SceneManager.GetActiveScene().name == "OpeningMovie";
+		isSkippable = endingSequence != null || (isOpening
+			? PlayerPrefs.GetInt(OpeningSeenKey, 0) == 1
+			: PlayerPrefs.GetInt(GameClearedKey, 0) == 1);
+		if (isOpening) openingInProgress = true;
 		if (SkipUI != null) SkipUI.SetActive(isSkippable);
 		if (gaugeImage != null) gaugeImage.fillAmount = 0f;
 		if (SkipUI == null) return;

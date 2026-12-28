@@ -27,11 +27,6 @@ public class GameManager : MonoBehaviour
 	private int currentscore = 0;
 	public float maxHeight;
 
-	[Header("Checkpoint Data")]
-	private Vector3 checkpointPosition;
-	private float checkpointTime;
-	private bool hasCheckpoint = false;
-
 	[Header("UI")]
 	[SerializeField] private GameObject FinUI;
 	[SerializeField] private GameObject clearUI;
@@ -42,7 +37,7 @@ public class GameManager : MonoBehaviour
 	[SerializeField] private Player player;
 
 	[SerializeField] private float heightOffset = 0f;
-	private const float HeightOriginCorrection = 0.66f;
+	private const float HeightOriginCorrection = 0.88f;
 
 	private Transform playerTransform;
 	private Coroutine readySound;
@@ -60,6 +55,12 @@ public class GameManager : MonoBehaviour
 	}
 
 	private void Start()
+	{
+		InitializeCheckpoint();
+		QueuePlayerReadySound();
+	}
+
+	private void InitializeCheckpoint()
 	{
 		// チェックポイントデータがあれば復元
 		if (CheckpointData.Load(out Vector3 savedPos, out float savedTime) && player != null)
@@ -80,6 +81,7 @@ public class GameManager : MonoBehaviour
 			var body = player.GetComponent<Rigidbody2D>();
 			if (body != null) { body.position = savedPos; body.linearVelocity = Vector2.zero; }
 			player.transform.position = savedPos;
+			player.MarkArrival();
 			CheckPointPos = savedPos;
 			time = savedTime;
 			StageEnvironmentController.Apply(stage);
@@ -96,7 +98,6 @@ public class GameManager : MonoBehaviour
 				StageEnvironmentController.Apply(stage);
 			}
 		}
-		QueuePlayerReadySound();
 	}
 
 	// 復元とスポーンが完了し、操作を再開できるフレームで鳴らす。

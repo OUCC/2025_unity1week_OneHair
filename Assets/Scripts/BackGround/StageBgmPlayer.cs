@@ -30,12 +30,14 @@ public sealed class StageBgmPlayer : MonoBehaviour
 
 	private readonly Deck[] decks = { new Deck(), new Deck() };
 	private float baseVolume;
+	private StageAudioLibrary library;
 	private float fadeStart;
 	private bool fading;
 
 	public void Initialize(float volume)
 	{
 		baseVolume = volume;
+		library = Resources.Load<StageAudioLibrary>("StageAudioLibrary");
 		for (int d = 0; d < decks.Length; d++)
 		{
 			for (int v = 0; v < 2; v++)
@@ -58,7 +60,7 @@ public sealed class StageBgmPlayer : MonoBehaviour
 		baseVolume = volume;
 		foreach (var deck in decks)
 			foreach (var voice in deck.voices)
-				GameAudioSettings.Register(voice.source, GameAudioChannel.Music, baseVolume);
+				GameAudioSettings.Register(voice.source, GameAudioChannel.Music, deck.clip != null && library != null ? library.VolumeFor(deck.clip) : baseVolume);
 	}
 
 	public void SwitchTo(AudioClip clip, float loopPeriod, bool immediate = false)
@@ -95,6 +97,8 @@ public sealed class StageBgmPlayer : MonoBehaviour
 	private void StartDeck(Deck deck, AudioClip clip, float loopPeriod)
 	{
 		deck.clip = clip;
+		foreach (var voice in deck.voices)
+			GameAudioSettings.Register(voice.source, GameAudioChannel.Music, library != null ? library.VolumeFor(clip) : baseVolume);
 		// A zero period preserves the complete clip for the default music.
 		double length = (double)clip.samples / clip.frequency;
 		deck.period = loopPeriod > 0.2f && loopPeriod < length - LoopOverlap

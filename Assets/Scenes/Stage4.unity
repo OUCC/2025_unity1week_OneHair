@@ -7905,7 +7905,7 @@ MonoBehaviour:
   kickClip: {fileID: 8300000, guid: dc36638025783d146ae384330a61936a, type: 3}
   grappleLoopClip: {fileID: 8300000, guid: 38595eef7c8ba0240b79aa4dd4678540, type: 3}
   hairPopClip: {fileID: 8300000, guid: 533248e031b9547498b5aa0bbef3fe3f, type: 3}
-  GrappleDamageAmount: 1
+  GrappleDamageAmount: 2
   GrappleDamageInterval: 0.5
   kickDamageAmount: 5
   hairFallSpeed: 0.5
@@ -7914,6 +7914,8 @@ MonoBehaviour:
   deathSpinCount: 1
   deathCameraZoomRatio: 0.5
   maxLinearSpeed: 15
+  smokeLeft: {fileID: -7556901448974363228, guid: 0713a9c19dcfb40f69b35ba32b5102b0, type: 3}
+  smokeRight: {fileID: 5565349578928989351, guid: 0713a9c19dcfb40f69b35ba32b5102b0, type: 3}
 --- !u!50 &541550210
 Rigidbody2D:
   serializedVersion: 5

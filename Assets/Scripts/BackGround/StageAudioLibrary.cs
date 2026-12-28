@@ -16,6 +16,7 @@ public sealed class StageAudioLibrary : ScriptableObject
 	{
 		public string stageId;
 		public AudioClip clip;
+		[Range(0f, 1f)] public float volume = 0.04f;
 		[Tooltip("Seconds from the start to the next loop start. Zero uses the full clip.")]
 		[Min(0f)] public float loopPeriod;
 	}
@@ -30,10 +31,20 @@ public sealed class StageAudioLibrary : ScriptableObject
 		return null;
 	}
 
+	public float VolumeFor(AudioClip clip)
+	{
+		if (clip != null && stageBgms != null)
+			foreach (var item in stageBgms)
+				if (item != null && item.clip == clip) return item.volume;
+		return bgmVolume;
+	}
+
 	public AudioClip globalBgm;
 	public AudioClip iceBreak;
 	public AudioClip checkpoint;
 	[Range(0f, 1f)] public float checkpointVolume = 0.5f;
+	public AudioClip[] pullingVoices;
+	[Range(0f, 1f)] public float pullingVoiceVolume = 0.65f;
 	public StageAmbience[] stageAmbiences;
 	[Range(0f, 1f)] public float bgmVolume = 0.5f;
 	[Range(0f, 1f)] public float iceBreakVolume = 0.7f;

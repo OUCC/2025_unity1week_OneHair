@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 7713468267195833093}
   - component: {fileID: 793160897457685297}
   - component: {fileID: 8105180757179724621}
+  - component: {fileID: 1147816249012873456}
   m_Layer: 0
   m_Name: Wind
   m_TagString: Untagged
@@ -4905,3 +4906,18 @@ AreaEffector2D:
   m_ForceTarget: 0
   m_LinearDamping: 0
   m_AngularDamping: 0
+--- !u!114 &1147816249012873456
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7114651731535799083}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0f5803731314b68a68111edc2768fae, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  streakCount: 16
+  flowSpeed: 18
+  opacity: 0.48

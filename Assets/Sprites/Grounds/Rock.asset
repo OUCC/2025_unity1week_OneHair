@@ -13,36 +13,12 @@ MonoBehaviour:
   m_Name: Rock
   m_EditorClassIdentifier: 
   m_Angles:
-  - m_Start: -116
-    m_End: 120
+  - m_Start: -180
+    m_End: 180
     m_Order: 0
     m_Sprites:
-    - {fileID: 21300000, guid: b2961db6e28d54c32b1d4394e0d24cd2, type: 3}
-  m_FillTexture: {fileID: 2800000, guid: 9224ae6b36b8b47b09547ba208e4b09c, type: 3}
-  m_CornerSprites:
-  - m_CornerType: 0
-    m_Sprites:
-    - {fileID: 21300000, guid: 608e61deb05c54660bebf5a4dd2ee02d, type: 3}
-  - m_CornerType: 1
-    m_Sprites:
-    - {fileID: 21300000, guid: 608e61deb05c54660bebf5a4dd2ee02d, type: 3}
-  - m_CornerType: 2
-    m_Sprites:
-    - {fileID: 21300000, guid: 608e61deb05c54660bebf5a4dd2ee02d, type: 3}
-  - m_CornerType: 3
-    m_Sprites:
-    - {fileID: 21300000, guid: 608e61deb05c54660bebf5a4dd2ee02d, type: 3}
-  - m_CornerType: 4
-    m_Sprites:
-    - {fileID: 21300000, guid: 608e61deb05c54660bebf5a4dd2ee02d, type: 3}
-  - m_CornerType: 5
-    m_Sprites:
-    - {fileID: 21300000, guid: 608e61deb05c54660bebf5a4dd2ee02d, type: 3}
-  - m_CornerType: 6
-    m_Sprites:
-    - {fileID: 21300000, guid: 608e61deb05c54660bebf5a4dd2ee02d, type: 3}
-  - m_CornerType: 7
-    m_Sprites:
-    - {fileID: 21300000, guid: 608e61deb05c54660bebf5a4dd2ee02d, type: 3}
+    - {fileID: 21300000, guid: f096c266de67440388db15c4cfee05ec, type: 3}
+  m_FillTexture: {fileID: 2800000, guid: a14d7fe20071483e9429a9c845701dcb, type: 3}
+  m_CornerSprites: []
   m_FillOffset: 0
   m_UseSpriteBorders: 1

@@ -610,7 +610,7 @@ MonoBehaviour:
   kickClip: {fileID: 8300000, guid: dc36638025783d146ae384330a61936a, type: 3}
   grappleLoopClip: {fileID: 8300000, guid: 38595eef7c8ba0240b79aa4dd4678540, type: 3}
   hairPopClip: {fileID: 8300000, guid: 533248e031b9547498b5aa0bbef3fe3f, type: 3}
-  GrappleDamageAmount: 1
+  GrappleDamageAmount: 2
   GrappleDamageInterval: 0.5
   kickDamageAmount: 5
   hairFallSpeed: 0.5
@@ -619,6 +619,8 @@ MonoBehaviour:
   deathSpinCount: 1
   deathCameraZoomRatio: 0.5
   maxLinearSpeed: 15
+  smokeLeft: {fileID: -7556901448974363228, guid: 0713a9c19dcfb40f69b35ba32b5102b0, type: 3}
+  smokeRight: {fileID: 5565349578928989351, guid: 0713a9c19dcfb40f69b35ba32b5102b0, type: 3}
 --- !u!50 &541550210
 Rigidbody2D:
   serializedVersion: 5
@@ -1056,6 +1058,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 4280172464557109791, guid: e7f971db1f502ba448f6c4b469d44e6a, type: 3}
+      propertyPath: m_SpriteShape
+      value:
+      objectReference: {fileID: 11400000, guid: c8983b600b56b4365998042f1e202901, type: 2}
     - target: {fileID: 1607863595506964292, guid: e7f971db1f502ba448f6c4b469d44e6a, type: 3}
       propertyPath: m_LocalAABB.m_Center.x
       value: -18.84213
@@ -3606,6 +3612,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 4280172464557109791, guid: e7f971db1f502ba448f6c4b469d44e6a, type: 3}
+      propertyPath: m_SpriteShape
+      value:
+      objectReference: {fileID: 11400000, guid: c8983b600b56b4365998042f1e202901, type: 2}
     - target: {fileID: 1607863595506964292, guid: e7f971db1f502ba448f6c4b469d44e6a, type: 3}
       propertyPath: m_LocalAABB.m_Center.x
       value: -11.723533
@@ -6670,6 +6680,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 4280172464557109791, guid: e7f971db1f502ba448f6c4b469d44e6a, type: 3}
+      propertyPath: m_SpriteShape
+      value:
+      objectReference: {fileID: 11400000, guid: c8983b600b56b4365998042f1e202901, type: 2}
     - target: {fileID: 1607863595506964292, guid: e7f971db1f502ba448f6c4b469d44e6a, type: 3}
       propertyPath: m_LocalAABB.m_Center.x
       value: -21.510231
@@ -10645,6 +10659,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 4280172464557109791, guid: e7f971db1f502ba448f6c4b469d44e6a, type: 3}
+      propertyPath: m_SpriteShape
+      value:
+      objectReference: {fileID: 11400000, guid: c8983b600b56b4365998042f1e202901, type: 2}
     - target: {fileID: 1607863595506964292, guid: e7f971db1f502ba448f6c4b469d44e6a, type: 3}
       propertyPath: m_LocalAABB.m_Center.x
       value: -23.449032
@@ -13345,6 +13363,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 4280172464557109791, guid: e7f971db1f502ba448f6c4b469d44e6a, type: 3}
+      propertyPath: m_SpriteShape
+      value:
+      objectReference: {fileID: 11400000, guid: c8983b600b56b4365998042f1e202901, type: 2}
     - target: {fileID: 1607863595506964292, guid: e7f971db1f502ba448f6c4b469d44e6a, type: 3}
       propertyPath: m_LocalAABB.m_Center.x
       value: -23.192513
@@ -16785,6 +16807,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 4280172464557109791, guid: e7f971db1f502ba448f6c4b469d44e6a, type: 3}
+      propertyPath: m_SpriteShape
+      value:
+      objectReference: {fileID: 11400000, guid: c8983b600b56b4365998042f1e202901, type: 2}
     - target: {fileID: 1607863595506964292, guid: e7f971db1f502ba448f6c4b469d44e6a, type: 3}
       propertyPath: m_LocalAABB.m_Center.x
       value: -23.761913

@@ -1,0 +1,7 @@
+# リファクタリング記録
+
+## GameManager の初期化
+- 対象: Assets/Scripts/GameManager/GameManager.cs
+- Start 内のチェックポイント初期化を InitializeCheckpoint に分離。処理順序を維持し、開始音の予約は Start に残した。
+- 参照が見つからない非シリアライズの private フィールド checkpointPosition、checkpointTime、hasCheckpoint を削除。保存処理は CheckpointData を使用している。
+- Unity実行時の動作確認は未実施。

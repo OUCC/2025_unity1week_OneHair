@@ -1,0 +1,8 @@
+# バグ修正記録
+
+## 髪で掴んでいる間のダメージ時間
+- 対象: Assets/Scripts/Gimics/Player/Player.cs
+- 原因: HandleSwing で GrappleDamageCount に Time.deltaTime を二重加算していた。
+- 修正: 重複加算を削除。設定された間隔に基づいてダメージ時間を計測する。
+- バランス維持のため GrappleDamageAmount を既存の2倍に変更。間隔は0.5秒のまま。平均ダメージは従来相当だが、1回のダメージと発生間隔は異なる。
+- Unity実行時の再現確認は未実施。髪で掴み続け、体力変化の間隔を確認する。

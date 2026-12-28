@@ -9,8 +9,10 @@ public class Ikumozai : MonoBehaviour, IItem
 	{
 		if (consumed || playerObject == null) return;
 		var player = playerObject.GetComponent<Player>();
-		if (player == null || player.isDead) return;
+		if (player == null || player.isDead || !player.HasArrivalInitialized ||
+		    player.IsArrivalItemIgnored(GetComponent<Collider2D>())) return;
 		consumed = true;
+		player.PlayHealPickupSound();
 		float previousHp = player.currentHP;
 		player.Heal(healAmount);
 		if (player.currentHP > previousHp)

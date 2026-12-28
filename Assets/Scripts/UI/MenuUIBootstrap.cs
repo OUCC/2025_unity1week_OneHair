@@ -267,6 +267,7 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 		RunSummary.ClearSavedData();
 		FaceSaveData.ClearSavedData();
 		PlayerPrefs.DeleteKey(CutSceneController.GameClearedKey);
+		PlayerPrefs.DeleteKey(CutSceneController.OpeningSeenKey);
 		PlayerPrefs.DeleteKey("Difficulty");
 		PlayerPrefs.Save();
 		if (continueButton != null) continueButton.interactable = false;
