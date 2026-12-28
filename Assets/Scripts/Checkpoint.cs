@@ -163,6 +163,7 @@ public static class CheckpointData
 	/// <summary>新しいゲームを明示的に開始するときに呼ぶ。</summary>
 	public static void Clear()
 	{
+		Player.ResetDeathHistory();
 		foreach (var id in PlayerPrefs.GetString("CheckpointStageIds", "").Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries))
 			foreach (var key in new[] { "CheckpointX", "CheckpointY", "CheckpointZ", "CheckpointTime", "HasCheckpoint" })
 				PlayerPrefs.DeleteKey(key + "_" + id);

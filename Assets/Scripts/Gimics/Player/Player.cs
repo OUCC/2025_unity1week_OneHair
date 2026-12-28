@@ -64,8 +64,17 @@ public class Player : MonoBehaviour
 	[Header("Hair Feedback")]
 	[SerializeField] private AudioClip grappleClickClip;
 	[SerializeField, Range(0f, 1f)] private float grappleClickVolume = 0.65f;
+	[SerializeField] private AudioClip blockedHairClip;
+	[SerializeField, Range(0f, 1f)] private float blockedHairVolume = 0.45f;
+	private Collider2D blockedHairCollider;
+	private Vector2 blockedHairPoint;
+	private float blockedHairTime;
 	[SerializeField, Min(0.01f)] private float releaseSettleTime = 0.16f;
 	[SerializeField, Min(0f)] private float speedBend = 0.055f;
+	[Header("Kick Feedback")]
+	[SerializeField, Range(0f, 2f)] private float kickImpactStrength = 1f;
+	[SerializeField] private AudioClip kickThumpClip;
+	[SerializeField, Range(0f, 1f)] private float kickThumpVolume = 0.5f;
 	private float attachVisualTime;
 	private float releaseVisualTime;
 	private Vector2 releaseOffset;
@@ -137,6 +146,17 @@ public class Player : MonoBehaviour
 	[SerializeField] private float deathShakeIntensity = 0.12f;
 	[SerializeField] private int deathSpinCount = 1;                 // スピン回数（1回で0°に合わせる）
 	[SerializeField] private float deathCameraZoomRatio = 0.5f;    // カメラを近づける倍率（小さいほど寄る）
+	[SerializeField, Min(0.1f)] private float deathDuration = 1f;
+	[SerializeField, Min(0.1f)] private float repeatDeathDuration = 0.4f;
+	private static Vector2 lastDeathCheckpoint;
+	private static bool hasDeathAtCheckpoint;
+
+	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+	public static void ResetDeathHistory()
+	{
+		hasDeathAtCheckpoint = false;
+		lastDeathCheckpoint = Vector2.zero;
+	}
 
 	private bool _isDead = false;
 	public bool isDead
@@ -214,6 +234,10 @@ public class Player : MonoBehaviour
 	{
 		if (grappleClickClip == null)
 			grappleClickClip = Resources.Load<AudioClip>("FeelAudio/GrappleClick");
+		if (blockedHairClip == null)
+			blockedHairClip = Resources.Load<AudioClip>("FeelAudio/HairTap");
+		if (kickThumpClip == null)
+			kickThumpClip = Resources.Load<AudioClip>("FeelAudio/KickThump");
 		GameAudioSettings.Register(sfxSource, GameAudioChannel.Effects);
 		GameAudioSettings.Register(grappleLoopSource, GameAudioChannel.Effects);
 		GameAudioSettings.SetSourceGain(grappleLoopSource, grappleVolume * grappleBoost);
@@ -381,8 +405,14 @@ public class Player : MonoBehaviour
 		{
 			sfxSource.PlayOneShot(kickClip, kickVolume);
 		}
+		if (sfxSource != null && kickThumpClip != null)
+			sfxSource.PlayOneShot(kickThumpClip, kickThumpVolume * Mathf.Clamp01(kickImpactStrength));
 
 		SpawnJumpEffect(root, -dir);
+		Vector2 impactPoint = root;
+		if (target != null && target.TryGetComponent<Collider2D>(out var targetCollider))
+			impactPoint = targetCollider.ClosestPoint(root);
+		KickImpact.Spawn(impactPoint, -dir, kickImpactStrength);
 
 		currentKickFaceIndex = Random.Range(kickFaceMin, kickFaceMax + 1);
 		isKickFlashing = true;
@@ -447,7 +477,10 @@ public class Player : MonoBehaviour
 
 		RaycastHit2D[] hits = Physics2D.RaycastAll(root, dir, currentLength);
 		if (hits.Length == 0)
+		{
+			blockedHairCollider = null;
 			return;
+		}
 
 		System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
 
@@ -474,6 +507,15 @@ public class Player : MonoBehaviour
 
 			if (isUnGrappleable)
 			{
+				blockedHairPoint = h.point;
+				if (blockedHairCollider != h.collider)
+				{
+					blockedHairCollider = h.collider;
+					blockedHairTime = 0.12f;
+					if (sfxSource != null && blockedHairClip != null)
+						sfxSource.PlayOneShot(blockedHairClip, blockedHairVolume);
+					HairContactPulse.Spawn(h.point, h.normal, true);
+				}
 				return;
 			}
 
@@ -483,6 +525,7 @@ public class Player : MonoBehaviour
 			}
 		}
 
+		blockedHairCollider = null;
 		if (!validHit.HasValue)
 			return;
 
@@ -572,6 +615,8 @@ public class Player : MonoBehaviour
 
 	void ResetGrapple()
 	{
+		blockedHairCollider = null;
+		blockedHairTime = 0f;
 		if (isGrappling && !isDead && grappleTarget != null)
 		{
 			Vector2 tip = grappleTarget.TransformPoint(grappleLocalPoint);
@@ -686,6 +731,15 @@ public class Player : MonoBehaviour
 			hairRenderer.positionCount = 2;
 			hairRenderer.SetPosition(0, hairFallRoot);
 			hairRenderer.SetPosition(1, hairFallTip);
+			return;
+		}
+
+		if (!isDead && isExtending && blockedHairCollider != null)
+		{
+			float t = 1f - Mathf.Clamp01(blockedHairTime / 0.12f);
+			Vector2 tip = blockedHairPoint - (Vector2)transform.up * (Mathf.Sin(t * Mathf.PI) * 0.18f);
+			DrawHairCurve(root, tip, Vector2.zero);
+			blockedHairTime = Mathf.Max(0f, blockedHairTime - Time.deltaTime);
 			return;
 		}
 
@@ -836,11 +890,19 @@ public class Player : MonoBehaviour
 		if (deathCoroutine != null)
 			StopCoroutine(deathCoroutine);
 
-		deathCoroutine = StartCoroutine(DeathAnimationRoutine());
+		Vector2 checkpoint = GameManager.Instance != null ? GameManager.Instance.CheckPointPos : (Vector2)initialSpawnPos;
+		bool repeat = hasDeathAtCheckpoint && (checkpoint - lastDeathCheckpoint).sqrMagnitude < 0.01f;
+		lastDeathCheckpoint = checkpoint;
+		hasDeathAtCheckpoint = true;
+		deathCoroutine = StartCoroutine(DeathAnimationRoutine(repeat ? repeatDeathDuration : deathDuration));
 	}
 
-	IEnumerator DeathAnimationRoutine()
+	IEnumerator DeathAnimationRoutine(float duration)
 	{
+		duration = Mathf.Max(0.1f, duration);
+		float windupDuration = duration * 0.45f;
+		float holdDuration = duration * 0.25f;
+		float popDuration = duration * 0.30f;
 		isDeathAnimating = true;
 		hasHairPopped = false;
 
@@ -867,7 +929,7 @@ public class Player : MonoBehaviour
 		CameraFollow camFollow = mainCam != null ? mainCam.GetComponent<CameraFollow>() : null;
 		if (camFollow != null)
 		{
-			camFollow.StartDeathZoom(1.0f, deathCameraZoomRatio);
+			camFollow.StartDeathZoom(duration * 0.7f, deathCameraZoomRatio);
 		}
 
 		// 髪の長さは通常の髪伸ばしと同じ（minLength -> maxLength）
@@ -887,10 +949,10 @@ public class Player : MonoBehaviour
 		// フェーズ1: 死亡アニメーション 1.0s（倍にしない）
 		// 震えながら通常の髪の長さまで伸ばしきり、1回転して角度を0(360の倍数)に合わせる
 		float animTimer = 0f;
-		while (animTimer < 1.0f)
+		while (animTimer < windupDuration)
 		{
 			animTimer += Time.deltaTime;
-			float t = Mathf.Clamp01(animTimer / 1.0f);
+			float t = Mathf.Clamp01(animTimer / windupDuration);
 			float easeOut = 1f - Mathf.Pow(1f - t, 3f);
 
 			// 震え（Z座標はbasePos.zのまま維持）
@@ -917,9 +979,9 @@ public class Player : MonoBehaviour
 		transform.position = basePos;
 		transform.rotation = Quaternion.identity;
 
-		// フェーズ2: 1.0s後の待機
+		// 抜ける直前の短い間。
 		float waitTimer = 0f;
-		while (waitTimer < 1.0f)
+		while (waitTimer < holdDuration)
 		{
 			waitTimer += Time.deltaTime;
 
@@ -953,9 +1015,11 @@ public class Player : MonoBehaviour
 		hasHairPopped = true;
 		isDeathAnimating = false;
 
+		// ハゲ顔を見せてからリトライ画面を表示する。
+		yield return new WaitForSeconds(popDuration);
 		if (GameManager.Instance != null)
 		{
-			GameManager.Instance.GameOver();
+			GameManager.Instance.CompleteGameOver();
 		}
 	}
 

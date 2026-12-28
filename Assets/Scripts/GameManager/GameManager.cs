@@ -114,7 +114,8 @@ public class GameManager : MonoBehaviour
 			}
 			if (currentHeight < -5.0f)
 			{
-				GameOver();
+				if (player != null) player.Die();
+				else GameOver();
 			}
 
 			if (currentHeight > maxHeight)
@@ -154,7 +155,17 @@ public class GameManager : MonoBehaviour
 	public void GameOver()
 	{
 		if (currentState != GameState.Playing) return;
-		player.Die();
+		if (player != null)
+		{
+			player.Die();
+			return;
+		}
+		CompleteGameOver();
+	}
+
+	public void CompleteGameOver()
+	{
+		if (currentState != GameState.Playing) return;
 		currentState = GameState.GameOver;
 		if (FinUI != null) FinUI.SetActive(true);
 		if (gameOverUI != null) gameOverUI.SetActive(true);

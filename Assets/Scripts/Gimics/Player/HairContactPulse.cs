@@ -8,13 +8,16 @@ public sealed class HairContactPulse : MonoBehaviour
 	private LineRenderer[] sparks;
 	private Vector2 normal;
 	private float elapsed;
+	private bool blocked;
 	private const float Duration = 0.14f;
 
-	public static void Spawn(Vector2 point, Vector2 direction)
+	public static void Spawn(Vector2 point, Vector2 direction, bool blocked = false)
 	{
 		var obj = new GameObject("Hair Contact Pulse");
 		obj.transform.position = point;
-		obj.AddComponent<HairContactPulse>().Initialize(direction);
+		var pulse = obj.AddComponent<HairContactPulse>();
+		pulse.blocked = blocked;
+		pulse.Initialize(direction);
 	}
 
 	private void Initialize(Vector2 direction)
@@ -51,8 +54,8 @@ public sealed class HairContactPulse : MonoBehaviour
 		if (ring == null) return;
 		elapsed += Time.deltaTime;
 		float t = Mathf.Clamp01(elapsed / Duration);
-		float radius = Mathf.Lerp(0.06f, 0.32f, 1f - (1f - t) * (1f - t));
-		Color color = new Color(1f, 0.86f, 0.53f, 1f - t);
+		float radius = Mathf.Lerp(0.06f, blocked ? 0.18f : 0.32f, 1f - (1f - t) * (1f - t));
+		Color color = blocked ? new Color(0.65f, 0.8f, 0.9f, 1f - t) : new Color(1f, 0.86f, 0.53f, 1f - t);
 		ring.startColor = ring.endColor = color;
 		for (int i = 0; i < 24; i++)
 		{
