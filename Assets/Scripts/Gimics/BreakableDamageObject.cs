@@ -62,6 +62,34 @@ public sealed class BreakableDamageObject : MonoBehaviour
 		}
 	}
 
+	public void ResetToInitialState()
+	{
+		StopAllCoroutines();
+		var playersToRelease = new List<Player>(latchedPlayers);
+		latchedPlayers.Clear();
+		foreach (var player in playersToRelease)
+			if (player != null) player.NotifyGrappleTargetBroken(this);
+		touchingPlayers.Clear();
+		durability = Mathf.Max(1, maxDurability);
+		damageTimer = 0f;
+		broken = false;
+		transform.localScale = originalScale;
+		if (bodyRenderer != null)
+		{
+			bodyRenderer.sprite = originalSprite;
+			bodyRenderer.enabled = true;
+		}
+		if (objectCollider != null) objectCollider.enabled = true;
+		SetCrackVisible(false);
+		if (crackRenderer != null) crackRenderer.sprite = null;
+	}
+
+	public static void ResetAll()
+	{
+		foreach (var breakable in FindObjectsByType<BreakableDamageObject>(FindObjectsSortMode.None))
+			breakable.ResetToInitialState();
+	}
+
 	public void SetHairStuck(Player player, bool stuck)
 	{
 		if (player == null) return;

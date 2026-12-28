@@ -77,6 +77,7 @@ public sealed class StageStartPoint : MonoBehaviour
 
 	private void EnterStage(bool naturalEntry)
 	{
+		CheckpointData.MarkStageVisited(StageId);
 		var previous = Find(CheckpointData.ActiveStageId);
 		if (naturalEntry && previous != null && Order == previous.Order + 1)
 			CheckpointData.MarkStageCleared(previous.StageId);
@@ -84,6 +85,7 @@ public sealed class StageStartPoint : MonoBehaviour
 		float time = GameManager.Instance != null ? GameManager.Instance.time : 0f;
 		if (CheckpointData.SavePoint(StageId, StartPointId, Order, 0, StartPosition, time))
 		{
+			BreakableDamageObject.ResetAll();
 			if (GameManager.Instance != null) GameManager.Instance.CheckPointPos = StartPosition;
 			if (naturalEntry && CheckpointNotice.Instance != null) CheckpointNotice.Instance.Show();
 		}

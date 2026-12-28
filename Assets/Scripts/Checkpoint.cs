@@ -26,6 +26,7 @@ public sealed class CheckPoint : MonoBehaviour
 		var gm = GameManager.Instance;
 		if (gm == null) return;
 		if (!CheckpointData.SavePoint(StageId, PointId, StageStartPoint.GetOrder(StageId), checkpointOrder, transform.position, gm.time)) return;
+		BreakableDamageObject.ResetAll();
 		gm.CheckPointPos = transform.position;
 		if (cheackpointSource != null && cheackpointSource.clip != null) cheackpointSource.Play();
 		else StageEnvironmentController.PlayCheckpoint();
@@ -57,6 +58,7 @@ public static class CheckpointData
 	private const string PositionZ = "Progress.Z";
 	private const string TimeKey = "Progress.Time";
 	private const string ClearedIds = "Progress.ClearedStages";
+	private const string VisitedIds = "Progress.VisitedStages";
 	private static string activeStage;
 
 	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -130,7 +132,17 @@ public static class CheckpointData
 
 	public static bool IsStageUnlocked(string id)
 	{
-		return !string.IsNullOrEmpty(id) && (StageStartPoint.GetOrder(id) == 1 || IsStageCleared(id));
+		return !string.IsNullOrEmpty(id) && (StageStartPoint.GetOrder(id) == 1 ||
+			PlayerPrefs.GetInt("Progress.Visited." + id, 0) != 0 ||
+			(PlayerPrefs.GetInt(Has, 0) != 0 && SavedStageId == id) || IsStageCleared(id));
+	}
+
+	public static void MarkStageVisited(string id)
+	{
+		if (string.IsNullOrWhiteSpace(id) || PlayerPrefs.GetInt("Progress.Visited." + id, 0) != 0) return;
+		PlayerPrefs.SetInt("Progress.Visited." + id, 1);
+		PlayerPrefs.SetString(VisitedIds, PlayerPrefs.GetString(VisitedIds, "") + id + "|");
+		PlayerPrefs.Save();
 	}
 
 	public static void MarkStageCleared(string id)
@@ -171,7 +183,9 @@ public static class CheckpointData
 			PlayerPrefs.DeleteKey(key);
 		foreach (var id in PlayerPrefs.GetString(ClearedIds, "").Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries))
 			PlayerPrefs.DeleteKey("Progress.Clear." + id);
-		foreach (var key in new[] { Has, Stage, Point, StageOrder, PointOrder, PositionX, PositionY, PositionZ, TimeKey, ClearedIds })
+		foreach (var id in PlayerPrefs.GetString(VisitedIds, "").Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries))
+			PlayerPrefs.DeleteKey("Progress.Visited." + id);
+		foreach (var key in new[] { Has, Stage, Point, StageOrder, PointOrder, PositionX, PositionY, PositionZ, TimeKey, ClearedIds, VisitedIds })
 			PlayerPrefs.DeleteKey(key);
 		activeStage = null;
 		PlayerPrefs.Save();

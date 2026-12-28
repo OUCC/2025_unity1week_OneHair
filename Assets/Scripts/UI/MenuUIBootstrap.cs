@@ -118,7 +118,7 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 			button.interactable = unlocked;
 			var label = button.GetComponentInChildren<TextMeshProUGUI>();
 			if (label != null) label.text = unlocked
-				? point.LocationTitle : point.LocationTitle + "  （未クリア）";
+				? point.LocationTitle : point.LocationTitle + "  （未到達）";
 			StageStartPoint target = point;
 			button.onClick.AddListener(() =>
 			{

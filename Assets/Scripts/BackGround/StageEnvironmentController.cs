@@ -29,12 +29,10 @@ public sealed class StageEnvironmentController : MonoBehaviour
 		backdrop = gameObject.AddComponent<StageCameraBackdrop>();
 		weather = gameObject.AddComponent<StageWeather>();
 		weather.Initialize();
-		bgm = gameObject.AddComponent<StageBgmPlayer>();
-		bgm.Initialize(library != null ? library.bgmVolume : 0.5f);
+		bgm = SceneBgmService.GetPlayer();
 		ambience = CreateSource("Stage Ambience", true);
 		effects = CreateSource("Stage Effects", false);
 		RefreshVolumes();
-		if (library != null) bgm.SwitchTo(library.globalBgm, 0f, true);
 	}
 
 	private AudioSource CreateSource(string sourceName, bool loop)
@@ -102,7 +100,7 @@ public sealed class StageEnvironmentController : MonoBehaviour
 
 	public void RefreshVolumes()
 	{
-		if (bgm != null) bgm.SetBaseVolume(library != null ? library.bgmVolume : 0.5f);
+		SceneBgmService.RefreshVolume(library != null ? library.bgmVolume : 0.5f);
 		GameAudioSettings.Register(ambience, GameAudioChannel.Effects, ambienceVolume);
 		GameAudioSettings.Register(effects, GameAudioChannel.Effects, 1f);
 	}

@@ -49,7 +49,8 @@ public class Player : MonoBehaviour
 	[Header("Face Mode")]
 	[SerializeField] private FaceEmotionController customFace;
 	// Index matches the existing Animator Face integer. -1 represents Normal.
-	[SerializeField] private FaceEmotion[] customEmotionByIndex = {
+	[SerializeField]
+	private FaceEmotion[] customEmotionByIndex = {
 		FaceEmotion.Angry, FaceEmotion.Surprised, FaceEmotion.Crying, FaceEmotion.PaleFear,
 		FaceEmotion.Angry, FaceEmotion.Surprised, FaceEmotion.Crying, FaceEmotion.PaleFear
 	};
@@ -110,9 +111,9 @@ public class Player : MonoBehaviour
 			case DifficultyLevel.Easy:
 				return 0f;
 			case DifficultyLevel.Normal:
-				return 0.3f;
-			case DifficultyLevel.Hard:
 				return 0.5f;
+			case DifficultyLevel.Hard:
+				return 0.8f;
 			default:
 				return 0f;
 		}
@@ -1044,6 +1045,7 @@ public class Player : MonoBehaviour
 		hasHairPopped = false;
 		currentHP = maxHP;
 		ResetGrapple();
+		BreakableDamageObject.ResetAll();
 		UpdateHP();
 
 		if (faceMode == FaceMode.CustomFace) SetCustomFace(-1);

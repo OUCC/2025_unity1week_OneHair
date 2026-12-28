@@ -3,7 +3,6 @@ using UnityEngine;
 public class Goal : MonoBehaviour
 {
 	[SerializeField] private string playerTag = "Player";
-	[SerializeField] private AudioSource clearSound; // クリア時の効果音
 	[SerializeField] private bool transitionToEnding;
 	[SerializeField] private string endingSceneName = "EndingMovie";
 
@@ -28,11 +27,6 @@ public class Goal : MonoBehaviour
 		if (GameManager.Instance != null)
 		{
 			GameManager.Instance.ClearGame();
-			// クリア音を再生
-			if (clearSound != null)
-			{
-				clearSound.Play();
-			}
 		}
 		else
 		{

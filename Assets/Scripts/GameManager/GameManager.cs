@@ -65,6 +65,7 @@ public class GameManager : MonoBehaviour
 			CheckpointData.RebindSavedPointAtPosition(savedPos);
 			var stage = StageStartPoint.Find(CheckpointData.SavedStageId);
 			CheckpointData.SetActiveStage(CheckpointData.SavedStageId);
+			CheckpointData.MarkStageVisited(CheckpointData.SavedStageId);
 			if (CheckpointData.SavedPointId == StageStartPoint.StartPointId && stage != null)
 				savedPos = stage.StartPosition;
 			else
@@ -86,6 +87,7 @@ public class GameManager : MonoBehaviour
 			var stage = StageStartPoint.Find("stage_1");
 			if (stage != null)
 			{
+				CheckpointData.MarkStageVisited(stage.StageId);
 				CheckpointData.SetActiveStage(stage.StageId);
 				CheckpointData.SavePoint(stage.StageId, StageStartPoint.StartPointId, stage.Order, 0, stage.StartPosition, time);
 				StageEnvironmentController.Apply(stage);

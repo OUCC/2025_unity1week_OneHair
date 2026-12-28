@@ -17,11 +17,11 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 403574466a9bf4ab7926be9335878cbf, type: 3}
     loopPeriod: 58.2857
   - stageId: stage_3
-    clip: {fileID: 8300000, guid: f05d36a5212494e44b018a5a4ba53963, type: 3}
+    clip: {fileID: 8300000, guid: 11c1bcf31e9e34e0483254783b9bae0e, type: 3}
     loopPeriod: 0
   - stageId: stage_4
-    clip: {fileID: 8300000, guid: 4ed8be06aab9246cfa2a907d091965ef, type: 3}
-    loopPeriod: 60
+    clip: {fileID: 8300000, guid: f05d36a5212494e44b018a5a4ba53963, type: 3}
+    loopPeriod: 0
   globalBgm: {fileID: 8300000, guid: 3d4ed369385e44485890e618a940e73c, type: 3}
   iceBreak: {fileID: 8300000, guid: 6fdf121e15c6043c28795392cffaa27c, type: 3}
   checkpoint: {fileID: 8300000, guid: f7444facb2dc046068fb6c4975410260, type: 3}

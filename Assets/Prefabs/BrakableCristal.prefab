@@ -10,7 +10,6 @@ GameObject:
   m_Component:
   - component: {fileID: 5127982862791959978}
   - component: {fileID: 3599150632694827018}
-  - component: {fileID: 9210802256237248956}
   m_Layer: 0
   m_Name: Crack
   m_TagString: Untagged
@@ -92,30 +91,6 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
---- !u!114 &9210802256237248956
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2037687817535525512}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 93744886d044440d5aef4f8a2d10526a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BreakableDamageObject
-  maxDurability: 4
-  jumpDamage: 1
-  damageInterval: 0.5
-  bodyRenderer: {fileID: 0}
-  crackRenderer: {fileID: 0}
-  crackStages: []
-  brokenSprite: {fileID: 0}
-  objectCollider: {fileID: 0}
-  brokenSpriteDuration: 0.15
-  respawnDelay: 2
-  regrowDuration: 0.7
-  brokenScale: 0.2
 --- !u!1 &7910237566133528023
 GameObject:
   m_ObjectHideFlags: 0

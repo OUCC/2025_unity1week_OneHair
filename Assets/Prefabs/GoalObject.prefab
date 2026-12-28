@@ -181,7 +181,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Goal
   playerTag: Player
-  clearSound: {fileID: 68473506311741183}
 --- !u!82 &68473506311741183
 AudioSource:
   m_ObjectHideFlags: 0

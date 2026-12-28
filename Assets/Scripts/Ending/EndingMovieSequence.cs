@@ -41,13 +41,12 @@ public sealed class EndingMovieSequence : MonoBehaviour
     private void Start()
     {
         if (credits != null) credits.Completed += OnCreditsCompleted;
-        StartEndingBgm();
         routine = StartCoroutine(PlaySequence());
     }
 
     private void StartEndingBgm()
     {
-        if (endingBgm == null) return;
+        if (endingBgm == null || bgmAudio != null) return;
         var musicObject = new GameObject("Ending BGM");
         musicObject.transform.SetParent(transform, false);
         bgmAudio = musicObject.AddComponent<AudioSource>();
@@ -343,6 +342,7 @@ public sealed class EndingMovieSequence : MonoBehaviour
 
         FreezeMain();
         player.Stop();
+        StartEndingBgm();
         if (frozenTarget == null)
         {
             if (mainImage != null) mainImage.enabled = false;
@@ -375,6 +375,7 @@ public sealed class EndingMovieSequence : MonoBehaviour
     private IEnumerator HoldStillThenCredits()
     {
         if (player != null) player.Stop();
+        StartEndingBgm();
         if (loopPlayer != null) loopPlayer.Stop();
         if (movieSurface != null) movieSurface.SetActive(false);
         if (stillBackground != null) stillBackground.SetActive(true);
@@ -394,7 +395,8 @@ public sealed class EndingMovieSequence : MonoBehaviour
         if (finished) return;
         finished = true;
         if (routine != null) StopCoroutine(routine);
-        if (player != null) player.Pause();
+        if (player != null) player.Stop();
+        StartEndingBgm();
         if (skipController != null) skipController.DismissSkipUI();
         // 先読み中でも準備が完了すれば結果画面にループを表示する。
         if (loopPlayer != null && loopImage != null)
