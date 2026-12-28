@@ -133,6 +133,13 @@ public class Player : MonoBehaviour
 	[SerializeField, Range(0f, 1f)] private float grappleVolume = 1f;
 	[SerializeField, Range(0f, 4f)] private float grappleBoost = 2f;
 	public AudioClip hairPopClip;              // 髪が「スポッ」と抜ける音
+	[Header("Air Whoosh")]
+	[SerializeField, Min(0.1f)] private float airWhooshDelay = 1.5f;
+	[SerializeField, Range(0f, 1f)] private float airWhooshVolume = 0.55f;
+	private AudioClip airWhooshClip;
+	private float airborneTime;
+	private bool airWhooshPlayed;
+	private readonly ContactPoint2D[] groundContacts = new ContactPoint2D[32];
 
 	[Header("Damage Settings")]
 	[SerializeField] private float GrappleDamageAmount = 1.0f;
@@ -233,6 +240,13 @@ public class Player : MonoBehaviour
 
 	void Start()
 	{
+		airWhooshClip = Resources.Load<AudioClip>("FeelAudio/AirWhoosh");
+		if (sfxSource == null)
+		{
+			sfxSource = gameObject.AddComponent<AudioSource>();
+			sfxSource.playOnAwake = false;
+			sfxSource.spatialBlend = 0f;
+		}
 		if (grappleClickClip == null)
 			grappleClickClip = Resources.Load<AudioClip>("FeelAudio/GrappleClick");
 		if (blockedHairClip == null)
@@ -332,8 +346,12 @@ public class Player : MonoBehaviour
 
 	void FixedUpdate()
 	{
-		if (isDead) return;
-		if (GameManager.Instance != null && !GameManager.Instance.IsPlaying()) return;
+		if (isDead || (GameManager.Instance != null && !GameManager.Instance.IsPlaying()))
+		{
+			ResetAirWhoosh();
+			return;
+		}
+		UpdateAirWhoosh();
 		if (hasAimPosition)
 			HandleRotation();
 
@@ -341,6 +359,31 @@ public class Player : MonoBehaviour
 			HandleSwing();
 
 		ClampLinearSpeed();
+	}
+
+	private void UpdateAirWhoosh()
+	{
+		if (rb == null) return;
+		int count = rb.GetContacts(groundContacts);
+		for (int i = 0; i < count; i++)
+		{
+			if (groundContacts[i].normal.y > 0.55f)
+			{
+				ResetAirWhoosh();
+				return;
+			}
+		}
+		airborneTime += Time.fixedDeltaTime;
+		if (airWhooshPlayed || airborneTime < airWhooshDelay) return;
+		airWhooshPlayed = true;
+		if (sfxSource != null && airWhooshClip != null)
+			sfxSource.PlayOneShot(airWhooshClip, airWhooshVolume);
+	}
+
+	private void ResetAirWhoosh()
+	{
+		airborneTime = 0f;
+		airWhooshPlayed = false;
 	}
 
 	void OnTriggerEnter2D(Collider2D collision)
@@ -1033,6 +1076,7 @@ public class Player : MonoBehaviour
 
 	public void Respawn()
 	{
+		ResetAirWhoosh();
 		releaseVisualTime = 0f;
 		if (deathCoroutine != null)
 		{
@@ -1080,5 +1124,6 @@ public class Player : MonoBehaviour
 		{
 			transform.position = pos;
 		}
+		if (GameManager.Instance != null) GameManager.Instance.QueuePlayerReadySound();
 	}
 }

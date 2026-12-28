@@ -83,3 +83,7 @@ crashlytics-build.properties
 .vscode/settings.json
 *.json
 *.md
+
+# Embedded Standalone File Browser package metadata
+!Packages/com.gkngkc.sfb/package.json
+!Packages/com.gkngkc.sfb/README.md

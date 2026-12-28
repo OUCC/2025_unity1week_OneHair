@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Events;
+using System.Collections.Generic;
 
 public sealed class SaveResetPanel : MonoBehaviour
 {
@@ -10,6 +11,7 @@ public sealed class SaveResetPanel : MonoBehaviour
     [SerializeField] private Button confirmButton;
     private UnityAction reset;
     private bool bound;
+    private readonly List<GameObject> hiddenSettings = new List<GameObject>();
 
     public bool IsConfirming => confirmation != null && confirmation.activeSelf;
 
@@ -26,7 +28,27 @@ public sealed class SaveResetPanel : MonoBehaviour
 
     private void Open()
     {
-        if (confirmation != null) confirmation.SetActive(true);
+        if (confirmation == null || confirmation.activeSelf) return;
+        hiddenSettings.Clear();
+        foreach (Transform child in transform)
+        {
+            if (child.gameObject == confirmation) continue;
+            if (child.name == "Frame")
+            {
+                var header = child.Find("AudioHeader");
+                if (header != null) HideSetting(header.gameObject);
+                continue;
+            }
+            HideSetting(child.gameObject);
+        }
+        confirmation.SetActive(true);
+    }
+
+    private void HideSetting(GameObject item)
+    {
+        if (!item.activeSelf) return;
+        hiddenSettings.Add(item);
+        item.SetActive(false);
     }
 
     private void Confirm()
@@ -38,5 +60,7 @@ public sealed class SaveResetPanel : MonoBehaviour
     public void Cancel()
     {
         if (confirmation != null) confirmation.SetActive(false);
+        foreach (var item in hiddenSettings) if (item != null) item.SetActive(true);
+        hiddenSettings.Clear();
     }
 }

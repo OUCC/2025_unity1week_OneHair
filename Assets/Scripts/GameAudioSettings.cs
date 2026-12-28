@@ -75,7 +75,7 @@ public static class GameAudioSettings
 		Apply(source, state);
 	}
 
-	public static float Get(string key) => Mathf.Clamp01(PlayerPrefs.GetFloat(key, key == Bgm ? 0.3f : key == Sfx ? 0.5f : 1f));
+	public static float Get(string key) => Mathf.Clamp01(PlayerPrefs.GetFloat(key, key == Bgm ? 0.15f : key == Sfx ? 0.5f : 1f));
 
 	public static void SetSourceGain(AudioSource source, float gain)
 	{

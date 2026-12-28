@@ -31,4 +31,6 @@ AABは直接インストールできません。ストア配布版はストア�
 タッチ操作は複数の指で同時に行えます。
 
 ■ 使用素材
-同梱の使用素材.txt と ThirdPartyFontLicenses.txt をご覧ください。
+同梱のクレジット.txt と ThirdPartyFontLicenses.txt をご覧ください。
+
+ソフトウェアのライセンスは ThirdPartySoftwareLicenses.txt をご覧ください。

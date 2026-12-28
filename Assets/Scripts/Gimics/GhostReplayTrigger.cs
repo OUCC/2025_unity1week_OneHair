@@ -121,6 +121,7 @@ public class GhostReplayTrigger : MonoBehaviour
         }
 
         cooldownTimer = replayCooldown;
+        if (MobilePlayerControls.Active == null && Application.isPlaying) ButtonSE.PlayTutorialClick();
         playbackCoroutine = StartCoroutine(PlayGhostRoutine());
         PlaybackStarted?.Invoke(Mathf.Max(0.01f, recording.duration));
     }

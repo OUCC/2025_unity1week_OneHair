@@ -3,6 +3,7 @@ using TMPro;
 using UnityEngine.InputSystem;
 using unityroom.Api;
 using System.Data.Common;
+using System.Collections;
 
 public class GameManager : MonoBehaviour
 {
@@ -41,8 +42,10 @@ public class GameManager : MonoBehaviour
 	[SerializeField] private Player player;
 
 	[SerializeField] private float heightOffset = 0f;
+	private const float HeightOriginCorrection = 0.66f;
 
 	private Transform playerTransform;
+	private Coroutine readySound;
 
 	private void Awake()
 	{
@@ -93,6 +96,31 @@ public class GameManager : MonoBehaviour
 				StageEnvironmentController.Apply(stage);
 			}
 		}
+		QueuePlayerReadySound();
+	}
+
+	// 復元とスポーンが完了し、操作を再開できるフレームで鳴らす。
+	public void QueuePlayerReadySound()
+	{
+		if (readySound != null) StopCoroutine(readySound);
+		readySound = StartCoroutine(PlayWhenPlayerReady());
+	}
+
+	private IEnumerator PlayWhenPlayerReady()
+	{
+		yield return null;
+		while (player != null && currentState == GameState.Playing)
+		{
+			var body = player.GetComponent<Rigidbody2D>();
+			if (player.isActiveAndEnabled && !player.isDead && Time.timeScale > 0f &&
+				(body == null || body.simulated))
+			{
+				ButtonSE.PlayGameStart();
+				break;
+			}
+			yield return null;
+		}
+		readySound = null;
 	}
 
 	private void Update()
@@ -106,7 +134,8 @@ public class GameManager : MonoBehaviour
 
 		if (playerTransform != null)
 		{
-			float currentHeight = playerTransform.position.y + heightOffset;
+			float worldHeight = playerTransform.position.y + heightOffset;
+			float currentHeight = worldHeight + HeightOriginCorrection;
 			playerHeight = currentHeight;
 			RunSummary.RecordHeight(currentHeight);
 			score = Mathf.FloorToInt(currentHeight);
@@ -114,7 +143,7 @@ public class GameManager : MonoBehaviour
 			{
 				currentscore = score;
 			}
-			if (currentHeight < -5.0f)
+			if (worldHeight < -5.0f)
 			{
 				if (player != null) player.Die();
 				else GameOver();

@@ -1,0 +1,33 @@
+毛男 / HairMan
+クレジット
+
+■ UI・ステージ装飾・氷素材
+Figma AI
+
+■ 動画・BGM
+Google Gemini
+
+■ ステージ1 BGM
+ファンタジー08「旅路の音」
+作曲　森田交一 / 魔王魂
+https://maou.audio/bgm_fantasy08/
+
+■ 効果音
+効果音ラボ
+https://soundeffect-lab.info/
+
+■ フォント
+Noto Sans JP / Noto Serif JP / Yuji Syuku / Zen Old Mincho
+Liberation Sans
+SIL Open Font License 1.1
+
+フォントの著作権表示とライセンス本文は
+ThirdPartyFontLicenses.txt をご覧ください。
+
+■ 使用ソフトウェア
+Native Gallery / yasirkula
+https://github.com/yasirkula/UnityNativeGallery
+Standalone File Browser / Gökhan Gökçe
+https://github.com/gkngkc/UnityStandaloneFileBrowser
+
+MIT ライセンス本文は ThirdPartySoftwareLicenses.txt をご覧ください。

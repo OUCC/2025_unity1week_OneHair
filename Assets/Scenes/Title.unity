@@ -1566,7 +1566,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cee75ae9c338f48f29aca832a650f320, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ButtonSE
-  clip: {fileID: 8300000, guid: 15bba7afef7e44aaea061174e0276441, type: 3}
   volume: 0.2
 --- !u!1 &668128464
 GameObject:
@@ -3100,11 +3099,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 910000000000000002, guid: fb177fc9b124a41a4a5f9605d09e6479, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: -475.4
+      value: -450.2
       objectReference: {fileID: 0}
     - target: {fileID: 910000000000000002, guid: fb177fc9b124a41a4a5f9605d09e6479, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -409.5
+      value: -485.4
       objectReference: {fileID: 0}
     - target: {fileID: 910000000000000004, guid: fb177fc9b124a41a4a5f9605d09e6479, type: 3}
       propertyPath: m_Type
@@ -3484,11 +3483,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2147618034944833827, guid: fb177fc9b124a41a4a5f9605d09e6479, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: -151.40001
+      value: -176.59998
       objectReference: {fileID: 0}
     - target: {fileID: 2147618034944833827, guid: fb177fc9b124a41a4a5f9605d09e6479, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -409.5
+      value: -489
       objectReference: {fileID: 0}
     - target: {fileID: 2492114212302545724, guid: fb177fc9b124a41a4a5f9605d09e6479, type: 3}
       propertyPath: m_Sprite
@@ -4328,7 +4327,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cee75ae9c338f48f29aca832a650f320, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ButtonSE
-  clip: {fileID: 8300000, guid: edf5b443ba4d3458aac15284325ce896, type: 3}
   volume: 0.13
 --- !u!114 &1538434829
 MonoBehaviour:
@@ -4342,7 +4340,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cee75ae9c338f48f29aca832a650f320, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ButtonSE
-  clip: {fileID: 8300000, guid: edf5b443ba4d3458aac15284325ce896, type: 3}
   volume: 0.13
 --- !u!114 &1538434830
 MonoBehaviour:
@@ -4356,7 +4353,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cee75ae9c338f48f29aca832a650f320, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ButtonSE
-  clip: {fileID: 8300000, guid: edf5b443ba4d3458aac15284325ce896, type: 3}
   volume: 0.13
 --- !u!224 &1538434832 stripped
 RectTransform:
@@ -4375,7 +4371,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cee75ae9c338f48f29aca832a650f320, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ButtonSE
-  clip: {fileID: 8300000, guid: edf5b443ba4d3458aac15284325ce896, type: 3}
   volume: 0.2
 --- !u!1 &1647150817
 GameObject:
@@ -4658,7 +4653,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cee75ae9c338f48f29aca832a650f320, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ButtonSE
-  clip: {fileID: 8300000, guid: edf5b443ba4d3458aac15284325ce896, type: 3}
   volume: 0.2
 --- !u!1 &1656810030
 GameObject:
@@ -5230,7 +5224,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cee75ae9c338f48f29aca832a650f320, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ButtonSE
-  clip: {fileID: 8300000, guid: 15bba7afef7e44aaea061174e0276441, type: 3}
   volume: 0.2
 --- !u!1 &1770584208
 GameObject:
@@ -5926,7 +5919,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cee75ae9c338f48f29aca832a650f320, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ButtonSE
-  clip: {fileID: 8300000, guid: 15bba7afef7e44aaea061174e0276441, type: 3}
   volume: 0.2
 --- !u!1 &1914803756
 GameObject:
@@ -6298,7 +6290,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cee75ae9c338f48f29aca832a650f320, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ButtonSE
-  clip: {fileID: 8300000, guid: edf5b443ba4d3458aac15284325ce896, type: 3}
   volume: 0.2
 --- !u!1 &2074353533
 GameObject:
@@ -6621,6 +6612,7 @@ MonoBehaviour:
   confirmButton: {fileID: 8000000000000000136}
   modeStatus: {fileID: 8000000000000000059}
   cropStatus: {fileID: 8000000000000000153}
+  selectionFontSource: {fileID: 12800000, guid: 53f554d2675844001b2625db1408cfda, type: 3}
 --- !u!1 &8000000000000000005
 GameObject:
   m_ObjectHideFlags: 0

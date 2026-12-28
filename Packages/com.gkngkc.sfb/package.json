@@ -1,0 +1,24 @@
+{
+  "name": "com.gkngkc.sfb",
+  "version": "1.3.1",
+  "displayName": "Standalone File Browser",
+  "description": "A native file browser for unity standalone platforms.",
+  "unity": "2018.4",
+  "author": {
+    "name": "Gökhan Gökçe",
+    "email": "gkngkc@gmail.com"
+  },
+  "dependencies": {},
+  "scopedRegistries": [],
+  "samples": [
+    {
+      "displayName": "Sample 1",
+      "description": "Sample Version",
+      "path": "Samples~/Sample Folder 1"
+    }
+  ],
+  "publishConfig": {
+    "registry": "https://package.openupm.com"
+  },
+  "_fingerprint": "a035707d6238e9be619f19454c8c0b17f517c88d"
+}

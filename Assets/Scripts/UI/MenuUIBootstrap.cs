@@ -72,7 +72,7 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 		AudioSettingsPanel.Setup(bgmSlider, seSlider);
 		if (bgmSlider != null)
 		{
-			bgmSlider.value = PlayerPrefs.GetFloat("BGM_Volume", 0.5f);
+			bgmSlider.SetValueWithoutNotify(GameAudioSettings.Get(GameAudioSettings.Bgm));
 			if (seSlider != null) seSlider.value = PlayerPrefs.GetFloat("SE_Volume", 0.5f);
 		}
 		GameAudioSettings.Refresh();
@@ -114,6 +114,7 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 				if (rect != null) rect.anchoredPosition += Vector2.down * (i * (rect.rect.height + 12f));
 			}
 			button.onClick.RemoveAllListeners();
+			ButtonSE.BindIfNeeded(button);
 			bool unlocked = CheckpointData.IsStageUnlocked(point.StageId);
 			button.interactable = unlocked;
 			var label = button.GetComponentInChildren<TextMeshProUGUI>();
@@ -205,7 +206,10 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 
 	private void ContinueGame()
 	{
-		if (CheckpointData.Load(out _, out _)) SceneTransition.Load(SceneLoader.GameSceneName);
+		if (CheckpointData.Load(out _, out _))
+		{
+			SceneTransition.Load(SceneLoader.GameSceneName);
+		}
 	}
 
 	private static void QuitGame()
@@ -236,14 +240,23 @@ public sealed class MenuUIBootstrap : MonoBehaviour
 	private void SetPaused(bool paused)
 	{
 		isPaused = paused;
+		GameOverlayPriority.SetPaused(paused);
 		if (pauseShade != null) pauseShade.SetActive(paused);
 		if (pausePanel != null) pausePanel.SetActive(paused);
 		Time.timeScale = paused ? 0f : 1f;
 	}
 
+	private void OnDisable()
+	{
+		if (!isPaused) return;
+		isPaused = false;
+		GameOverlayPriority.SetPaused(false);
+		Time.timeScale = 1f;
+	}
+
 	private void OpenSettings()
 	{
-		if (bgmSlider != null) bgmSlider.value = PlayerPrefs.GetFloat("BGM_Volume", 0.5f);
+		if (bgmSlider != null) bgmSlider.SetValueWithoutNotify(GameAudioSettings.Get(GameAudioSettings.Bgm));
 		if (seSlider != null) seSlider.value = PlayerPrefs.GetFloat("SE_Volume", 0.5f);
 		ShowSubmenu(settingsPanel, true);
 	}

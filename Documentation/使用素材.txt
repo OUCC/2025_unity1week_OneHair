@@ -1,46 +1,27 @@
-毛男
-使用素材・ライセンス
+毛男 / HairMan
+使用素材・ライセンス管理メモ
 
-■ 公開前に確認する項目
-この一覧はプロジェクト内の記録に基づきます。出典未確認の素材は配布許諾が確認できるまで公開しないでください。
-詳細は同フォルダの「素材クレジット確認.txt」を参照してください。
+■ 動画・BGM
+Google Gemini
+ステージ1 BGM のファンタジー08「旅路の音」は魔王魂、作曲 森田交一
+https://maou.audio/bgm_fantasy08/
+利用規約 https://maou.audio/rule/
 
-■ BGM（制作者申告では Gemini 生成）
-Assets/BGM/crown_of_rime.mp3
-Assets/BGM/the_glass_balcony.mp3
-Assets/BGM/where_planets_breathe.mp3
-Assets/BGM/ten_miles_to_winter.mp3
-Assets/BGM/the_nomads_horizon.mp3
-生成時のサービスと利用規約を確認してください。
+■ UI・ステージ装飾・氷素材
+Figma AI
+FigmaUI / StageDecoration / IceStageAssets
 
-■ 動画・効果音
-Gemini による生成素材を使用。制作者申告に基づきます。
-男衆「喝！」は過去の自家収録記録と照合してください。
-BGM も Gemini 生成との申告があります。
-
-■ 画像・動画
-StageDecoration、IceStageAssets、EndScene、FigmaUI、BGM・動画素材の制作元と利用条件を確認してください。
-Kalponic Painterly Texture Pack (30 Tiles) は Assets 内に存在します。利用時は Unity Asset Store の取得条件を確認してください。
-https://assetstore.unity.com/packages/2d/textures-materials/kalponic-painterly-texture-pack-30-tiles-324422
-
-■ フォントの配布
-Noto Sans JP、Yuji Syuku、Zen Old Mincho、Liberation Sans、Noto Serif JP のライセンス原文は
-Assets/StreamingAssets/ThirdPartyFontLicenses.txt にまとめています。
-藍原筆文字 凜華の TMP アセットは Title シーンで Noto Sans JP に変更しました。
-元フォントや TMP アセットを追加で配布しないでください。
-
+■ 効果音
+効果音ラボ
+https://soundeffect-lab.info/
+利用規約 https://soundeffect-lab.info/agreement/
 
 ■ フォント
-Noto Sans JP
 SIL Open Font License 1.1
-https://github.com/notofonts/noto-cjk
+著作権表示とライセンス本文は Assets/StreamingAssets/ThirdPartyFontLicenses.txt を参照。
 
-Liberation Sans
-SIL Open Font License 1.1
-https://github.com/liberation-fonts/liberation-fonts
-
-■ 音声
-男衆「喝！」　制作チーム自家収録
+配布用の簡潔な表記は Documentation/Distribution/クレジット.txt を使用してください。
+素材の確認事項は Documentation/素材クレジット確認.txt を参照してください。
 
 ■ ライセンス本文
 

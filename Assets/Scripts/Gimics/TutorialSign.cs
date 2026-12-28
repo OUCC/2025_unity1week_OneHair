@@ -39,7 +39,11 @@ public class TutorialSign : MonoBehaviour
         Subscribe();
     }
 
-    private void OnEnable() { if (initialized) Subscribe(); }
+    private void OnEnable()
+    {
+        GameOverlayPriority.Changed += RefreshVisibility;
+        if (initialized) Subscribe();
+    }
     private void Subscribe() { if (linkedGhost != null) linkedGhost.PlaybackStarted += OnPlaybackStarted; }
     private void OnPlaybackStarted(float duration)
     {
@@ -52,15 +56,30 @@ public class TutorialSign : MonoBehaviour
         if (messagePanel == null || messageText == null || string.IsNullOrWhiteSpace(tutorialMessage)) return;
         messageText.text = tutorialMessage;
         remaining = Mathf.Max(remaining, duration);
-        messagePanel.SetActive(true);
+        GameOverlayPriority.SetTutorial(this, true);
+        RefreshVisibility();
+    }
+
+    private void RefreshVisibility()
+    {
+        if (messagePanel != null)
+            messagePanel.SetActive(remaining > 0f && !GameOverlayPriority.IsPaused);
+    }
+
+    private void EndMessage()
+    {
+        remaining = 0f;
+        if (messagePanel != null) messagePanel.SetActive(false);
+        GameOverlayPriority.SetTutorial(this, false);
     }
 
     private void Update()
     {
+        if (GameOverlayPriority.IsPaused) return;
         if (remaining > 0f)
         {
             remaining -= Time.deltaTime;
-            if (remaining <= 0f && messagePanel != null) messagePanel.SetActive(false);
+            if (remaining <= 0f) EndMessage();
         }
         if (!playerInRange || (messagePanel != null && messagePanel.activeSelf) || string.IsNullOrWhiteSpace(tutorialMessage))
         {
@@ -73,6 +92,7 @@ public class TutorialSign : MonoBehaviour
             (keyboard != null && (keyboard.eKey.wasPressedThisFrame || keyboard.xKey.wasPressedThisFrame)) ||
             (gamepad != null && (gamepad.buttonWest.wasPressedThisFrame || gamepad.buttonNorth.wasPressedThisFrame)))
         {
+            if (MobilePlayerControls.Active == null) ButtonSE.PlayTutorialClick();
             ShowMessage(defaultDisplaySeconds);
         }
     }
@@ -97,6 +117,7 @@ public class TutorialSign : MonoBehaviour
 
     private void OnDisable()
     {
+        GameOverlayPriority.Changed -= RefreshVisibility;
         if (linkedGhost != null) linkedGhost.PlaybackStarted -= OnPlaybackStarted;
         HideMessage();
     }
@@ -104,11 +125,7 @@ public class TutorialSign : MonoBehaviour
     private void HideMessage()
     {
         playerInRange = false;
-        remaining = 0f;
+        EndMessage();
         MobilePlayerControls.Active?.SetInteractionNearby(this, false);
-        if (messagePanel != null)
-        {
-            messagePanel.SetActive(false);
-        }
     }
 }

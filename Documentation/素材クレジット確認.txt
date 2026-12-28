@@ -7,27 +7,35 @@ Unity の実ビルドレポートによる最終確認は未実施です。動�
 ファイル名だけでは作者・取得元・利用許諾は確定できません。
 
 ■ BGM
-制作者申告では Gemini 生成です。
-Assets/BGM の5曲と Assets/SE/BGM.mp3 を対象として記録します。
+ステージ1 は魔王魂のファンタジー08「旅路の音」（作曲 森田交一）との制作者申告です。
+https://maou.audio/bgm_fantasy08/
+https://maou.audio/rule/
+ゲームへの組み込みは商用でも無料。音源単体の再配布・自作とする申告・AIによるアレンジや学習は禁止です。
+その他の BGM は Gemini 生成との申告です。
 生成時のサービス・利用規約・入力素材の権利を確認してください。
 
 ■ 効果音
-制作者からの申告では Gemini 生成です。
-対象は Assets/SE の効果音、および Assets/Resources/FeelAudio の効果音です。
-男衆「喝！」には以前の自家収録という記録があります。音声の生成・収録方法は要照合です。
-
-効果音ラボとのファイル名の一致は出典の証拠にならないため、同サイトの素材とは表記しません。
+制作者の申告では、男衆「喝！」など Assets/SE の効果音は効果音ラボです。
+Assets/SE/BGM.mp3 は BGM として Gemini 生成に分類します。
+https://soundeffect-lab.info/
+https://soundeffect-lab.info/agreement/
+https://soundeffect-lab.info/faq/
+ゲームへの組み込みは規約の範囲内で利用できます。クレジット表記は任意です。
+Assets/Resources/FeelAudio の3点は別途制作元を照合してください。
 
 ■ 画像・動画
 動画は制作者からの申告では Gemini 生成です。
 End1Movie.mp4 と EndLoopMovie.mp4 のほか、チュートリアル動画も対象か生成記録を照合してください。
 生成時のサービス、入力素材の権利、適用規約を確認してください。
+■ UI素材
+FigmaUI、StageDecoration、IceStageAssets は制作者申告では Figma AI による生成です。
+
 Assets/Sprites/StageDecoration
 Assets/Sprites/IceStageAssets
 Assets/Sprites/EndingMovie/End1Movie.mp4
 Assets/Sprites/EndingMovie/EndLoopMovie.mp4
 その他の背景・UI・動画も制作元の記録を確認してください。
-StageDecoration の README は配置手順のみで、作者と利用条件の記載はありません。
+StageDecoration と IceStageAssets は上記の Figma AI 生成素材に分類します。
 StageWeather の CitySilhouette / Dust / Snow は既存記録ではプログラム生成素材です。
 Kalponic Painterly Texture Pack は Assets 内にありますが、参照の有無は実ビルドで最終確認してください。
 利用する場合は Unity Asset Store の取得条件を確認してください。

@@ -4,6 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using UnityEngine.TextCore.LowLevel;
 
 public class TitlePhotoUploader : MonoBehaviour
 {
@@ -14,6 +15,8 @@ public class TitlePhotoUploader : MonoBehaviour
     [SerializeField] private Slider zoomSlider;
     [SerializeField] private Button defaultButton, customButton, modeBackButton, cropBackButton, pickButton, confirmButton;
     [SerializeField] private TMP_Text modeStatus, cropStatus;
+    [SerializeField] private Font selectionFontSource;
+    private TMP_FontAsset selectionSdfFont;
     private Page page;
     private SceneLoader loader;
     private string destination, message;
@@ -25,6 +28,7 @@ public class TitlePhotoUploader : MonoBehaviour
 
     private void Awake()
     {
+        ConfigureSelectionTypography();
         defaultButton.onClick.AddListener(StartDefault);
         customButton.onClick.AddListener(Pick);
         modeBackButton.onClick.AddListener(Close);
@@ -32,6 +36,33 @@ public class TitlePhotoUploader : MonoBehaviour
         pickButton.onClick.AddListener(Pick);
         confirmButton.onClick.AddListener(Confirm);
         zoomSlider.onValueChanged.AddListener(OnZoomChanged);
+    }
+
+    private void ConfigureSelectionTypography()
+    {
+        if (selectionFontSource == null) return;
+
+        selectionSdfFont = TMP_FontAsset.CreateFontAsset(selectionFontSource, 90, 9,
+            GlyphRenderMode.SDFAA, 2048, 2048, AtlasPopulationMode.Dynamic, true);
+        if (selectionSdfFont == null)
+        {
+            Debug.LogWarning("顔選択用の SDF フォントを生成できませんでした。", this);
+            return;
+        }
+
+        var labels = GetComponentsInChildren<TMP_Text>(true);
+        var characters = new System.Text.StringBuilder();
+        foreach (var label in labels) characters.Append(label.text);
+        selectionSdfFont.TryAddCharacters(characters.ToString(), out string missing);
+        if (!string.IsNullOrEmpty(missing))
+            Debug.LogWarning("顔選択フォントに存在しない文字 " + missing, this);
+
+        foreach (var label in labels)
+        {
+            label.font = selectionSdfFont;
+            label.fontSharedMaterial = selectionSdfFont.material;
+            label.SetAllDirty();
+        }
     }
 
     public void Open(SceneLoader sceneLoader, string sceneName)
@@ -87,6 +118,13 @@ public class TitlePhotoUploader : MonoBehaviour
     private void OnDestroy()
     {
         if (photo != null) Destroy(photo);
+        if (selectionSdfFont != null)
+        {
+            if (selectionSdfFont.material != null) Destroy(selectionSdfFont.material);
+            foreach (var atlas in selectionSdfFont.atlasTextures)
+                if (atlas != null) Destroy(atlas);
+            Destroy(selectionSdfFont);
+        }
     }
 
     private void OnZoomChanged(float value)

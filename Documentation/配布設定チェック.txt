@@ -8,7 +8,7 @@ Android は Package Name を固有の値に設定します。例 com.onehair.hai
 公開後のパッケージ名変更は別アプリ扱いになります。
 Build → Release からビルドします。出力先は Build/Release 以下です。
 配布フォルダに対応する Documentation/Distribution/<OS>/readme.txt をコピーします。
-確認済みの使用素材一覧と Assets/StreamingAssets/ThirdPartyFontLicenses.txt を同梱します。
+配布用 Documentation/Distribution/クレジット.txt と Assets/StreamingAssets/ThirdPartyFontLicenses.txt と ThirdPartySoftwareLicenses.txt を同梱します。
 StreamingAssets は Unity がビルドに含めます。配布物内で閲覧できることを確認してください。
 未確認素材は Documentation/素材クレジット確認.txt を参照してください。
 

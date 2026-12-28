@@ -24,4 +24,6 @@ ZIPを展開したか、同梱ファイルがそろっているか確認して�
 Windowsの警告が出た場合は配布元とファイルを確認してください。
 
 ■ 使用素材
-使用素材.txt と ThirdPartyFontLicenses.txt をご覧ください。
+クレジット.txt と ThirdPartyFontLicenses.txt をご覧ください。
+
+ソフトウェアのライセンスは ThirdPartySoftwareLicenses.txt をご覧ください。

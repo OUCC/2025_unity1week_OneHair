@@ -23,4 +23,6 @@ macOSの警告内容と配布元を確認してください。
 「破損している」などの警告が出る場合は配布元に問い合わせてください。
 
 ■ 使用素材
-使用素材.txt と ThirdPartyFontLicenses.txt をご覧ください。
+クレジット.txt と ThirdPartyFontLicenses.txt をご覧ください。
+
+ソフトウェアのライセンスは ThirdPartySoftwareLicenses.txt をご覧ください。

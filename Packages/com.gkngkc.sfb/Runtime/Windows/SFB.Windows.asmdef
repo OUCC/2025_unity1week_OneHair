@@ -1,0 +1,19 @@
+{
+    "name": "SFB.Windows",
+    "rootNamespace": "",
+    "references": [
+        "GUID:c379f9a233f0afe4bb9d0743dd84208a"
+    ],
+    "includePlatforms": [
+        "WindowsStandalone32",
+        "WindowsStandalone64"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
