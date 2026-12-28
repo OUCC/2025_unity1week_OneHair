@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using System.Collections.Generic;
 
-/// <summary>Android の GameScene にのみ表示するマルチタッチ操作。</summary>
+/// <summary>Android・iOS の GameScene にのみ表示するマルチタッチ操作。</summary>
 public sealed class MobilePlayerControls : MonoBehaviour
 {
 	public static MobilePlayerControls Active { get; private set; }
@@ -24,10 +24,13 @@ public sealed class MobilePlayerControls : MonoBehaviour
 	public bool InteractionPressed => Time.frameCount == interactionFrame;
 	private bool mobile;
 
+	private static bool IsTouchPlatform() => Application.platform == RuntimePlatform.Android ||
+		Application.platform == RuntimePlatform.IPhonePlayer;
+
 	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-	private static void ConfigureAndroid()
+	private static void ConfigureTouchPlatforms()
 	{
-		if (Application.platform != RuntimePlatform.Android) return;
+		if (!IsTouchPlatform()) return;
 		Screen.autorotateToPortrait = false;
 		Screen.autorotateToPortraitUpsideDown = false;
 		Screen.autorotateToLandscapeLeft = true;
@@ -38,7 +41,7 @@ public sealed class MobilePlayerControls : MonoBehaviour
 
 	private void Awake()
 	{
-		mobile = Application.platform == RuntimePlatform.Android;
+		mobile = IsTouchPlatform();
 		if (!mobile)
 		{
 			group.alpha = 0f;

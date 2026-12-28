@@ -1,0 +1,43 @@
+毛男　BOOTH配布設定チェック
+
+■ 共通
+Unity 6000.3.10f1 の対象 Build Support を導入します。
+File → Build Profiles で対象を選択し、Switch Platform 後に再インポートを待ちます。
+Project Settings → Player で Product Name、Version、アイコンを設定します。
+Android は Package Name を固有の値に設定します。例 com.onehair.hairman
+公開後のパッケージ名変更は別アプリ扱いになります。
+Build → Release からビルドします。出力先は Build/Release 以下です。
+配布フォルダに対応する Documentation/Distribution/<OS>/readme.txt をコピーします。
+確認済みの使用素材一覧と Assets/StreamingAssets/ThirdPartyFontLicenses.txt を同梱します。
+StreamingAssets は Unity がビルドに含めます。配布物内で閲覧できることを確認してください。
+未確認素材は Documentation/素材クレジット確認.txt を参照してください。
+
+■ Windows
+Windows Build Support を導入し Windows x86_64 を選択します。
+exe、HairMan_Data、UnityPlayer.dll その他の生成ファイルをまとめて ZIP にします。
+署名は必須ではありません。SmartScreen の警告が出ることがあります。
+Windows 実機で起動と操作を確認します。
+
+■ macOS
+Mac Build Support を導入し macOS を選択します。
+配布対象の CPU を確認します。Apple Silicon / Intel 両対応なら Universal を選択します。
+.app を保持したまま ZIP にします。Mac の Finder または ditto で圧縮できます。
+一般配布では Developer ID Application 署名と Apple 公証を推奨します。
+署名・公証には有料の Apple Developer Program が必要です。
+未署名・未公証の配布では Gatekeeper により起動が制限されます。
+
+■ Android
+Android Build Support、SDK & NDK Tools、OpenJDK を導入します。
+Player → Other Settings で Package Name、Bundle Version Code、ARM64、IL2CPP を確認します。
+画面方向は Landscape Left / Right を許可します。
+Player → Publishing Settings → Keystore Manager で配布用 keystore と key を作成します。
+鍵・パスワードは安全にバックアップし、Git と配布 ZIP に含めないでください。
+更新版も同じ Package Name と署名鍵を使い、Version Code を増やします。
+Build → Release → Android APK を選択します。BOOTH配布に AAB は不要です。
+端末で APK をインストールし、タッチ操作・動画・音声・保存を確認します。
+
+■ 権利表記
+ゲーム内表示の要否は各素材の利用規約で決まります。
+OFL フォントは著作権表示とライセンス本文を同梱します。
+効果音ラボ由来と確認できた音は通常クレジット不要です。
+取得元不明の素材は配布前に許諾を確認するか、出典が明確な素材に交換します。

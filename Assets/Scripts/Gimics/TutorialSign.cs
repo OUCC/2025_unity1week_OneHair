@@ -21,7 +21,7 @@ public class TutorialSign : MonoBehaviour
 
     private void Start()
     {
-        if (Application.platform == RuntimePlatform.Android)
+        if (Application.platform == RuntimePlatform.Android || Application.platform == RuntimePlatform.IPhonePlayer)
         {
             if (!string.IsNullOrWhiteSpace(androidMessage)) tutorialMessage = androidMessage;
             if (interactionPrompt != null) interactionPrompt.text = "髪ボタンで表示";
