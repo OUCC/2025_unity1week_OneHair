@@ -1,4 +1,7 @@
 using System;
+#if UNITY_ANDROID && !UNITY_EDITOR
+using UnityEngine.Android;
+#endif
 using System.IO;
 using TMPro;
 using UnityEngine;
@@ -8,7 +11,14 @@ using UnityEngine.TextCore.LowLevel;
 
 public class TitlePhotoUploader : MonoBehaviour
 {
-    private enum Page { Closed, Mode, Crop }
+    private enum Page { Closed, Mode, Crop, Camera }
+    [SerializeField] private Button cameraButton;
+    [SerializeField] private TMP_Text cropHeading, cropDescription;
+    [SerializeField] private GameObject zoomLabel;
+    private WebCamTexture preview;
+    private WebCamDevice[] devices = Array.Empty<WebCamDevice>();
+    private int deviceIndex;
+    private float frameDeadline;
     [SerializeField] private GameObject modePage, cropPage;
     [SerializeField] private RectTransform cropRect, photoRect;
     [SerializeField] private RawImage photoImage;
@@ -32,9 +42,14 @@ public class TitlePhotoUploader : MonoBehaviour
         ConfigureSelectionTypography();
         deleteButton.onClick.AddListener(DeleteSavedPhoto);
         defaultButton.onClick.AddListener(StartDefault);
-        customButton.onClick.AddListener(Pick);
+        customButton.onClick.AddListener(ShowPhotoPanel);
+        cameraButton.onClick.AddListener(ToggleCamera);
         modeBackButton.onClick.AddListener(Close);
-        cropBackButton.onClick.AddListener(ShowMode);
+        cropBackButton.onClick.AddListener(() =>
+        {
+            if (page == Page.Camera) ExitCamera();
+            else if (!picking) ShowMode();
+        });
         pickButton.onClick.AddListener(Pick);
         confirmButton.onClick.AddListener(Confirm);
         zoomSlider.onValueChanged.AddListener(OnZoomChanged);
@@ -86,7 +101,7 @@ public class TitlePhotoUploader : MonoBehaviour
         mouseDragging = false;
     }
 
-    private void ShowCrop()
+    private void ShowPhotoPanel()
     {
         page = Page.Crop;
         message = "";
@@ -96,7 +111,170 @@ public class TitlePhotoUploader : MonoBehaviour
         modePage.SetActive(false);
         cropPage.SetActive(true);
         photoImage.texture = photo;
+        photoImage.enabled = photo != null;
+        photoImage.uvRect = new Rect(0, 0, 1, 1);
+        photoRect.localRotation = Quaternion.identity;
+        SetControls();
         RefreshPhoto();
+    }
+
+    private void SetControls()
+    {
+        bool live = page == Page.Camera;
+        bool editing = !live && photo != null;
+        cropHeading.text = live ? "顔はめ  /  撮影" : editing ? "顔はめ  /  位置調整" : "顔はめ  /  写真の選択";
+        cropDescription.text = live || editing ? "目と口をガイドに合わせてください" : "画像を選ぶか、カメラで撮影してください";
+        zoomLabel.SetActive(editing);
+        zoomSlider.gameObject.SetActive(editing);
+        pickButton.GetComponentInChildren<TMP_Text>().text = live ? "カメラ切替" : "画像を選ぶ";
+        pickButton.interactable = !live || devices.Length > 1;
+        cameraButton.GetComponentInChildren<TMP_Text>().text = live ? "キャンセル" : "カメラ";
+        confirmButton.GetComponentInChildren<TMP_Text>().text = live ? "撮影" : "確定";
+        confirmButton.interactable = editing;
+    }
+
+    private void ToggleCamera()
+    {
+        if (picking) return;
+        if (page == Page.Camera) { ExitCamera(); return; }
+        page = Page.Camera;
+        devices = Array.Empty<WebCamDevice>();
+        photoImage.enabled = false;
+        SetControls();
+        message = "カメラを起動中…";
+        StartCoroutine(AuthorizeCamera());
+    }
+
+    private System.Collections.IEnumerator AuthorizeCamera()
+    {
+#if UNITY_ANDROID && !UNITY_EDITOR
+        if (!Permission.HasUserAuthorizedPermission(Permission.Camera))
+        {
+            bool completed = false;
+            var callbacks = new PermissionCallbacks();
+            callbacks.PermissionGranted += _ => completed = true;
+            callbacks.PermissionDenied += _ => completed = true;
+            callbacks.PermissionRequestDismissed += _ => completed = true;
+            Permission.RequestUserPermission(Permission.Camera, callbacks);
+            yield return new WaitUntil(() => completed);
+            if (!Permission.HasUserAuthorizedPermission(Permission.Camera))
+            {
+                ExitCamera("設定でカメラを許可してください。");
+                yield break;
+            }
+        }
+#elif UNITY_STANDALONE_OSX || UNITY_EDITOR_OSX || UNITY_IOS
+        yield return Application.RequestUserAuthorization(UserAuthorization.WebCam);
+        if (!Application.HasUserAuthorization(UserAuthorization.WebCam))
+        {
+            ExitCamera("設定でカメラを許可してください。");
+            yield break;
+        }
+#else
+        yield return null;
+#endif
+        try
+        {
+            devices = WebCamTexture.devices;
+            if (devices.Length == 0) { ExitCamera("カメラが見つかりません。"); yield break; }
+            int front = Array.FindIndex(devices, device => device.isFrontFacing);
+            StartPreview(Mathf.Max(0, front));
+        }
+        catch (Exception) { ExitCamera("カメラを利用できません。"); }
+    }
+
+    private void StartPreview(int index)
+    {
+        StopPreview();
+        deviceIndex = index;
+        SetControls();
+        message = "カメラを起動中…";
+        try
+        {
+            preview = new WebCamTexture(devices[index].name, 1280, 720, 30);
+            preview.Play();
+            frameDeadline = Time.realtimeSinceStartup + 10f;
+        }
+        catch (Exception) { ExitCamera("カメラを起動できません。"); }
+    }
+
+    private void UpdatePreview()
+    {
+        if (preview == null) return;
+        if (!preview.didUpdateThisFrame || preview.width <= 16 || preview.height <= 16)
+        {
+            if (Time.realtimeSinceStartup > frameDeadline) ExitCamera("映像を取得できません。");
+            return;
+        }
+        frameDeadline = Time.realtimeSinceStartup + 10f;
+        message = "";
+        photoRect.sizeDelta = new Vector2(preview.width, preview.height) *
+            (cropRect.rect.width / Mathf.Min(preview.width, preview.height));
+        photoRect.anchoredPosition = Vector2.zero;
+        photoRect.localRotation = Quaternion.Euler(0, 0, -preview.videoRotationAngle);
+        photoImage.uvRect = preview.videoVerticallyMirrored ? new Rect(0, 1, 1, -1) : new Rect(0, 0, 1, 1);
+        photoImage.texture = preview;
+        photoImage.enabled = true;
+        confirmButton.interactable = true;
+    }
+
+    private void Capture()
+    {
+        if (preview == null || !confirmButton.interactable) return;
+        Texture2D frame = null;
+        try
+        {
+            int w = preview.width, h = preview.height;
+            if ((long)w * h > 25000000) throw new InvalidDataException();
+            // Match the preview's vertical UV flip followed by clockwise rotation.
+            bool flip = preview.videoVerticallyMirrored;
+            int orientation = preview.videoRotationAngle switch
+            {
+                90 => flip ? 5 : 6,
+                180 => flip ? 2 : 3,
+                270 => flip ? 7 : 8,
+                _ => flip ? 4 : 1
+            };
+            frame = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            frame.SetPixels32(preview.GetPixels32());
+            frame.Apply(false);
+            ResizeAndOrient(ref frame, orientation);
+            frame.wrapMode = TextureWrapMode.Clamp;
+            StopPreview();
+            AcceptPhoto(frame);
+            frame = null;
+        }
+        catch (Exception) { ExitCamera("撮影できませんでした。"); }
+        finally { if (frame != null) Destroy(frame); }
+    }
+
+    private void StopPreview()
+    {
+        photoImage.enabled = false;
+        photoImage.texture = null;
+        if (preview == null) return;
+        preview.Stop();
+        Destroy(preview);
+        preview = null;
+    }
+
+    private void ExitCamera(string status = "")
+    {
+        StopAllCoroutines();
+        StopPreview();
+        ShowPhotoPanel();
+        message = status;
+    }
+
+    private void OnApplicationPause(bool paused)
+    {
+        if (paused && preview != null) ExitCamera();
+    }
+
+    private void OnDisable()
+    {
+        StopAllCoroutines();
+        if (preview != null) StopPreview();
     }
 
     private void StartDefault()
@@ -177,6 +355,11 @@ public class TitlePhotoUploader : MonoBehaviour
     private void Pick()
     {
         if (picking) return;
+        if (page == Page.Camera)
+        {
+            if (devices.Length > 1) StartPreview((deviceIndex + 1) % devices.Length);
+            return;
+        }
         deleteUntil = 0;
         message = "";
         picking = true;
@@ -281,7 +464,7 @@ public class TitlePhotoUploader : MonoBehaviour
         zoom = 1f;
         pan = Vector2.zero;
         previousPinch = 0f;
-        ShowCrop();
+        ShowPhotoPanel();
     }
 
     private Vector2 ImageSize => photo == null ? Vector2.one :
@@ -315,9 +498,10 @@ public class TitlePhotoUploader : MonoBehaviour
     {
         if (deleteUntil > 0 && Time.unscaledTime >= deleteUntil) { deleteUntil = 0; message = ""; }
         if (page != Page.Closed) FitPanel((RectTransform)(page == Page.Mode ? modePage : cropPage).transform);
+        if (page == Page.Camera) UpdatePreview();
         if (modeStatus != null) modeStatus.text = message ?? "";
         if (cropStatus != null) cropStatus.text = message ?? "";
-        if (page != Page.Crop || picking) return;
+        if (page != Page.Crop || photo == null || picking) return;
         if (Mouse.current != null)
         {
             Vector2 mouse = Mouse.current.position.ReadValue();
@@ -396,6 +580,7 @@ public class TitlePhotoUploader : MonoBehaviour
 
     private void Confirm()
     {
+        if (page == Page.Camera) { Capture(); return; }
         if (picking || photo == null || loader == null) return;
         Texture2D result = null;
         try

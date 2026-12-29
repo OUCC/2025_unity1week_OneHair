@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 5247848458691177088}
   - component: {fileID: 8366729622433646894}
   - component: {fileID: 8530100000000000000}
+  - component: {fileID: 8573201000000000101}
   m_Layer: 5
   m_Name: GameUI
   m_TagString: Untagged
@@ -4643,7 +4644,6 @@ MonoBehaviour:
   strand: {fileID: -4570423331026339994, guid: da2083538270a4acda12edae582010e5, type: 3}
   counter: {fileID: 8530100000000000043}
   notice: {fileID: 8530100000000000063}
-  noticeFontSource: {fileID: 12800000, guid: e87ec9efd6b844764aa4763cf45caca4, type: 3}
   banner: {fileID: 8530100000000000054}
   milestoneSound: {fileID: 8300000, guid: e65925f27f8b494397afdcfcacf4b72d, type: 3}
 --- !u!1 &8530100000000000010
@@ -5526,3 +5526,17 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &8573201000000000101
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2947064292204545765}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3162373a27141e9aa27ddbebc66706c, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PanelSerifFont
+  source: {fileID: 12800000, guid: e87ec9efd6b844764aa4763cf45caca4, type: 3}
+  original: {fileID: 11400000, guid: eb167588961314a0c847408d3511e304, type: 2}

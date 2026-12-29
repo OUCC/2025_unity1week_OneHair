@@ -1355,6 +1355,7 @@ GameObject:
   - component: {fileID: 938639026763020319}
   - component: {fileID: 4051702939794483564}
   - component: {fileID: 249390433261120444}
+  - component: {fileID: 8573201000000000101}
   m_Layer: 5
   m_Name: SettingsPanel
   m_TagString: Untagged
@@ -5602,3 +5603,17 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1.1111112
+--- !u!114 &8573201000000000101
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2623681412578470103}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3162373a27141e9aa27ddbebc66706c, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PanelSerifFont
+  source: {fileID: 12800000, guid: e87ec9efd6b844764aa4763cf45caca4, type: 3}
+  original: {fileID: 11400000, guid: eb167588961314a0c847408d3511e304, type: 2}
